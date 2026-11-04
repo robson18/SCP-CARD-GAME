@@ -3,13 +3,17 @@
          9 interagir · 10 arrancada para a direita · 11 arrancada para a esquerda */
 const SPR={W:1792,H:1800,CW:112,CH:150,
  walk:{right:0,left:1,down:2,up:3},run:{right:4,left:5,down:6,up:7},runN:{right:15,left:15,down:16,up:16},stand:{right:8,left:9,up:10}};
-// s = {moving, run, face, anim, animT, runT}; devolve coluna, linha e se o quadro é de passo (som)
+// passo da animação acompanha a distância andada (sem pé patinando): 1 ciclo = 'stride' pixels
+const STRIDE={walk:12/15,run:15.5/21}; // segundos por ciclo na velocidade normal
+function sprAdvance(st,dist,moving,run,walkSp,runSp){if(!moving){st.cyc=null;st.wasM=false;return}
+ if(!st.wasM||st.cyc==null){st.cyc=.02;st.wasM=true}st.cyc+=dist/((run?runSp*STRIDE.run:walkSp*STRIDE.walk)||1)}
+// s = {moving, run, face, anim, animT, runT, cyc}; devolve coluna, linha e se o quadro é de passo (som)
 function sprFrame(s,t){let row,col,n,fps,step=false;
  if(s.anim==='interact'){row=9;col=Math.min(7,Math.floor(s.animT*14));return{row,col,step}}
  if(s.moving&&s.run){
   if((s.face==='left'||s.face==='right')&&s.runT<.3){row=s.face==='right'?10:11;col=Math.min(6,Math.floor(s.runT*23));return{row,col,step:col===4}}
-  row=SPR.run[s.face];n=SPR.runN[s.face];fps=21;col=Math.floor(t/1000*fps)%n;step=col===0||col===Math.floor(n/2);return{row,col,step}}
- if(s.moving){row=SPR.walk[s.face];n=12;fps=15;col=Math.floor(t/1000*fps)%n;step=col===0||col===6;return{row,col,step}}
+  row=SPR.run[s.face];n=SPR.runN[s.face];fps=21;col=s.cyc!=null?Math.floor(s.cyc*n)%n:Math.floor(t/1000*fps)%n;step=col===0||col===Math.floor(n/2);return{row,col,step}}
+ if(s.moving){row=SPR.walk[s.face];n=12;fps=15;col=s.cyc!=null?Math.floor(s.cyc*n)%n:Math.floor(t/1000*fps)%n;step=col===0||col===6;return{row,col,step}}
  if(s.face==='down'||s.anim==='alert'){row=8;col=Math.floor(t/1000*6)%8;return{row,col,step}}
  return{row:8,col:SPR.stand[s.face],step}}
 /* ====================== SALAS COM MOVIMENTO LIVRE (fábrica) ====================== */
@@ -20,7 +24,7 @@ const NPCS={
  log:{room:'log',name:'',cols:1,prompt:'Usar a Máquina de Vendas'},
  adm:{room:'adm',name:'REBECA',cols:8,prompt:'Falar com a Rebeca'}};
 const NPC_=()=>NPCS[CUR_NPC];
-const ENGW=[];
+const ENGW=[],ADMW=[];
 function makeRoom(c){
 const S=1672/c.W,VH=941,CAMMAX=c.H*S-VH,FW=SPR.CW*c.f,FH=SPR.CH*c.f,AX=FW/2,AY=FH*146/150,HW=c.hw||20;
 const L={x:c.start[0],y:c.start[1],face:'up',moving:false,anim:null,animT:0,shift:false};
@@ -32,18 +36,18 @@ $p.style.cssText+=`;width:${FW}px;height:${FH}px;background-size:${SPR.W*c.f}px 
 let camY=0,last=performance.now(),lastFr=-1,near=false,leaving=false;
 const free=(x,y)=>{if(!c.inside(x,y))return false;if(c.dyn)for(const o of c.dyn())if(Math.hypot(x-o.x,(y-o.y)*1.4)<o.r&&Math.hypot(x-o.x,(y-o.y)*1.4)<Math.hypot(L.x-o.x,(L.y-o.y)*1.4))return false;for(const b of c.BL)if(x+HW>b[0]&&x-HW<b[2]&&y>b[1]&&y<b[3])return false;return true};
 function step(dt){
- if(L.anim){L.moving=false;return}
+ if(L.anim){L.moving=false;sprAdvance(L,0,false);return}
  const ix=K.right-K.left,iy=K.down-K.up;
- if(!ix&&!iy){L.moving=false;return}
+ if(!ix&&!iy){L.moving=false;sprAdvance(L,0,false);return}
  const m=Math.hypot(ix,iy),sp=(L.shift?c.run:c.walk)*dt,dx=ix/m*sp,dy=iy/m*sp,ox=L.x,oy=L.y;
  if(free(L.x+dx,L.y))L.x+=dx;
  if(free(L.x,L.y+dy))L.y+=dy;
- L.moving=Math.abs(L.x-ox)+Math.abs(L.y-oy)>.05;
+ L.moving=Math.abs(L.x-ox)+Math.abs(L.y-oy)>.05;sprAdvance(L,Math.hypot(L.x-ox,L.y-oy),L.moving,L.shift,c.walk,c.run);
  L.face=Math.abs(ix)>=Math.abs(iy)&&ix?(ix>0?'right':'left'):(iy>0?'down':'up');
  if(L.y>c.exitY&&!leaving)exit()}
 function draw(t){
  const run=L.moving&&L.shift;if(run){if(!L.runS)L.runS=t}else L.runS=0;
- const F=sprFrame({moving:L.moving,run,face:L.face,anim:L.anim,animT:L.animT,runT:run?(t-L.runS)/1000:0},t),fr=F.col,row=F.row,off=0,flip=false;
+ const F=sprFrame({moving:L.moving,run,face:L.face,anim:L.anim,animT:L.animT,runT:run?(t-L.runS)/1000:0,cyc:L.cyc},t),fr=F.col,row=F.row,off=0,flip=false;
  if(L.moving&&F.step&&fr!==lastFr)sStep();lastFr=fr;
  const bp=`-${(fr+off)*FW}px -${row*FH}px`,tf=`translate3d(${L.x-AX}px,${L.y-AY}px,0)${flip?' scaleX(-1)':''}`;
  if(bp!==D0.bp){$p.style.backgroundPosition=bp;D0.bp=bp}
@@ -84,10 +88,31 @@ $(c.ids.bubble).addEventListener('click',e=>{e.stopPropagation();audio();if(scen
  let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!==c.key||ms-lt<50)return;const dt=(ms-lt)/1000;lt=ms;x.clearRect(0,0,w,h);
   for(const d of P){d.y-=d.v*dt*2;d.x+=Math.sin(ms/1300+d.p)*.08;if(d.y<4){d.y=h-2;d.x=Math.random()*w}
    const tw=.5+.5*Math.sin(ms/700+d.p);x.fillStyle=`rgba(${c.dustCol||'255,235,200'},${(d.a*tw).toFixed(2)})`;x.fillRect(Math.round(d.x),Math.round(d.y),1,1)}})(0)})();
-if(c.extra)c.extra(L,{FW,FH,AX,AY});
+if(c.extra)c.extra(L,{FW,FH,AX,AY,f:c.f});
 requestAnimationFrame(loop);
 return{enter,leave(){blur()},key,keyup,blur,_dbg:()=>({L,ok:free(L.x,L.y),free})}}
 
+
+/* ---------- funcionários que andam pela sala (sprite do agente, cinza) ---------- */
+function roomWalkers(key,L,G,boxSel,paths,list,speed){
+  const box=$(boxSel),ROWW={right:0,left:1,down:2,up:3};
+  paths.forEach((pt,i)=>{const el=document.createElement('div');el.className='wk';el.style.width=G.FW+'px';el.style.height=G.FH+'px';el.style.backgroundSize=`${SPR.W*G.f}px ${SPR.H*G.f}px`;
+   const sh=document.createElement('div');sh.className='wsh';sh.style.width=(G.FW*.5)+'px';box.appendChild(sh);box.appendChild(el);
+   list.push({x:pt[0][0],y:pt[0][1],r:30,pts:pt,k:0,wait:1+i*1.3,act:'idle',face:'down',el,sh,ph:Math.random()*5,cyc:null,wasM:false})});
+  let lt0=0;(function tick(ms){requestAnimationFrame(tick);if(scene!==key){lt0=ms;return}const dt=Math.min(.05,(ms-lt0)/1000);lt0=ms;
+   for(const w of list){let moving=false,dist=0;
+    if(w.wait>0){w.wait-=dt;if(w.wait<=0){w.k=(w.k+1)%w.pts.length}}
+    else{const[tx,ty]=w.pts[w.k],dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy);
+     if(d<2){w.x=tx;w.y=ty;w.wait=1.2+Math.random()*2.6;w.act=Math.random()<.45?'tab':'idle';w.face=w.pts[w.k][2]||'down'}
+     else{const s=speed*dt,nx=w.x+dx/d*s,ny=w.y+dy/d*s;
+      if(Math.hypot(nx-L.x,(ny-L.y)*1.4)<34&&Math.hypot(nx-L.x,(ny-L.y)*1.4)<Math.hypot(w.x-L.x,(w.y-L.y)*1.4)){w.face=Math.abs(L.x-w.x)>Math.abs(L.y-w.y)?(L.x>w.x?'right':'left'):(L.y>w.y?'down':'up')}
+      else{w.x=nx;w.y=ny;moving=true;dist=s;w.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}}
+    sprAdvance(w,dist,moving,false,speed,speed);
+    const F=sprFrame({moving,run:false,face:w.face,anim:null,cyc:w.cyc},ms+w.ph*1000);let row=F.row,fr=F.col;
+    if(!moving&&w.wait>0&&w.act==='tab'){row=9;fr=Math.floor((ms/1000+w.ph)*5)%8}
+    const bp=`-${fr*G.FW}px -${row*G.FH}px`;if(bp!==w._bp){w.el.style.backgroundPosition=bp;w._bp=bp}
+    const tx=Math.round(w.x*2)/2,ty=Math.round(w.y*2)/2;if(tx!==w._x||ty!==w._y){w.el.style.transform=`translate3d(${tx-G.AX}px,${ty-G.AY}px,0)`;w.sh.style.transform=`translate3d(${tx-G.FW*.25}px,${ty-7}px,0)`;w._x=tx;w._y=ty}
+    const z=w.y>L.y?160:140;if(z!==w._z){w.el.style.zIndex=z;w._z=z}}})(0)}
 /* ---------- Laboratório de Pesquisa ---------- */
 SC.lab=makeRoom({key:'lab',npcKey:'pes',from:'fromLab',W:1448,H:1086,f:.82,walk:250,run:400,start:[727,1032],exitY:1068,
  ids:{world:'#labWorld',pl:'#lpl',shadow:'#lshadow',prompt:'#labPrompt',help:'#labHelp',bubble:'#bubHit',dust:'#ldust'},
@@ -105,26 +130,7 @@ SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:.70,walk:
  inside:(x,y)=>(x>=78&&x<=1458&&y>=228&&y<=928)||(x>=708&&x<=838&&y>928&&y<=1020),
  npc:{x:780,y:722,rx:250,ry:70},
  extra(L,G){
-  // funcionários andando (mesmo sprite do agente)
-  const box=$('#ewalk'),ROWW={right:0,left:1,down:2,up:3};
-  const paths=[[[880,350],[1060,350],[1060,565],[1060,350]],[[470,320],[470,470],[470,660],[470,470]],[[480,790],[660,790],[660,880],[660,790]]];
-  paths.forEach((pt,i)=>{const el=document.createElement('div');el.className='wk';el.style.width=G.FW+'px';el.style.height=G.FH+'px';el.style.backgroundSize=`${SPR.W*.7}px ${SPR.H*.7}px`;
-   const sh=document.createElement('div');sh.className='wsh';sh.style.width=(G.FW*.5)+'px';box.appendChild(sh);box.appendChild(el);
-   ENGW.push({x:pt[0][0],y:pt[0][1],r:30,pts:pt,k:0,wait:1+i*1.3,act:'idle',face:'down',el,sh,ph:Math.random()*5})});
-  let lt0=0;(function tick(ms){requestAnimationFrame(tick);if(scene!=='eng'){lt0=ms;return}const dt=Math.min(.05,(ms-lt0)/1000);lt0=ms;
-   for(const w of ENGW){let moving=false;
-    if(w.wait>0){w.wait-=dt;if(w.wait<=0){w.k=(w.k+1)%w.pts.length}}
-    else{const[tx,ty]=w.pts[w.k],dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy);
-     if(d<2){w.x=tx;w.y=ty;w.wait=1.2+Math.random()*2.6;w.act=Math.random()<.45?'tab':'idle';w.face='down'}
-     else{const s=70*dt,nx=w.x+dx/d*s,ny=w.y+dy/d*s;
-      if(Math.hypot(nx-L.x,(ny-L.y)*1.4)<34&&Math.hypot(nx-L.x,(ny-L.y)*1.4)<Math.hypot(w.x-L.x,(w.y-L.y)*1.4)){w.face=Math.abs(L.x-w.x)>Math.abs(L.y-w.y)?(L.x>w.x?'right':'left'):(L.y>w.y?'down':'up')}
-      else{w.x=nx;w.y=ny;moving=true;w.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}}
-    const flip=false,F=sprFrame({moving,run:false,face:w.face,anim:null},ms+w.ph*1000);let row=F.row,fr=F.col,off=0,n=1,fps=0;
-    if(!moving&&w.wait>0&&w.act==='tab'){row=9;fr=Math.floor((ms/1000+w.ph)*5)%8}
-    const bp=`-${(fr+off)*G.FW}px -${row*G.FH}px`;if(bp!==w._bp){w.el.style.backgroundPosition=bp;w._bp=bp}
-    // só escreve no DOM o que mudou; a profundidade só troca quando o funcionário passa à frente/atrás do jogador (z-index mudando a cada quadro era o maior custo)
-    const tx=Math.round(w.x*2)/2,ty=Math.round(w.y*2)/2;if(tx!==w._x||ty!==w._y||flip!==w._f){w.el.style.transform=`translate3d(${tx-G.AX}px,${ty-G.AY}px,0)${flip?' scaleX(-1)':''}`;w.sh.style.transform=`translate3d(${tx-G.FW*.25}px,${ty-7}px,0)`;w._x=tx;w._y=ty;w._f=flip}
-    const z=w.y>L.y?160:140;if(z!==w._z){w.el.style.zIndex=z;w._z=z}}})(0);
+  roomWalkers('eng',L,G,'#ewalk',[[[880,350],[1060,350],[1060,565],[1060,350]],[[470,320],[470,470],[470,660],[470,470]],[[480,790],[660,790],[660,880],[660,790]]],ENGW,70);
   // clarões de solda que iluminam a sala
   (function flash(){const a=$('#efx .flashR'),b=$('#efx .flashB');setInterval(()=>{if(scene!=='eng')return;const t=performance.now()/1000;
    a.style.opacity=Math.sin(t*3.9+1)>.2?(.55+Math.random()*.45).toFixed(2):'0';b.style.opacity=Math.sin(t*3.1)>.3?(.5+Math.random()*.5).toFixed(2):'0'},70)})();
@@ -149,8 +155,8 @@ SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:.70,walk:
 /* ---------- Setor de Administração ---------- */
 SC.adm=makeRoom({key:'adm',npcKey:'adm',from:'fromAdm',W:1536,H:1024,f:.70,walk:235,run:380,start:[770,990],exitY:1000,hw:16,dustCol:'255,215,170',
  ids:{world:'#admWorld',pl:'#apl',shadow:'#ashadow',prompt:'#admPrompt',help:'#admHelp',bubble:'#admBub',dust:'#adust'},
- zsort:1,BL:[[140,350,440,505],[560,378,975,512],[1100,345,1385,505],[1055,545,1385,695],[70,520,198,700],[200,555,255,690],[295,598,560,826],
-  [980,738,1050,836],[1075,700,1250,792],[1265,738,1340,836],[1108,790,1215,846],[1000,690,1045,745],[55,740,110,870],[170,765,232,866],[118,825,152,866],[1385,815,1430,870],
-  [440,335,495,395],[455,530,505,598],[1035,480,1100,550]],
+ zsort:1,dyn:()=>ADMW,BL:[[140,350,440,505],[560,378,975,512],[1100,345,1385,505],[1055,545,1385,695],[70,520,198,700],[200,555,255,690],[295,598,560,826],
+  [980,738,1050,836],[1075,700,1250,792],[1265,738,1340,836],[1108,790,1215,846],[1000,690,1045,745],[55,740,110,870],[170,765,232,866],[118,825,152,866],[1385,815,1430,870]],
  inside:(x,y)=>(x>=118&&x<=1425&&y>=332&&y<=868)||(x>=708&&x<=832&&y>868&&y<=1012),
- npc:{x:768,y:545,rx:240,ry:60}});
+ npc:{x:768,y:545,rx:240,ry:60},
+ extra(L,G){roomWalkers('adm',L,G,'#awalk',[[[475,330],[475,560,'left'],[475,330,'up']],[[1030,330],[1030,660,'right'],[1030,330,'up']],[[640,600],[900,600],[900,840],[640,840]]],ADMW,62)}});

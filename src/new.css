@@ -744,3 +744,13 @@ body.mobile.ov-open #mstick{display:none!important}
 #scryBox .scr{display:flex;gap:60px}
 #scryBox .dcard{cursor:pointer;transition:transform .12s}
 #scryBox .dcard:hover{transform:translateY(-14px) scale(1.04);filter:drop-shadow(0 0 18px rgba(242,200,75,.7))}
+
+#aacts{left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
+#aacts .ea{position:absolute}
+#awalk{left:0;top:0;width:0;height:0;pointer-events:none}
+#awalk .wk{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;background-image:url(@@A:agent_sheet_gray.webp@@)!important;background-repeat:no-repeat}
+#awalk .wsh{position:absolute;left:0;top:0;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.42),rgba(0,0,0,.25) 55%,transparent 72%);will-change:transform}
+/* Rebeca: respira e às vezes ajeita a postura; leitora do sofá vira a página */
+#aacts .ea.bBreath{animation:eaB 3.4s ease-in-out infinite}
+#aacts img[src*="aa_reb"]{animation:rebB 7s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes rebB{0%,100%{transform:translateY(0)}20%{transform:translateY(-1px)}40%{transform:translateY(0)}62%{transform:translate(1px,-1px)}70%{transform:translate(1px,0)}80%{transform:translateY(0)}}

@@ -88,6 +88,12 @@ ROWS=[('walkR',None),('walkL',None),('walkD',None),('walkU',None),('runR',None),
 SCL=134/np.median([f.shape[0] for f in F['walkR']+F['walkL']+F['walkD']+F['walkU']])
 print('escala',SCL)
 sheet=Image.new('RGBA',(CW*16,CH*len(ROWS)),(0,0,0,0))
+ANCH=['torso']
+def anchorx(f):
+    if ANCH[0]=='head':return headx(f)
+    # centro do tronco (faixa de 30% a 62% da altura): a parte mais estável do corpo durante o passo
+    al=f[...,3]>0;h=f.shape[0];band=al[int(h*.30):int(h*.62)];xs=np.where(band)[1]
+    return xs.mean() if len(xs) else f.shape[1]/2
 def headx(f):
     al=f[...,3]>0;h=f.shape[0];top=al[:max(4,int(h*.28))];xs=np.where(top)[1];return xs.mean() if len(xs) else f.shape[1]/2
 def headw(f):
@@ -123,27 +129,32 @@ def place(f,col,row,ground_gap,flip=False):
     if flip:im=im.transpose(Image.FLIP_LEFT_RIGHT)
     im=im.resize((max(1,round(im.width*sc)),max(1,round(im.height*sc))),Image.LANCZOS)
     a=np.array(im);a[...,3]=np.where(a[...,3]>110,255,0);a=clean(a);im=Image.fromarray(a)
-    hx=headx(a);x=round(col*CW+CW/2+OFF[0]-hx);y=round(row*CH+BASE-im.height-ground_gap*sc)
+    hx=anchorx(a);x=round(col*CW+CW/2+OFF[0]-hx);y=round(row*CH+BASE-im.height-ground_gap*sc)
     cell=Image.new('RGBA',(CW,CH),(0,0,0,0));cell.paste(im,(x-col*CW,y-row*CH),im);sheet.alpha_composite(cell,(col*CW,row*CH))
 info={}
 for r,(k,fl) in enumerate(ROWS):
-    fr=F[k];bot=[TOP[k][i]+f.shape[0] for i,f in enumerate(fr)];ground=max(bot);CUR[0]=RS[k]
+    fr=F[k];bot=[TOP[k][i]+f.shape[0] for i,f in enumerate(fr)];ground=max(bot);CUR[0]=RS[k];ANCH[0]='head' if k=='dash' else 'torso'
     # deslocamento da cabeça para o corpo inteiro caber na célula (corrida inclinada)
     lo,hi=0,0
     for f in fr:
-        g=f[:,::-1] if fl=='flip' else f;sc=SCL*RS[k];hx=headx(g)*sc;w=g.shape[1]*sc;lo=max(lo,hx-56+1);hi=max(hi,w-hx-55+1)
+        g=f[:,::-1] if fl=='flip' else f;sc=SCL*RS[k];hx=anchorx(g)*sc;w=g.shape[1]*sc;lo=max(lo,hx-56+1);hi=max(hi,w-hx-55+1)
     OFF[0]=int(np.ceil(lo)) if lo>0 else (-int(np.ceil(hi)) if hi>0 else 0)
     if lo>0 and hi>0:print('  não cabe',k,lo,hi)
-    if k=='dash':OFF[0]=RUNOFF['runL' if fl else 'runR']   # a arrancada encaixa na corrida (o rastro pode ser cortado)
+    if k=='dash':  # a cabeça da arrancada fica onde está a cabeça da corrida, para emendar sem pulo
+        rr=5 if fl else 4;Sa=np.array(sheet)[rr*CH:(rr+1)*CH,:,3]>0;hs=[]
+        for c in range(15):
+            cl=Sa[:,c*CW:(c+1)*CW];ys,xs=np.where(cl)
+            if len(ys):h=ys.max()-ys.min();hs.append(xs[ys<ys.min()+h*.25].mean())
+        OFF[0]=int(round(np.mean(hs)-56))
     RUNOFF[k]=OFF[0]
-    for c,f in enumerate(fr):place(f,c,r,ground-bot[c],fl=='flip')
+    for c,f in enumerate(fr):place(f,c,r,0,fl=='flip')   # todos os quadros com os pés na mesma linha do chão
     info[k+('L' if fl else '')]=len(fr)
 # poses paradas para direita/esquerda/costas: quadro da caminhada com as pernas mais juntas
 def legsw(f):al=f[...,3]>0;b=al[int(f.shape[0]*.85):];xs=np.where(b.any(0))[0];return xs.max()-xs.min()
-CUR[0]=1.0;OFF[0]=0
+CUR[0]=1.0;OFF[0]=0;ANCH[0]='torso'
 for c,k,i in [(8,'walkR',7),(9,'walkL',7),(10,'walkU',0)]:place(F[k][i],c,8,0);print('parado',k,i)
 # respiração de frente: um quadro limpo (idle 0) com o tronco descendo 0–2 px, sem os ruídos dos 8 quadros originais
-CUR[0]=RS['idle']
+CUR[0]=RS['idle'];ANCH[0]='torso'
 tmp=sheet.copy();place(F['idle'][0],0,8,0);base=np.array(sheet.crop((0,8*CH,CW,9*CH)))
 ys=np.where(base[...,3].any(1))[0];top,bot=ys.min(),ys.max();cut=top+int((bot-top)*.58)
 for c,off in enumerate([0,0,1,1,2,2,1,1]):
