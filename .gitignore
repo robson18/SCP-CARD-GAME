@@ -3,3 +3,6 @@ node_modules/
 __pycache__/
 *.log
 analysis/*.json
+desktop/game/
+desktop/dist/
+desktop/node_modules/

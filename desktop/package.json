@@ -1,0 +1,12 @@
+{
+  "name": "scp-card-game",
+  "productName": "SCP Card Game",
+  "version": "0.1.0",
+  "description": "SCP Card Game",
+  "main": "main.js",
+  "author": "SCP Card Game",
+  "license": "CC-BY-SA-3.0",
+  "devDependencies": {
+    "@electron/packager": "^18.3.6"
+  }
+}
