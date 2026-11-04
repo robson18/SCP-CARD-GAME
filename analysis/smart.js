@@ -1,9 +1,10 @@
 // Robô "esperto" para testes de multiplayer: para cada jogada possível, simula o resto do turno + o combate
 // e o início do turno inimigo, avalia o tabuleiro e escolhe a melhor. Não olha a mão do oponente.
 const E=require('../src/engine.js');
+const MAP={abate_atk:'assimilation',inicio_cura:'microcosm',inicio_invoca:'reification',copiar:'composition',regenerar:'regen',entra_comprar:'store',furia:'fury',abate_invoca:'reptile',imortal:'undying',corrosivo:'caustic',abate_cura:'feast',blindado:'fluid',incendiar:'blaze',contagio:'contagion',entra_banir:'corrosion',entra_peste:'pestilence',entra_silenciar_aura:'extract',entra_silenciar:'forget',entra_enfraquecer:'age',fim:'endcontain'};
 const ONG=new Set(['assimilation','microcosm','reification','composition','regen','store','fury','reptile','undying','caustic','feast','fluid','blaze','contagion']);
 function clone(S){const o=Object.assign({},S,{rnd:null,rnd001:null,log:[],evBuf:null});const c=JSON.parse(JSON.stringify(o));c.rnd=()=>.5;c.rnd001=()=>1;c.fast=true;return c}
-function uval(u){const d=E.DEFS[u.def],ab=d.ability&&d.ability.id;let v=u.atk*1.0+u.hp*.55+(ONG.has(ab)&&!E.silenced(u)?1.6:0);if(ab==='regen'&&!E.silenced(u))v+=2;if(ab==='store'&&!E.silenced(u))v+=1.5;if(u.sick)v-=.2;return v}
+function uval(u){const d=E.DEFS[u.def],ab=d.kw&&MAP[d.kw[0].k];let v=u.atk*1.0+u.hp*.55+(ONG.has(ab)&&!E.silenced(u)?1.6:0);if(ab==='regen'&&!E.silenced(u))v+=2;if(ab==='store'&&!E.silenced(u))v+=1.5;if(u.sick)v-=.2;return v}
 function evaluate(S,side){if(S.winner)return S.winner===side?1e4:-1e4;const o=E.other(side),me=S.sides[side],fo=S.sides[o];
  let v=(me.hp-fo.hp)*1.15;for(const u of me.field)if(u)v+=uval(u);for(const u of fo.field)if(u)v-=uval(u);
  for(const p of me.pocket)v+=uval(p.unit)*.5;for(const p of fo.pocket)v-=uval(p.unit)*.5;

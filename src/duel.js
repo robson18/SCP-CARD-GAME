@@ -8,6 +8,18 @@ const CW={e:138,p:150};
 const COL={'127':'#3df07a','007':'#aab8bc','106':'#ff4a44','074':'#aab8bc','043':'#3df07a','049':'#aab8bc','682':'#9aa0a6','3008':'#a49ab8','096':'#9aa0a6','001':'#e5ac30',T074:'#b58cff',
  '158':'#e5c03a','088':'#3df07a','138':'#3df07a','119':'#a49ab8','075':'#aab8bc','072':'#a49ab8','082':'#aab8bc','054':'#3df07a','060':'#ff4a44','008':'#aab8bc',T088:'#7ad65a'};
 window.CARD_COL=COL;
+/* texto de habilidade gerado pelas palavras-chave, por cima da caixa bege da arte */
+const KWBOX=@@KWBOX@@;
+const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
+function kwBox(def,w){const d=DEF[def],b=KWBOX[def];if(!b||!d.lines)return'';const sm=w<200,L=sm?d.short:d.lines;
+ // maior fonte em que o texto cabe na caixa (VT323: ~0.4em por letra)
+ const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;let fs=w*(sm?.11:.07);
+ for(;fs>4;fs-=.25){let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.42*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.18<=bh)break}
+ return `<div class="kwb ${sm?'sm':'lg'}" style="left:${b[1]}%;top:${b[2]}%;width:${b[3]}%;height:${b[4]}%;--kb:${b[0]}"><div style="font-size:${fs.toFixed(2)}px">${L.map(x=>`<p>${kwMark(x)}</p>`).join('')}</div></div>`}
+// lista de palavras-chave com a explicação (prévia, inventário, álbum)
+function kwGloss(def){const d=DEF[def];if(!d.terms)return'';return `<div class="kwg">${d.terms.map(t=>`<div><b>${t}</b> — ${E.GLOSS[t]}</div>`).join('')}</div>`}
+window.kwBox=kwBox;window.kwGloss=kwGloss;window.kwMark=kwMark;
 const ART={T074:'s074 tok',T088:'s088 tok'};for(const k in DEF)if(!DEF[k].token)ART[k]='s'+k;window.CARD_ART=ART;
 const PROF={defensive:'DEFENSIVO',aggressive:'AGRESSIVO',unstable:'INSTÁVEL'};
 const CLSN={unique:'Única',safe:'Safe',euclid:'Euclídeo',keter:'Keter',neutral:'Neutra',token:'Ficha'};window.CLSN=CLSN;
@@ -23,7 +35,7 @@ function cardEl(c,w,cls){ // c = {def, atk?, hp?, maxHp?, sick?, statuses?}
  e.className='dcard '+(cls||'')+(c.infected?' infected':'')+(c.statuses&&c.statuses.some(s=>s.type==='silence')?' silenced':'');e.style.setProperty('--w',w+'px');e.style.setProperty('--c',COL[c.def]);if(c.uid)e.dataset.uid=c.uid;
  const art=ART[c.def]?`<div class="art ${ART[c.def]}"></div>`:`<div class="art nt"><div class="nh">${d.name}</div><div class="np"></div><div class="nx">${d.nick}</div></div>`;
  const bd=[];if(c.sick&&c.owner==='p')bd.push('<span>Zz</span>');if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))bd.push('<span class="bad">!</span>');if(c.statuses&&c.statuses.some(s=>s.type==='plague'))bd.push('<span class="pl">P</span>');if(c.copied)bd.push('<span class="cp">C</span>');if(c.statuses&&c.statuses.some(s=>s.type==='silence'))bd.push('<span class="si">MUDO</span>');if(c.infected)bd.push('<span class="inf">INF</span>');if(c.statuses&&c.statuses.some(s=>s.type==='fury'))bd.push('<span class="fu">FÚRIA</span>');
- e.innerHTML=`${art}${d.token?`<div class="tokl">${c.def==='T088'?'REPTILIANO':'FICHA 074-1'}</div>`:d.special?'':`<div class="cost" title="Custo em PC">${d.cost}</div>`}<div class="st a"><b class="${atk>d.atk?'up':atk<d.atk?'dn':''}">${d.special?'∞':atk}</b></div><div class="st h"><b class="${hp<mh?'dn':mh>d.hp?'up':''}">${d.special?'∞':hp}</b></div><div class="bdg">${bd.join('')}</div>`;
+ e.innerHTML=`${art}${kwBox(c.def,w)}${d.token?`<div class="tokl">${c.def==='T088'?'REPTILIANO':'FICHA 074-1'}</div>`:d.special?'':`<div class="cost" title="Custo em PC">${d.cost}</div>`}<div class="st a"><b class="${atk>d.atk?'up':atk<d.atk?'dn':''}">${d.special?'∞':atk}</b></div><div class="st h"><b class="${hp<mh?'dn':mh>d.hp?'up':''}">${d.special?'∞':hp}</b></div><div class="bdg">${bd.join('')}</div>`;
  return e}
 const slotPos=(side,i,w)=>{const[x,y,sw,sh]=SLOT[side][i];return[x+(sw-w)/2,y+(sh-w*1.318)/2]};
 const unitEl=uid=>document.querySelector(`#fldE .dcard[data-uid="${uid}"],#fldP .dcard[data-uid="${uid}"]`);
@@ -37,14 +49,14 @@ async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').inner
 function preview(c){const p=$('#prev'),pi=$('#prevInfo');if(!c){p.classList.remove('on');pi.classList.remove('on');return}
  p.innerHTML='';p.appendChild(cardEl(c,300));p.classList.add('on');const d=DEF[c.def];
  let h=d.special?`<b>${d.name}</b> · Única · <u>sem custo</u><br><i>Manifestação anômala — não pertence ao seu baralho.</i>`:`<b>${d.name}</b> · ${CLSN[d.cls]} · <u>${d.cost} PC</u><br>Risco de implantação: <i>${d.risk?'+'+d.risk:'0'} RR</i>`;
- if(d.ability)h+=`<br><b>${d.ability.name}:</b> ${d.ability.text}`;
- if(d.breach)h+=`<br><i>Ruptura — ${d.breach.name}:</i> ${d.breach.text}`;
- if(c.def==='T074')h+=`<br>Criada pela Reificação Quântica do SCP-074. Some ao ser destruída.`;
- if(c.def==='T088')h+=`<br>Invocado pela Mutação Reptiliana do SCP-088. Some ao ser destruído.`;
- if(c.infected)h+=`<br><i>INFECTADA:</i> cópia 1/1 criada pelo Contágio do SCP-008. Mantém as habilidades e some ao ser destruída.`;
- if(c.statuses&&c.statuses.some(s=>s.type==='silence'))h+=`<br><i>SEM HABILIDADES:</i> ${c.statuses.some(s=>s.type==='silence'&&!s.round)?'enquanto o SCP-158 estiver em campo.':'até o fim da rodada (SCP-072).'}`;
- if(c.def==='138'&&c.undyingUsed)h+=`<br><i>Imortalidade já usada nesta partida.</i>`;
- if(c.copied)h+=`<br><u>Copiando até o fim do turno:</u> ${{reification:'Reificação Quântica',microcosm:'Microcosmo',assimilation:'Assimilação'}[c.copied]}`;
+ if(d.lines)h+=`<br>${d.lines.map(kwMark).join(' · ')}`;
+ if(d.terms)h+=kwGloss(c.def);
+ if(c.def==='T074')h+=`<br>Ficha invocada pelo SCP-074. Some ao ser destruída.`;
+ if(c.def==='T088')h+=`<br>Ficha invocada pelo SCP-088. Some ao ser destruída.`;
+ if(c.infected)h+=`<br><i>INFECTADA:</i> cópia 1/1 criada por Contagiar (SCP-008). Mantém as habilidades e some ao ser destruída.`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='silence'))h+=`<br><i>SILENCIADA:</i> ${c.statuses.some(s=>s.type==='silence'&&!s.round)?'enquanto quem silenciou estiver em campo.':'até o próximo turno de quem silenciou.'}`;
+ if(c.undyingUsed)h+=`<br><i>Imortal já usado nesta partida.</i>`;
+ if(c.copied)h+=`<br><u>Copiando até o fim do turno:</u> ${E.KW[c.copied]?kwMark(E.KW[c.copied].txt(c.copiedE||{n:1})):c.copied}`;
  if(c.statuses&&c.statuses.some(s=>s.type==='plague'))h+=`<br><i>PESTE:</i> sofre dano de novo no próximo turno do SCP-049.`;
  if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))h+=`<br><i>DESCONTROLADO:</i> não ataca no próximo turno.`;
  if(c.statuses&&c.statuses.some(s=>s.type==='fury'))h+=`<br><i>FÚRIA:</i> o próximo ataque vai no inimigo mais próximo, ignorando a coluna.`;
@@ -221,7 +233,7 @@ async function playEvents(evs,T){
   case 'SCP001_USED':setView();$('#coach').classList.add('hid');await anim001();break;
   case 'UNIT_PROTECTED':setView();popAt(ev.uid,ev.by==='regen'?'IMORTAL':ev.by==='undying'?'NÃO MORRE':'PROTEGIDO PELA LOJA','#7dd6ff',40);tone(880,.15,'sine',.07,440);await sleep(560);break;
   case 'FURY_END':setView();break;
-  case 'ABILITY':setView();popAt(ev.uid,ev.name.toUpperCase()+(ev.draw?' · +1 CARTA':''),'#ffd36a',38);await sleep(ev.name==='Chamas Persistentes'?320:520);break;
+  case 'ABILITY':setView();popAt(ev.uid,ev.name.toUpperCase()+(ev.draw?' · +1 CARTA':''),'#ffd36a',38);await sleep(/^Ao atacar/.test(ev.name)?320:520);break;
   case 'ABILITY_COPIED':setView();popAt(ev.uid,'COPIOU: '+ev.name,'#7dd6ff',38);tone(440,.18,'triangle',.07,880);await sleep(800);break;
   case 'COPY_ENDED':setView();break;
   case 'BREACH_TRIGGERED':{setView();const s=$('#sceneDuel');s.classList.add('breach');UI.flash();shake();tone(90,.8,'sawtooth',.12,40);
@@ -266,7 +278,7 @@ const TSTEPS=[
  {x:3,hi:'#rrP',t:'Viu o <b>RR</b> subir? É o Risco de Ruptura. SCPs instáveis aumentam o risco quando entram em campo.'},
  {x:6,hi:'#rrP',t:'Se o RR chegar a <b>10</b>, acontece uma <b>RUPTURA</b>: algo foge do controle, você leva dano e o RR volta para 5.'},
  {x:5,wait:'end',hi:'#btnEnd',t:'Dica: passe o mouse em ENCERRAR TURNO para ver o dano que cada carta vai causar. Agora <b>encerre o turno</b>.'},
- {x:1,hi:()=>pUnit(2),t:'Seu SCP-007 aguentou meu ataque. E no começo do seu turno ele deu <b>+1 de vida</b> a um aliado: é o Microcosmo dele.'},
+ {x:1,hi:()=>pUnit(2),t:'Seu SCP-007 aguentou meu ataque. E no começo do seu turno ele deu <b>+1 de vida</b> a um aliado: é a palavra-chave <b>Início do turno: Curar 1</b> dele.'},
  {x:3,hi:'#btnEmerg',t:'Esse é o <b>Protocolo de Contenção de Emergência</b>: custa 2 PC e baixa o seu RR em 2. Uma vez por turno.'},
  {x:5,wait:'protocol',hi:'#btnEmerg',t:'Use agora para <b>zerar o risco</b>.'},
  {x:6,t:'Por último: SCPs <b>Keter</b>, como o 106, são fortíssimos mas muito instáveis (+3 RR). Use com cuidado.'},

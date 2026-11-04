@@ -46,8 +46,8 @@ T('baralho só com as cartas enviadas (9 SCPs)',()=>{assert.equal(E.DECK_TEST.le
 T('074: ficha no início do turno e ao oponente comprar',()=>{const S=fresh();S.sides.e.hp=999;put(S,'p',0,'074');D(S,{type:'END_TURN'});/* e compra → ficha */assert.equal(S.sides.p.field.filter(u=>u&&u.def==='T074').length,1);D(S,{type:'END_TURN'});/* início p → ficha */assert.equal(S.sides.p.field.filter(u=>u&&u.def==='T074').length,2)});
 T('074: sem espaço vazio não cria ficha; ficha destruída não vai ao descarte',()=>{const S=fresh();for(let i=0;i<E.RULES.SLOTS;i++)put(S,'p',i,i?'007':'074');D(S,{type:'END_TURN'});assert.equal(S.sides.p.field.filter(u=>u.def==='T074').length,0);
  const S2=fresh();const t={uid:++S2.uid,def:'T074',atk:2,hp:2,maxHp:2,sick:false,owner:'e',statuses:[],bonus:{}};S2.sides.e.field[0]=t;put(S2,'p',0,'127');D(S2,{type:'END_TURN'});assert.equal(S2.sides.e.field[0],null);assert.equal(S2.sides.e.discard.length,0)});
-T('043: copia Microcosmo do inimigo só durante o turno',()=>{const S=fresh();S.sides.e.hp=999;const c=put(S,'p',0,'043');const a=put(S,'p',1,'127');a.hp=1;put(S,'e',3,'007');endBoth(S);assert.equal(a.maxHp,5);assert.equal(c.copied,'microcosm');D(S,{type:'END_TURN'});assert.equal(c.copied,null)});
-T('043: copiar Reificação cria ficha; prioridade Reificação > Microcosmo',()=>{const S=fresh();S.sides.e.hp=999;const c=put(S,'p',0,'043');put(S,'e',2,'007');put(S,'e',3,'074');endBoth(S);assert.equal(c.copied,'reification');assert(S.sides.p.field.some(u=>u&&u.def==='T074'))});
+T('043: copia Microcosmo do inimigo só durante o turno',()=>{const S=fresh();S.sides.e.hp=999;const c=put(S,'p',0,'043');const a=put(S,'p',1,'127');a.hp=1;put(S,'e',3,'007');endBoth(S);assert.equal(a.maxHp,5);assert.equal(c.copied,'inicio_cura');D(S,{type:'END_TURN'});assert.equal(c.copied,null)});
+T('043: copiar Reificação cria ficha; prioridade Reificação > Microcosmo',()=>{const S=fresh();S.sides.e.hp=999;const c=put(S,'p',0,'043');put(S,'e',2,'007');put(S,'e',3,'074');endBoth(S);assert.equal(c.copied,'inicio_invoca');assert(S.sides.p.field.some(u=>u&&u.def==='T074'))});
 T('049: dano = unidades no seu campo, em até 2 alvos, por 2 turnos',()=>{const S=fresh();S.sides.p.pc=8;put(S,'p',0,'127');const x=put(S,'e',1,'007'),y=put(S,'e',2,'007'),z=put(S,'e',0,'007');x.hp=y.hp=z.hp=99;
  const r=D(S,{type:'PLAY',uid:give(S,'p','049'),slot:3,targets:[x.uid,y.uid]});assert(r.ok);assert.equal(x.hp,97);assert.equal(y.hp,97);assert(z.hp>=96);
  D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(x.hp,95);D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(x.hp,95,'acabou após 2 aplicações')});
@@ -93,7 +93,7 @@ T('074 e 007 rebalanceados',()=>{assert.equal(E.DEFS['074'].cost,3);assert.equal
 
 /* ---------- cartas novas (lote 3) ---------- */
 T('158: alvo perde habilidades enquanto o 158 está em campo',()=>{const S=fresh();S.sides.p.pc=5;const r682=put(S,'e',1,'682');r682.hp=5;const c=give(S,'p','158');
- const r=D(S,{type:'PLAY',uid:c,slot:0,target:r682.uid});assert(r.ok);assert(E.silenced(r682));assert(!E.hasAb(r682,'regen'));
+ const r=D(S,{type:'PLAY',uid:c,slot:0,target:r682.uid});assert(r.ok);assert(E.silenced(r682));assert(!E.hasAb(r682,'regenerar'));
  D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(r682.hp,5,'sem regeneração');
  const s158=S.sides.p.field[0];s158.hp=1;const k=put(S,'e',0,'127');D(S,{type:'END_TURN'});/*inimigo ataca e mata o 158*/D(S,{type:'END_TURN'});
  assert.equal(S.sides.p.field[0],null);assert(!E.silenced(r682),'silêncio some quando o 158 sai')});
@@ -127,7 +127,7 @@ T('060: atacar causa 1 nas outras cartas inimigas (054 fica com 0)',()=>{const S
 T('060: chamas também quando ataca direto',()=>{const S=fresh();put(S,'p',2,'060');const b=put(S,'e',0,'127');D(S,{type:'END_TURN'});assert.equal(S.sides.e.hp,15);assert.equal(b.hp,3)});
 T('060 é Keter com ruptura própria',()=>{const S=fresh();S.sides.p.rr=8;S.sides.p.pc=5;const c=give(S,'p','060');D(S,{type:'PLAY',uid:c,slot:0});assert.equal(S.sides.p.hp,18);assert.equal(S.sides.p.rr,5)});
 T('008: ao destruir, cópia infectada 1/1 do seu lado com a habilidade; não vai ao descarte',()=>{const S=fresh();put(S,'p',0,'008');const v=put(S,'e',0,'682');v.hp=2;D(S,{type:'END_TURN'});
- const z=S.sides.p.field[1];assert(z&&z.def==='682'&&z.infected&&z.atk===1&&z.hp===1);assert(E.hasAb(z,'regen'));
+ const z=S.sides.p.field[1];assert(z&&z.def==='682'&&z.infected&&z.atk===1&&z.hp===1);assert(E.hasAb(z,'regenerar'));
  z.hp=1;const k=put(S,'e',1,'127');D(S,{type:'END_TURN'});assert.equal(S.sides.p.field[1],null);assert(!S.sides.p.discard.some(c=>c.uid===z.uid))});
 T('prévia do combate considera 054, 060 e 138',()=>{const S=fresh();put(S,'p',0,'060');put(S,'p',2,'127');const w=put(S,'e',0,'054'),m=put(S,'e',2,'138'),x=put(S,'e',3,'127');x.hp=1;
  const pv=E.previewCombat(S,'p');const at=pv.attacks;assert(at.some(a=>a.target===w.uid&&a.dmg===2));assert(at.some(a=>a.target===x.uid&&a.splash&&a.kills));

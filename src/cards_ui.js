@@ -27,10 +27,10 @@ const OV={cur:null,stack:[],
  close(id){if(!OV.cur||OV.cur.id!==id)return;OV.cur=OV.stack.pop()||null;if(!OV.cur)document.body.classList.remove('ov-open')},
  key(e){if(OV.cur&&OV.cur.api.key)OV.cur.api.key(e)}};
 function layer(id,html){const d=document.createElement('div');d.id=id;d.className='ovl';d.innerHTML=html;$('#stage').insertBefore(d,$('#crt'));return d}
-function cardHTML(k,w,extra){const d=CD[k],col=(window.CARD_COL&&CARD_COL[k])||'#aab8bc';return `<div class="ccard ${extra||''}" style="--w:${w}px;--rc:${RARC[d.rar]||'#888'};--c:${col}" data-k="${k}"><div class="art s${k}"></div>${d.special?'':`<div class="ccost">${d.cost}</div><div class="st a"><b>${d.atk}</b></div><div class="st h"><b>${d.hp}</b></div>`}</div>`}
+function cardHTML(k,w,extra){const d=CD[k],col=(window.CARD_COL&&CARD_COL[k])||'#aab8bc';return `<div class="ccard ${extra||''}" style="--w:${w}px;--rc:${RARC[d.rar]||'#888'};--c:${col}" data-k="${k}"><div class="art s${k}"></div>${window.kwBox?kwBox(k,w):''}${d.special?'':`<div class="ccost">${d.cost}</div><div class="st a"><b>${d.atk}</b></div><div class="st h"><b>${d.hp}</b></div>`}</div>`}
 function infoHTML(k){const d=CD[k];let h=`<h3>${d.name}</h3><div class="nk">“${d.nick}”</div><div class="tg"><span style="color:${RARC[d.rar]}">${RARN[d.rar]}</span> · ${window.CLSN?CLSN[d.cls]:d.cls}${d.special?' · sem custo':` · ${d.cost} PC · RR +${d.risk}`}</div>`;
  if(!d.special)h+=`<div class="sts"><b>ATQ ${d.atk}</b><b>VIDA ${d.hp}</b></div>`;
- if(d.ability)h+=`<p><b>${d.ability.name}:</b> ${d.ability.text}</p>`;if(d.breach)h+=`<p class="br"><b>Ruptura — ${d.breach.name}:</b> ${d.breach.text}</p>`;return h}
+ if(d.lines)h+=`<p class="kwl">${d.lines.map(kwMark).join('<br>')}</p>`+kwGloss(k);return h}
 function burst(cv,x,y,col,n){const c=cv.getContext('2d'),P=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,v=80+Math.random()*260;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,l:.5+Math.random()*.7,s:Math.random()<.3?3:2})}
  let last=performance.now();cv._p=(cv._p||[]).concat(P);if(cv._run)return;cv._run=1;
  (function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;c.clearRect(0,0,cv.width,cv.height);const Q=cv._p;
@@ -137,7 +137,7 @@ const search=el.querySelector('.isearch'),fsel=el.querySelector('.ifilt');
 function owned(){const C=COLL();return Object.keys(C.owned).filter(k=>C.owned[k]>0&&CD[k]&&!CD[k].special)}
 function avail(){const C=COLL();let L=owned().filter(k=>{const d=CD[k];
   if(filt==='deck'&&!deckCount(k))return false;if(filt==='new'&&!C.fresh[k])return false;if('cuerl'.includes(filt)&&filt.length===1&&d.rar!==filt)return false;if(['safe','euclid','keter'].includes(filt)&&d.cls!==filt)return false;
-  if(q){const s=(d.name+' '+d.nick+' '+(d.ability?d.ability.name:'')).toLowerCase();if(!s.includes(q))return false}return true});
+  if(q){const s=(d.name+' '+d.nick+' '+(d.lines||[]).join(' ')).toLowerCase();if(!s.includes(q))return false}return true});
  const s=SORTS[sortI][0];L.sort((a,b)=>s==='cost'?CD[a].cost-CD[b].cost||numOf(a)-numOf(b):s==='rar'?RORD[CD[a].rar]-RORD[CD[b].rar]||numOf(a)-numOf(b):s==='qty'?C.owned[b]-C.owned[a]||numOf(a)-numOf(b):numOf(a)-numOf(b));return L}
 function deckTypes(){const C=COLL(),t=[...new Set(C.deck)];return t.sort((a,b)=>CD[a].cost-CD[b].cost||numOf(a)-numOf(b))}
 function render(){el.dataset.tab=tab;el.querySelectorAll('.itab2').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));

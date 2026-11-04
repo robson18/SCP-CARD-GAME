@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.16',d:'04/11/2026',t:'Palavras-chave nas cartas',i:[
+  'As habilidades das cartas viraram palavras-chave fixas, como em Hearthstone e Gwent: Ao entrar, Abate, Início do turno, Silenciar, Banir, Invocar, Imortal, Blindado, Fúria e outras.',
+  'O texto de cada carta agora é curto e mostra só as palavras-chave; nas cartas pequenas da mesa aparece a versão resumida.',
+  'Ao ver uma carta inteira, cada palavra-chave vem com a explicação logo abaixo.',
+  'A Ruptura de cada carta Keter aparece no texto da carta (Ruptura X = dano ao dono).',
+  'As regras não mudaram: as cartas fazem exatamente o mesmo que antes.']},
  {v:'0.15',d:'04/11/2026',t:'Sistema de save',i:[
   'Três espaços de save: ao clicar em JOGAR, escolha continuar um jogo ou começar um novo em outro espaço.',
   'O jogo salva sozinho a cada mudança e a cada 20 segundos; um aviso aparece no canto da tela.',
