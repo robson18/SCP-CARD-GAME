@@ -1,12 +1,15 @@
-# Monta o jogo a partir do código a cada envio para a main.
-# O arquivo pronto fica para download na aba Actions → execução → "Artifacts" → scp_card_game.
+# A cada envio para a main: roda os testes, monta o jogo (navegador) e o executável para Windows,
+# e publica os dois na Release "Versão de teste" (aba Releases do repositório).
 name: Montar o jogo
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,10 +23,31 @@ jobs:
           node-version: '20'
       - name: Testes das regras
         run: node tools/engine.test.js
-      - name: Montar o jogo
+      - name: Montar o jogo (navegador)
         run: python3 tools/build.py
+      - name: Montar o executável (Windows)
+        run: |
+          mkdir -p desktop/game
+          cp scp_card_game.html desktop/game/index.html
+          cd desktop
+          npm i -D --no-audit --no-fund @electron/packager@18.3.6
+          npx electron-packager . "SCP Card Game" --platform=win32 --arch=x64 --electron-version=33.4.11 --out=dist --overwrite --icon=icon.ico --ignore="^/dist" --ignore="node_modules" --ignore="icon.ico"
+          cd dist && zip -qry -9 ../../SCP_Card_Game_Windows.zip "SCP Card Game-win32-x64"
       - uses: actions/upload-artifact@v4
         with:
           name: scp_card_game
-          path: scp_card_game.html
-          retention-days: 90
+          path: |
+            scp_card_game.html
+            SCP_Card_Game_Windows.zip
+          retention-days: 30
+      - name: Atualizar a Release "Versão de teste"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete versao-de-teste --yes --cleanup-tag || true
+          gh release create versao-de-teste scp_card_game.html SCP_Card_Game_Windows.zip \
+            --target "$GITHUB_SHA" --title "Versão de teste (build ${{ github.run_number }})" --latest \
+            --notes "Montada automaticamente a partir do commit ${GITHUB_SHA::7}.
+
+          - **scp_card_game.html**: abra no navegador.
+          - **SCP_Card_Game_Windows.zip**: descompacte e abra *SCP Card Game.exe* (na primeira vez: Mais informações → Executar assim mesmo)."
