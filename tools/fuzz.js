@@ -29,7 +29,7 @@ function check(S,prev,ctx){const errs=[];const ids=new Map();
  return errs}
 const prof=['defensive','aggressive','unstable','random'];
 for(let g=0;g<N;g++){const seed=1000+g,pp=prof[g%4],pe=prof[Math.floor(g/4)%3];
- const S=E.create({seed,first:g%2?'e':'p',profiles:{p:pp==='random'?'aggressive':pp,e:pe},decks:HEAVY?{p:HD,e:HD}:MIX?{p:mixDeck(seed),e:mixDeck(seed*31+7)}:undefined});E.start(S);
+ const S=E.create({seed,first:g%2?'e':'p',profiles:{p:pp==='random'?'aggressive':pp,e:pe},decks:HEAVY?{p:HD,e:HD}:MIX?{p:mixDeck(seed),e:mixDeck(seed*31+7)}:undefined,scry:g%3===0?{p:true}:undefined});E.start(S);
  let r=(()=>{let a=seed*7+3;return()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff}})();
  let n=0,err=null;
  while(!S.winner&&n<1500){let a;

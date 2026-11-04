@@ -17,7 +17,8 @@ let CUR_NPC='pes';
 const NPCS={
  pes:{room:'lab',name:'PESQUISADORA',cols:6,prompt:'Falar com a Pesquisadora'},
  eng:{room:'eng',name:'ENGENHEIRO-CHEFE',cols:7,prompt:'Falar com o Engenheiro-Chefe'},
- log:{room:'log',name:'',cols:1,prompt:'Usar a Máquina de Vendas'}};
+ log:{room:'log',name:'',cols:1,prompt:'Usar a Máquina de Vendas'},
+ adm:{room:'adm',name:'REBECA',cols:8,prompt:'Falar com a Rebeca'}};
 const NPC_=()=>NPCS[CUR_NPC];
 const ENGW=[];
 function makeRoom(c){
@@ -144,3 +145,12 @@ SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:.70,walk:
  inside:(x,y)=>(x>=114&&x<=1394&&y>=380&&y<=796)||(x>=690&&x<=846&&y>796&&y<=1020),
  npc:{x:1222,y:420,rx:150,ry:62},
  onInteract(){Shop.open()}});
+
+/* ---------- Setor de Administração ---------- */
+SC.adm=makeRoom({key:'adm',npcKey:'adm',from:'fromAdm',W:1536,H:1024,f:.70,walk:235,run:380,start:[770,990],exitY:1000,hw:16,dustCol:'255,215,170',
+ ids:{world:'#admWorld',pl:'#apl',shadow:'#ashadow',prompt:'#admPrompt',help:'#admHelp',bubble:'#admBub',dust:'#adust'},
+ zsort:1,BL:[[140,350,440,505],[560,378,975,512],[1100,345,1385,505],[1055,545,1385,695],[70,520,198,700],[200,555,255,690],[295,598,560,826],
+  [980,738,1050,836],[1075,700,1250,792],[1265,738,1340,836],[1108,790,1215,846],[1000,690,1045,745],[55,740,110,870],[170,765,232,866],[118,825,152,866],[1385,815,1430,870],
+  [440,335,495,395],[455,530,505,598],[1035,480,1100,550]],
+ inside:(x,y)=>(x>=118&&x<=1425&&y>=332&&y<=868)||(x>=708&&x<=832&&y>868&&y<=1012),
+ npc:{x:768,y:545,rx:240,ry:60}});

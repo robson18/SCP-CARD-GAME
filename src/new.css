@@ -259,7 +259,7 @@ body.mobile #mpad{display:block;position:fixed;inset:0;z-index:200;pointer-event
 #mB{right:max(22px,env(safe-area-inset-right));top:14px;width:min(15vh,64px);height:min(15vh,64px);font-size:10px}
 #mI{right:max(22px,env(safe-area-inset-right));bottom:150px;width:min(15vh,64px);height:min(15vh,64px);font-size:16px;border-color:#9fdcff;color:#9fdcff}
 /* joystick e E só onde há movimento livre */
-body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]) #mstick,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not(.ov-open) #mA,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]) #mI,body.mobile.ov-open #mI{display:none}
+body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]) #mstick,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]):not(.ov-open) #mA,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]) #mI,body.mobile.ov-open #mI{display:none}
 body.mobile[data-scene="menu"].ov-open #mB{display:block}
 body.mobile[data-scene="menu"] #mB{display:none}
 #mrot{display:none;position:absolute;inset:0;pointer-events:auto;background:#050506;color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:30px;text-align:center}
@@ -698,5 +698,49 @@ body.mobile.ov-open #mstick{display:none!important}
 #inSkip:hover{opacity:1}
 
 /* sprite do agente: url direta (valor grande demais para variável CSS) */
-#pl,#lpl,#epl,#gpl{background-image:url(@@A:agent_sheet.webp@@)!important;background-repeat:no-repeat}
+#pl,#lpl,#epl,#gpl,#apl{background-image:url(@@A:agent_sheet.webp@@)!important;background-repeat:no-repeat}
 #ewalk .wk{background-image:url(@@A:agent_sheet_gray.webp@@)!important;background-repeat:no-repeat}
+
+/* ---- Setor de Administração ---- */
+#admWorld{left:0;top:0;width:1536px;height:1024px;transform-origin:0 0;will-change:transform}
+#admWorld>*{position:absolute}
+#apl{left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
+#ashadow{left:0;top:0;height:12px;border-radius:50%;background:rgba(0,0,0,.45);z-index:19;pointer-events:none}
+#admPrompt{z-index:30;pointer-events:none;white-space:nowrap;font-size:24px;padding:3px 12px 5px;background:rgba(6,10,12,.92);border:3px solid var(--teal);border-radius:8px;transform:translate(-50%,0);display:none;box-shadow:0 0 14px rgba(0,0,0,.7)}
+#admPrompt b{color:var(--gold);font-weight:normal}
+#admHelp{left:0;top:868px;width:1672px;text-align:center;z-index:13;pointer-events:none;font-size:26px;color:#cfd8d8;text-shadow:0 0 6px #000,2px 2px 0 #000;transition:opacity 1s}
+#admHelp span{background:rgba(5,9,10,.78);padding:4px 16px;border:2px solid #34484a;border-radius:6px}
+#afx{left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;contain:layout style}
+#afx>*{position:absolute;display:block}
+#afx .cl{width:200px;height:200px;margin-left:-100px;background:radial-gradient(ellipse at 50% 6%,rgba(255,190,100,.42),rgba(255,160,70,.1) 45%,transparent 72%);animation:ceil2 9s steps(1) infinite}
+#afx .cl:nth-child(2){animation:tank 5s ease-in-out infinite}#afx .cl:nth-child(3){animation:gflick 8s steps(1) infinite}
+#afx .sc{width:90px;height:110px;margin:-55px 0 0 -45px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,200,120,.55),rgba(255,160,60,.12) 45%,transparent 70%);animation:tank 3.6s ease-in-out infinite}
+#afx .sc:nth-of-type(odd){animation-delay:-1.7s}
+#afx .wl{width:80px;height:140px;margin:-70px 0 0 -40px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,70,.5),rgba(255,140,40,.1) 45%,transparent 70%);animation:tank 4.2s ease-in-out infinite}
+#afx .fl{width:150px;height:70px;margin:-35px 0 0 -75px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,80,.4),transparent 70%);animation:tank 3.2s ease-in-out infinite}
+#afx .mon{background:radial-gradient(ellipse,rgba(90,190,255,.45),rgba(60,150,255,.12) 60%,transparent 80%);animation:scr 2.8s infinite}
+#afx .mon.m2{animation-delay:.9s}#afx .mon.m3{animation:scr 3.6s infinite;animation-delay:1.7s}
+#afx .map{left:1075px;top:95px;width:285px;height:120px;background:radial-gradient(ellipse,rgba(70,150,255,.28),transparent 75%);animation:tank 3s ease-in-out infinite}
+#afx .mapScan{left:1078px;top:98px;width:280px;height:4px;background:rgba(150,210,255,.45);animation:mscan 3.4s linear infinite}
+@keyframes mscan{0%{transform:translateY(0);opacity:0}10%,90%{opacity:1}100%{transform:translateY(112px);opacity:0}}
+#afx .mapDot{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#ffd36a;box-shadow:0 0 8px 3px rgba(255,200,80,.8);animation:blink 1.3s steps(1) infinite}
+#afx .mapDot.d2{animation-delay:.4s;background:#ff6a5a;box-shadow:0 0 8px 3px rgba(255,90,80,.8)}#afx .mapDot.d3{animation-delay:.9s}
+#afx .strip{left:600px;top:450px;width:340px;height:30px;background:radial-gradient(ellipse,rgba(255,150,50,.45),transparent 72%);animation:tank 2.6s ease-in-out infinite}
+#afx .dlamp{left:880px;top:330px;width:150px;height:130px;background:radial-gradient(ellipse at 45% 40%,rgba(255,220,140,.5),transparent 70%);animation:inLamp 5.2s steps(1) infinite}
+#afx .slamp{left:965px;top:670px;width:120px;height:110px;background:radial-gradient(ellipse,rgba(255,220,140,.45),transparent 70%);animation:tank 4s ease-in-out infinite}
+#afx .ban{left:690px;top:30px;width:170px;height:250px;background:radial-gradient(ellipse at 50% 30%,rgba(255,170,90,.14),transparent 70%);animation:tank 6s ease-in-out infinite}
+#adust{left:0;top:0;width:1536px;height:1024px;image-rendering:pixelated;opacity:.6}
+#admBubVis{left:800px;top:296px;width:34px;height:34px;z-index:6;background:#f4dec0;border:3px solid #1c1418;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:bubPulse 1.6s ease-in-out infinite}
+#admBubVis::after{content:"";position:absolute;left:4px;bottom:-9px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #1c1418}
+#admBubVis b{font:18px 'PS2P',monospace;color:#c08a1e}
+#admBub{left:715px;top:290px;width:130px;height:110px;z-index:25;cursor:pointer;border-radius:10px}
+#admBub:hover{box-shadow:0 0 0 3px #ffd36a,0 0 18px rgba(255,200,90,.9);background:rgba(255,220,140,.08)}
+
+#scryBox{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px;background:rgba(0,0,0,.72)}
+#scryBox.on{display:flex}
+#scryBox .sh{text-align:center}
+#scryBox .sh b{display:block;font:20px 'PS2P',monospace;color:#f2c84b;text-shadow:3px 3px 0 #000;margin-bottom:10px}
+#scryBox .sh span{font-size:30px;color:#d8e0e0}
+#scryBox .scr{display:flex;gap:60px}
+#scryBox .dcard{cursor:pointer;transition:transform .12s}
+#scryBox .dcard:hover{transform:translateY(-14px) scale(1.04);filter:drop-shadow(0 0 18px rgba(242,200,75,.7))}

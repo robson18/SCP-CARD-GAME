@@ -51,9 +51,12 @@ el.querySelector('.keyhit.e').addEventListener('click',()=>{audio();buy()});el.q
 function info(){const C=COLL(),it=ITEMS[hov>=0?hov:sel],got=CE.COLLECTIBLE.filter(owns).length;
  el.querySelector('.sinfo').innerHTML=it&&(hov<0||ITEMS[hov])?`<b>${it.name.toUpperCase()}</b> <i>PREÇO: GRÁTIS</i><br>${it.desc}<small>${it.odds}<br>Pacotes abertos: ${C.packs} · Coleção: ${got}/${CE.COLLECTIBLE.length}</small>`:`<b>COMPARTIMENTO VAZIO</b><br>Novos itens chegam à Logística em breve.<small>Pacotes abertos: ${C.packs} · Coleção: ${got}/${CE.COLLECTIBLE.length}</small>`;
  sl.querySelectorAll('.sslot').forEach((d,i)=>d.classList.toggle('sel',i===sel))}
-function open(){if(OV.cur&&OV.cur.id==='shop')return;OV.open('shop',api);el.classList.add('on');sel=0;hov=-1;info();tone(330,.08,'square',.06);setTimeout(()=>tone(660,.1,'square',.06),80)}
+function sync001(){const ok=SAVE.progress&&SAVE.progress.done.length>=6&&!(SAVE.scp001&&SAVE.scp001.unlocked);
+ ITEMS[1]=ok?{name:'SCP-001 — O Primeiro',price:0,special:'001',desc:'Item anômalo de acesso nível 5. Pode se manifestar nos duelos (1% por turno) e só pode ser usado uma vez por Operação de Contenção.',odds:'Disponível depois dos 6 duelos da campanha.'}:undefined;
+ const d=sl.children[1];d.className='sslot'+(ITEMS[1]?' item':' lock');d.innerHTML=ITEMS[1]?`<div style="position:absolute;inset:30px;background:url(@@A:card_001.webp@@) center/contain no-repeat;filter:drop-shadow(0 0 12px rgba(229,172,48,.6))"></div>`:'<span>EM BREVE</span>'}
+function open(){if(OV.cur&&OV.cur.id==='shop')return;sync001();OV.open('shop',api);el.classList.add('on');sel=0;hov=-1;info();tone(330,.08,'square',.06);setTimeout(()=>tone(660,.1,'square',.06),80)}
 function close(){if(Pack.active())return;el.classList.remove('on');OV.close('shop');sBack()}
-function buy(){if(Pack.active()||!ITEMS[sel])return;const C=COLL();const cards=rollPack();C.packs++;
+function buy(){if(Pack.active()||!ITEMS[sel])return;if(ITEMS[sel].special==='001'){S001().unlocked=true;persist();sWin();sync001();sel=0;info();return}const C=COLL();const cards=rollPack();C.packs++;
  // grava a coleção ANTES da animação (nada se perde se a aba fechar)
  const fresh=[];cards.forEach(k=>{const isNew=!(C.owned[k]>0)&&!fresh.includes(k);fresh.push(isNew?k:null);C.owned[k]=(C.owned[k]||0)+1;if(isNew)C.fresh[k]=1});persist();
  tone(180,.12,'square',.08);setTimeout(()=>tone(120,.25,'sawtooth',.06,60),90);
@@ -169,6 +172,7 @@ function renderPane(){const p=el.querySelector('.ipane'),C=COLL();
   p.querySelectorAll('.cc.lock').forEach(c=>c.addEventListener('click',()=>sDeny()))}
  else if(tab==='inv'){const z=SAVE.scp001||{};p.innerHTML=`<div class="ph"><b>INVENTÁRIO</b><span>Itens de uso único e passivos</span></div>
   <div class="items">${z.unlocked?`<div class="it gold"><div class="ii">${cardHTML('001',96)}</div><div><b>SCP-001 — O Primeiro</b><span>Item anômalo. Pode se manifestar nos duelos (1% por turno). ${z.usedOp?'<em>Já usado nesta Operação.</em>':'Disponível nesta Operação.'}</span></div></div>`:''}
+  ${(SAVE.perks&&SAVE.perks.scry)?'<div class="it gold"><div class="ii" style="font:42px PS2P,monospace;color:#f2c84b;display:flex;align-items:center;justify-content:center">2↑</div><div><b>Autorização de Arquivo</b><span>Dada por Rebeca (Administração). No começo de cada turno, veja as 2 cartas do topo e escolha qual comprar.</span></div></div>':''}
   <div class="it"><div class="ii pkic"></div><div><b>Pacotes abertos</b><span>${C.packs} pacote${C.packs===1?'':'s'} · ${Object.values(C.owned).reduce((a,b)=>a+b,0)} cartas no total</span></div></div>
   ${[1,2,3,4].map(()=>'<div class="it empty"><div class="ii"></div><div><b>Compartimento vazio</b><span>Itens chegarão pelas máquinas de vendas.</span></div></div>').join('')}</div>`}
  else{const done=(SAVE.progress&&SAVE.progress.done||[]).length;p.innerHTML=`<div class="ph"><b>MISSÕES</b><span>Ordens da Fundação</span></div><div class="ms">

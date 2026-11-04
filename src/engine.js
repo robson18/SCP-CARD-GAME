@@ -79,7 +79,7 @@ function create(opts){opts=opts||{};
   sides:{p:mkSide(),e:mkSide()},first:opts.first||'p',profiles:Object.assign({p:'player',e:'aggressive'},opts.profiles||{})};
  const rnd=mulberry(S.seed),decks=Object.assign({p:DECK_TEST,e:DECK_TEST},opts.decks||{});
  for(const s of['p','e']){S.sides[s].deck=shuffle(decks[s],rnd).map(d=>({uid:++S.uid,def:d}))}
- S.hpBonus=opts.hpBonus||null;for(const k of['p','e'])if(S.hpBonus&&S.hpBonus[k])S.sides[k].hp+=S.hpBonus[k];S.rnd=rnd;S.rnd001=mulberry((S.seed^0x5c001)>>>0);return S}
+ S.hpBonus=opts.hpBonus||null;for(const k of['p','e'])if(opts.scry&&opts.scry[k])S.sides[k].scry=true;for(const k of['p','e'])if(S.hpBonus&&S.hpBonus[k])S.sides[k].hp+=S.hpBonus[k];S.rnd=rnd;S.rnd001=mulberry((S.seed^0x5c001)>>>0);return S}
 function start(S){S.evBuf=[];const sec=other(S.first);for(const s of['p','e'])for(let i=0;i<RULES.START_HAND+(s===sec?RULES.SECOND_EXTRA_CARDS:0);i++){const c=S.sides[s].deck.shift();if(c){S.sides[s].hand.push(c)}}
  S.sides[sec].hp+=RULES.SECOND_HP;
  emit(S,'MATCH_STARTED',{first:S.first});beginTurn(S,S.first);return flush(S)}
@@ -88,7 +88,7 @@ function start(S){S.evBuf=[];const sec=other(S.first);for(const s of['p','e'])fo
 function snap(S){const cp=u=>u&&{uid:u.uid,def:u.def,atk:u.atk,hp:u.hp,maxHp:u.maxHp,sick:u.sick,owner:u.owner,statuses:u.statuses.map(x=>Object.assign({},x)),bonus:Object.assign({},u.bonus),copied:u.copied||null,infected:!!u.infected,undyingUsed:!!u.undyingUsed};
  const sd=s=>{const x=S.sides[s];return{hp:x.hp,pc:x.pc,pcMax:x.pcMax,rr:x.rr,hand:x.hand.map(c=>({uid:c.uid,def:c.def})),deckN:x.deck.length,discardN:x.discard.length,
   field:x.field.map(cp),pocket:x.pocket.map(p=>({unit:cp(p.unit),by:p.by,ticks:p.ticks,slot:p.slot})),emUsed:x.emUsed,fatigue:x.fatigue,turns:x.turns}};
- return{turn:S.turn,active:S.active,phase:S.phase,winner:S.winner,sides:{p:sd('p'),e:sd('e')}}}
+ return{turn:S.turn,active:S.active,phase:S.phase,winner:S.winner,scry:S.scryOffer?S.scryOffer.cards.map(c=>({uid:c.uid,def:c.def})):null,sides:{p:sd('p'),e:sd('e')}}}
 function emit(S,type,data){const ev=Object.assign({type,turn:S.turn},data||{});if(!S.fast)ev.snap=snap(S);(S.evBuf||(S.evBuf=[])).push(ev);if(!S.fast)S.log.push({type:ev.type,turn:ev.turn,side:ev.side,uid:ev.uid,amount:ev.amount});return ev}
 function flush(S){const b=S.evBuf||[];S.evBuf=[];return b}
 
@@ -202,11 +202,11 @@ function beginTurn(S,side){S.turn++;S.active=side;const sd=S.sides[side];sd.turn
   let t=null,tr=2;sd.field.forEach(x=>{if(x&&x!==u){const r=x.hp/x.maxHp;if(r<tr){tr=r;t=x}}});if(!t)continue;
   const b=t.bonus[u.uid]||0,h0=t.hp,m0=t.maxHp;if(b<RULES.MICRO_CAP){t.bonus[u.uid]=b+1;t.maxHp++}t.hp=Math.min(t.maxHp,t.hp+1);
   if(t.hp!==h0||t.maxHp!==m0)emit(S,'UNIT_BUFFED',{uid:t.uid,side,hp:t.hp,maxHp:t.maxHp,dMax:t.maxHp-m0,heal:t.hp-h0,src:u.uid,reason:'microcosm'})}
- draw(S,side,S.turn===1);
+ draw(S,side,S.turn===1,true);
  check001(S,side);
  // Colapso da Contenção: impede partidas infinitas quando mão e campo travam (sem fadiga)
  if(!S.winner&&sd.turns>=RULES.OVERTIME_TURN){const n=sd.turns-RULES.OVERTIME_TURN+1;emit(S,'OVERTIME',{side,amount:n});damagePlayer(S,side,n,'overtime')}
- if(!S.winner)S.phase='plan'}
+ if(!S.winner)S.phase=S.scryOffer?'scry':'plan'}
 const handCount=sd=>sd.hand.filter(c=>c.def!=='001').length;
 // SCP-001: uma única verificação de 1% no início de cada turno do jogador (só em combate)
 function check001(S,side){const z=S.scp001;if(side!=='p'||!z.available||z.used||S.winner)return;if(S.sides.p.hand.some(c=>c.def==='001'))return;
@@ -215,7 +215,10 @@ function check001(S,side){const z=S.scp001;if(side!=='p'||!z.available||z.used||
 function use001(S,side,uid){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.active!==side||S.phase!=='plan')return{ok:false,reason:'NOT_ACTIVE'};
  const z=S.scp001,sd=S.sides[side],i=sd.hand.findIndex(c=>c.uid===uid&&c.def==='001');if(i<0)return{ok:false,reason:'NO_CARD'};if(z.used)return{ok:false,reason:'USED'};
  z.used=true;sd.hand.splice(i,1);emit(S,'SCP001_USED',{side,uid});finish(S,side);return{ok:true}}
-function draw(S,side,skip){if(skip)return;const sd=S.sides[side];
+function draw(S,side,skip,turnDraw){if(skip)return;const sd=S.sides[side];
+ // Autorização de Arquivo: na compra do turno, escolhe entre as 2 cartas do topo
+ if(turnDraw&&sd.scry&&sd.deck.length>=2&&handCount(sd)<RULES.HAND_MAX){S.scryOffer={side,cards:[sd.deck[0],sd.deck[1]]};
+  emit(S,'SCRY_OFFER',{side,uids:[sd.deck[0].uid,sd.deck[1].uid],defs:[sd.deck[0].def,sd.deck[1].def]});return}
  if(handCount(sd)>=RULES.HAND_MAX){emit(S,'DRAW_BLOCKED',{side});return}
  if(!sd.deck.length){sd.emptyDraws++;if(sd.emptyDraws>RULES.FATIGUE_GRACE){sd.fatigue++;emit(S,'FATIGUE',{side,amount:sd.fatigue});damagePlayer(S,side,sd.fatigue,'fatigue')}else emit(S,'DRAW_EMPTY',{side,tries:sd.emptyDraws});return}
  const c=sd.deck.shift();sd.hand.push(c);emit(S,'CARD_DRAWN',{side,uid:c.uid,def:c.def});
@@ -269,17 +272,24 @@ function endTurn(S,side){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.a
  me.field.forEach(u=>{if(u){u.statuses=u.statuses.filter(s=>s.type!=='uncontrolled'||me.turns<s.toTurn);if(u.copied){u.copied=null;emit(S,'COPY_ENDED',{side,uid:u.uid})}}});
  emit(S,'TURN_ENDED',{side});beginTurn(S,other(side));return{ok:true}}
 
+function scryPick(S,side,uid){const o=S.scryOffer;if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.phase!=='scry'||!o||o.side!==side||S.active!==side)return{ok:false,reason:'PHASE'};
+ const i=o.cards.findIndex(c=>c.uid===uid);if(i<0)return{ok:false,reason:'NO_CARD'};const sd=S.sides[side],keep=o.cards[i],rest=o.cards[1-i];
+ sd.deck=sd.deck.filter(c=>c.uid!==keep.uid&&c.uid!==rest.uid);sd.hand.push(keep);sd.deck.push(rest);S.scryOffer=null;S.phase='plan';
+ emit(S,'CARD_DRAWN',{side,uid:keep.uid,def:keep.def,scry:true});emit(S,'SCRY_DONE',{side,uid:keep.uid,bottom:rest.uid});
+ for(const u of S.sides[other(side)].field.slice())if(u&&u.def==='074'&&!silenced(u))createToken(S,other(side),u.uid,'draw');
+ return{ok:true}}
 function dispatch(S,a){S.evBuf=[];let r;
  if(S.winner)r={ok:false,reason:'MATCH_OVER'};
  else if(a.type==='PLAY')r=playCard(S,a.side||S.active,a.uid,a.slot,a.target,a.targets);
  else if(a.type==='PROTOCOL')r=useProtocol(S,a.side||S.active);
  else if(a.type==='USE_001')r=use001(S,a.side||S.active,a.uid);
  else if(a.type==='END_TURN')r=endTurn(S,a.side||S.active);
+ else if(a.type==='SCRY')r=scryPick(S,a.side||S.active,a.uid);
  else r={ok:false,reason:'UNKNOWN_ACTION'};
  return Object.assign({},r,{events:flush(S)})}
 
 /* ---------- ações legais (a IA só escolhe entre estas) ---------- */
-function legalActions(S,side){const out=[];if(S.winner||S.active!==side||S.phase!=='plan')return out;const sd=S.sides[side];
+function legalActions(S,side){const out=[];if(!S.winner&&S.active===side&&S.phase==='scry'&&S.scryOffer)return S.scryOffer.cards.map(c=>({type:'SCRY',side,uid:c.uid}));if(S.winner||S.active!==side||S.phase!=='plan')return out;const sd=S.sides[side];
  for(const c of sd.hand)for(let s=0;s<RULES.SLOTS;s++){if(!canPlay(S,side,c.uid,s).ok)continue;
   if(TARGETED[c.def]){const ts=targetsFor(S,side,c.def,s);if(ts.length){for(const t of ts)out.push({type:'PLAY',side,uid:c.uid,slot:s,target:t});continue}}
   out.push({type:'PLAY',side,uid:c.uid,slot:s})}
@@ -317,7 +327,9 @@ function aiScore(S,side,a,profile){
  if(after>=RULES.RR_MAX&&profile!=='unstable')s-=60;
  if(after>=RULES.RR_MAX&&profile==='unstable'&&!unitsOf(S,side).some(u=>DEFS[u.def].breach)&&card.def!=='106')s-=8;
  return s}
-function aiChoose(S,side){const profile=S.profiles[side]||'aggressive',acts=legalActions(S,side);let best=null,bs=-1e9;
+function scryValue(S,side,def){const d=DEFS[def],pc=S.sides[side].pcMax;return d.atk*1.2+d.hp*.7+(d.cost<=pc?2:0)-Math.max(0,d.cost-pc)*1.5}
+function aiChoose(S,side){if(S.phase==='scry'&&S.scryOffer&&S.active===side){const c=S.scryOffer.cards.slice().sort((a,b)=>scryValue(S,side,b.def)-scryValue(S,side,a.def))[0];return{type:'SCRY',side,uid:c.uid}}
+ const profile=S.profiles[side]||'aggressive',acts=legalActions(S,side);let best=null,bs=-1e9;
  for(const a of acts){const sc=aiScore(S,side,a,profile);if(sc>bs){bs=sc;best=a}}
  return best&&bs>0?best:{type:'END_TURN',side}}
 

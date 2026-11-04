@@ -101,15 +101,28 @@ for k in F:
     else:RS[k]=1.0
 # poses em pé (parado/interagir) seguem a altura da caminhada de frente, para o boneco não "encolher" ao parar
 hD=np.median([f.shape[0] for f in F['walkD']])
-for k in ('idle','alert','inter'):RS[k]=float(np.sqrt(RS[k]*hD/np.median([f.shape[0] for f in F[k]])))  # meio-termo entre largura da cabeça e altura
+for k in ('idle','alert','inter'):RS[k]=float(.975*hD/np.median([f.shape[0] for f in F[k]]))  # quase a altura da caminhada de frente
 print('escala por linha',{k:round(v,3) for k,v in RS.items()})
 CUR=[1.0];OFF=[0];RUNOFF={}
+def clean(a):
+    # contorno uniforme: tira a franja escura irregular da arte e desenha um contorno limpo de 1 px
+    m=a[...,3]>0;Lm=a[...,:3].max(2)
+    for _ in range(2):
+        edge=m&~ndi.binary_erosion(m);m=m&~(edge&(Lm<16))
+    m=ndi.binary_opening(m,structure=np.ones((2,2)))|ndi.binary_erosion(m,iterations=2)
+    m=ndi.binary_fill_holes(m)
+    lab,n=ndi.label(m)
+    if n>1:
+        sz=ndi.sum(m,lab,range(1,n+1));m=np.isin(lab,[i+1 for i,z in enumerate(sz) if z>=max(20,.03*sz.max())])
+    ring=ndi.binary_dilation(m)&~m
+    out=np.zeros_like(a);out[m]=a[m];out[m,3]=255;out[ring]=(14,11,13,255)
+    return out
 def place(f,col,row,ground_gap,flip=False):
     sc=SCL*CUR[0]
     im=Image.fromarray(f)
     if flip:im=im.transpose(Image.FLIP_LEFT_RIGHT)
     im=im.resize((max(1,round(im.width*sc)),max(1,round(im.height*sc))),Image.LANCZOS)
-    a=np.array(im);a[...,3]=np.where(a[...,3]>110,255,0);im=Image.fromarray(a)   # borda dura (pixel art)
+    a=np.array(im);a[...,3]=np.where(a[...,3]>110,255,0);a=clean(a);im=Image.fromarray(a)
     hx=headx(a);x=round(col*CW+CW/2+OFF[0]-hx);y=round(row*CH+BASE-im.height-ground_gap*sc)
     cell=Image.new('RGBA',(CW,CH),(0,0,0,0));cell.paste(im,(x-col*CW,y-row*CH),im);sheet.alpha_composite(cell,(col*CW,row*CH))
 info={}
@@ -128,8 +141,16 @@ for r,(k,fl) in enumerate(ROWS):
 # poses paradas para direita/esquerda/costas: quadro da caminhada com as pernas mais juntas
 def legsw(f):al=f[...,3]>0;b=al[int(f.shape[0]*.85):];xs=np.where(b.any(0))[0];return xs.max()-xs.min()
 CUR[0]=1.0;OFF[0]=0
-for c,k in [(8,'walkR'),(9,'walkL'),(10,'walkU')]:
-    i=min(range(len(F[k])),key=lambda j:legsw(F[k][j]));place(F[k][i],c,8,0);print('parado',k,i)
+for c,k,i in [(8,'walkR',7),(9,'walkL',7),(10,'walkU',0)]:place(F[k][i],c,8,0);print('parado',k,i)
+# respiração de frente: um quadro limpo (idle 0) com o tronco descendo 0–2 px, sem os ruídos dos 8 quadros originais
+CUR[0]=RS['idle']
+tmp=sheet.copy();place(F['idle'][0],0,8,0);base=np.array(sheet.crop((0,8*CH,CW,9*CH)))
+ys=np.where(base[...,3].any(1))[0];top,bot=ys.min(),ys.max();cut=top+int((bot-top)*.58)
+for c,off in enumerate([0,0,1,1,2,2,1,1]):
+    cell=base.copy()
+    if off:
+        up=base[:cut].copy();cell[:cut]=0;cell[off:cut+off]=np.where(up[...,3:4]>0,up,cell[off:cut+off])
+    sheet.paste(Image.fromarray(cell),(c*CW,8*CH))
 sheet.save('assets/agent_sheet.png',optimize=True)
 from PIL import ImageEnhance
 rgb=ImageEnhance.Color(sheet.convert('RGB')).enhance(.35);rgb=ImageEnhance.Brightness(rgb).enhance(.9);g=rgb.convert('RGBA');g.putalpha(sheet.getchannel('A'));g.save('assets/agent_sheet_gray.png',optimize=True)

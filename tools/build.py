@@ -15,15 +15,15 @@ sub('  <div id="crt"></div>',rd('src/new.html')+'\n  <div id="crt"></div>')
 # gerenciador de cenas
 sub("const SC={menu:null,map:null};","const SC={menu:null,map:null,lab:null,dlg:null,duel:null};")
 sub("$('#sceneMenu').style.display=to==='menu'?'block':'none';$('#sceneMap').style.display=to==='map'?'block':'none';",
-    "Object.entries({menu:'#sceneMenu',map:'#sceneMap',lab:'#sceneLab',eng:'#sceneEng',log:'#sceneLog',intro:'#sceneIntro',dlg:'#sceneDlg',duel:'#sceneDuel'}).forEach(([k,s])=>$(s).style.display=k===to?'block':'none');")
+    "Object.entries({menu:'#sceneMenu',map:'#sceneMap',lab:'#sceneLab',eng:'#sceneEng',log:'#sceneLog',adm:'#sceneAdm',intro:'#sceneIntro',dlg:'#sceneDlg',duel:'#sceneDuel'}).forEach(([k,s])=>$(s).style.display=k===to?'block':'none');")
 # mapa -> laboratório
-sub("const bad=(d&&!isDone(d.n)&&d.n!==nextDuel())||node==='d_dome';","const bad=(d&&node!=='d_pes'&&node!=='d_eng'&&node!=='d_log'&&!isDone(d.n)&&d.n!==nextDuel())||node==='d_dome';")
-sub("function promptFor(node){const d=duelAt(node);\n","function promptFor(node){const d=duelAt(node);\n if(node==='d_pes')return{t:'<b>E</b> Entrar — Laboratório de Pesquisa',lock:0};\n if(node==='d_eng')return{t:'<b>E</b> Entrar — Setor de Engenharia',lock:0};\n if(node==='d_log')return{t:'<b>E</b> Entrar — Logística',lock:0};\n")
-sub("function openFor(node){\n const d=duelAt(node);\n","function openFor(node){\n if(node==='d_pes'){go('lab');return}\n if(node==='d_eng'){go('eng');return}\n if(node==='d_log'){go('log');return}\n const d=duelAt(node);\n")
-sub("Object.keys(SHOPS).forEach(k=>mk[k].className='mk shop');","mk.d_pes.className='mk lab';mk.d_pes.textContent='LAB';mk.d_eng.className='mk lab';mk.d_eng.textContent='ENG';Object.keys(SHOPS).forEach(k=>mk[k].className='mk shop');mk.d_log.className='mk lab';mk.d_log.textContent='LOG';")
+sub("const bad=(d&&!isDone(d.n)&&d.n!==nextDuel())||node==='d_dome';","const bad=(d&&node!=='d_pes'&&node!=='d_eng'&&node!=='d_log'&&node!=='d_adm'&&!isDone(d.n)&&d.n!==nextDuel())||node==='d_dome';")
+sub("function promptFor(node){const d=duelAt(node);\n","function promptFor(node){const d=duelAt(node);\n if(node==='d_pes')return{t:'<b>E</b> Entrar — Laboratório de Pesquisa',lock:0};\n if(node==='d_eng')return{t:'<b>E</b> Entrar — Setor de Engenharia',lock:0};\n if(node==='d_log')return{t:'<b>E</b> Entrar — Logística',lock:0};\n if(node==='d_adm')return{t:'<b>E</b> Entrar — Administração',lock:0};\n")
+sub("function openFor(node){\n const d=duelAt(node);\n","function openFor(node){\n if(node==='d_pes'){go('lab');return}\n if(node==='d_eng'){go('eng');return}\n if(node==='d_log'){go('log');return}\n if(node==='d_adm'){go('adm');return}\n const d=duelAt(node);\n")
+sub("Object.keys(SHOPS).forEach(k=>mk[k].className='mk shop');","mk.d_pes.className='mk lab';mk.d_pes.textContent='LAB';mk.d_eng.className='mk lab';mk.d_eng.textContent='ENG';Object.keys(SHOPS).forEach(k=>mk[k].className='mk shop');mk.d_log.className='mk lab';mk.d_log.textContent='LOG';mk.d_adm.className='mk lab';mk.d_adm.textContent='ADM';")
 sub("function enter(){const c=adj.PLAZA[0];","function enter(pre){const c=adj.PLAZA[0];")
 sub(" route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini();const h=$('#help')",
-    " if(pre==='fromLab'||pre==='fromEng'||pre==='fromLog'){const nd={fromLab:'d_pes',fromEng:'d_eng',fromLog:'d_log'}[pre],c2=adj[nd][0];P.e=c2.e;P.s=c2.start?0:c2.e.len;P.at=nd;P.face='down';const q2=posOn(P.e,P.s);P.x=q2.x;P.y=q2.y}\n route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini();const h=$('#help')")
+    " if(pre==='fromLab'||pre==='fromEng'||pre==='fromLog'||pre==='fromAdm'){const nd={fromLab:'d_pes',fromEng:'d_eng',fromLog:'d_log',fromAdm:'d_adm'}[pre],c2=adj[nd][0];P.e=c2.e;P.s=c2.start?0:c2.e.len;P.at=nd;P.face='down';const q2=posOn(P.e,P.s);P.x=q2.x;P.y=q2.y}\n route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini();const h=$('#help')")
 
 # ---- mapa: base limpa + efeitos vivos, minimapa limpo, movimento livre
 sub('<img id="map" alt="" src="@@A:asset05.png@@">','<img id="map" alt="" src="@@A:map_base.webp@@">\n  <canvas id="fxTrees" width="1672" height="941"></canvas><canvas id="fxWater" width="1672" height="941"></canvas><canvas id="fxCloud" width="418" height="235"></canvas>')
@@ -69,7 +69,7 @@ sub("/* ====================== entrada global ====================== */",rd('src
 sub("addEventListener('keyup',e=>{if(scene==='map')SC.map.keyup(e)});","addEventListener('keyup',e=>{const s=SC[scene];if(s&&s.keyup)s.keyup(e)});")
 sub("addEventListener('blur',()=>SC.map.blur());","addEventListener('blur',()=>Object.values(SC).forEach(s=>s&&s.blur&&s.blur()));")
 sub(" if(UI.cur){if(e.key==='Escape')UI.close(true);return}\n SC[scene].key(e)});",
-    " if(OV.cur){OV.key(e);return}\n if(UI.cur){if(e.key==='Escape')UI.close(true);return}\n if((e.key==='i'||e.key==='I')&&['map','lab','eng','log'].includes(scene)&&!busy){Inv.open();return}\n SC[scene].key(e)});")
+    " if(OV.cur){OV.key(e);return}\n if(UI.cur){if(e.key==='Escape')UI.close(true);return}\n if((e.key==='i'||e.key==='I')&&['map','lab','eng','log','adm'].includes(scene)&&!busy){Inv.open();return}\n SC[scene].key(e)});")
 sub("setTimeout(()=>[play,()=>UI.config(),colecao,stats,sair][i](),140)}","setTimeout(()=>[play,()=>UI.config(),()=>Album.open(),stats,sair][i](),140)}")
 sub(" <div class=\"row\"><span>Cartas no Arquivo</span><b>${s.cards} / 70</b></div>"," <div class=\"row\"><span>Cartas no Álbum</span><b>${ALBUM.filter(owns).length} / ${ALBUM.length}</b></div>\n <div class=\"row\"><span>Pacotes abertos</span><b>${COLL().packs}</b></div>")
 sub("if(blocked())return;audio();setSel(i);act(i)});","if(blocked()||OV.cur)return;audio();setSel(i);act(i)});")

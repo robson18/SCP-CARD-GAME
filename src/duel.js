@@ -116,11 +116,17 @@ async function execPlay(uid,slot,target,targets){const c=S.sides.p.hand.find(x=>
 async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();const r=E.dispatch(S,a);if(!r.ok){D.busy=false;render();return false}
  await playEvents(r.events,TG);if(TG!==G)return;
  if(!S.winner&&S.active==='e')await runAI(TG);
- if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);return true}
+ if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);scryAsk();return true}
 async function runAI(TG){while(!S.winner&&S.active==='e'&&TG===G){await sleep(260);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
 function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(1500,500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
 function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
 
+/* ---------- Autorização de Arquivo (bônus da Rebeca): escolher 1 das 2 cartas do topo ---------- */
+function scryAsk(){if(!S||S.winner||S.phase!=='scry'||S.active!=='p'||!S.scryOffer)return;const box=$('#scryBox'),row=box.querySelector('.scr');row.innerHTML='';
+ S.scryOffer.cards.forEach(c=>{const el=cardEl({def:c.def},230,'scc');el.style.position='relative';el.style.left=el.style.top='auto';
+  el.addEventListener('mouseenter',()=>preview({def:c.def}));el.addEventListener('mouseleave',()=>preview(null));
+  el.addEventListener('click',async e=>{e.stopPropagation();audio();if(D.busy)return;box.classList.remove('on');preview(null);sClick();await act({type:'SCRY',uid:c.uid})});row.appendChild(el)});
+ box.classList.add('on');tone(520,.08,'square',.05);setTimeout(()=>tone(780,.1,'square',.05),80)}
 /* ---------- SCP-001 ---------- */
 function use001Ask(c){if(!live()||!S.scp001||S.scp001.used)return;clearMode();
  UI.open(`<h2 style="color:#e5ac30;text-shadow:0 0 14px rgba(229,172,48,.6)">FIM DA CONTENÇÃO</h2><div class="sub">// SCP-001 · O PRIMEIRO</div><p style="text-align:center">Libertar o Primeiro encerra este duelo com a sua vitória.</p><p class="dim" style="text-align:center">Só pode ser usado uma vez nesta Operação de Contenção.</p><div class="act"><button class="abtn" id="n001">AINDA NÃO</button><button class="abtn alt" id="y001">LIBERTAR</button></div>`,'u001');
@@ -232,14 +238,15 @@ function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;se
  r.innerHTML=`<h1 class="${win?'':'lose'}">${win?'VITÓRIA':'DERROTA'}</h1><p>${win?'A pesquisadora cruza os braços e sorri. “Nada mal, novato.”':'A pesquisadora ajeita os óculos. “Treine mais e volte aqui.”'}<br><span style="color:#8a9a9c;font-size:28px">Turnos: ${Math.ceil(S.turn/2)} · PV ${st.p.hp} × ${st.e.hp} · RR ${st.p.rr} · duelo de teste (não altera a campanha)</span></p><div style="display:flex;gap:20px"><button class="abtn alt" id="dAgain">REVANCHE</button><button class="abtn" id="dExit">SAIR</button></div>`;
  r.classList.add('on');win?sWin():sDeny();$('#dAgain').onclick=()=>{r.classList.remove('on');sClick();newGame()};$('#dExit').onclick=()=>{sBack();r.classList.remove('on');go(NPC_().room,'back')}},900)}
 // curva de dificuldade com 5 colunas (modelo casual com o baralho inicial: ~64% na Pesquisa, ~47% na Engenharia)
-const OPP={pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
+const OPP={adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','119','106','049','049','3008','3008','054','054','138','138','127','127','007','682','096']},
+ pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
  eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){const b=$('#boardImg'),src=BOARD[CUR_NPC]||BOARD.pes;if(b.getAttribute('src')!==src)b.src=src}
 function newGame(tut){setBoard();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
- const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op&&op.bonus?{p:op.bonus}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
+ const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,scry:PERKS().scry?{p:true}:undefined,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op&&op.bonus?{p:op.bonus}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
  $('#dResult').classList.remove('on');preview(null);D.view=E.snap(S);ui0();render();
  const evs=E.start(S);(async()=>{await banner(first==='p'?'VOCÊ COMEÇA':'OPONENTE COMEÇA',`Você começa com ${S.sides.p.hp} PV · `+(first==='p'?'você joga o 1º turno com 1 PC':'quem joga em segundo ganha +2 PV'),1100);if(TG!==G)return;
-  await playEvents(evs,TG);if(TG!==G)return;if(!S.winner&&S.active==='e')await runAI(TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);render()})()}
+  await playEvents(evs,TG);if(TG!==G)return;if(!S.winner&&S.active==='e')await runAI(TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();scryAsk()})()}
 function ui0(){$('#handL').innerHTML='';$('#fldE').innerHTML='';$('#fldP').innerHTML=''}
 
 

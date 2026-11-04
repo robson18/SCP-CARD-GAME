@@ -135,4 +135,11 @@ T('prévia do combate considera 054, 060 e 138',()=>{const S=fresh();put(S,'p',0
 T('raridades e coleção: 19 cartas colecionáveis, todas com raridade',()=>{assert.equal(E.COLLECTIBLE.length,19);for(const k of E.COLLECTIBLE)assert(E.DEFS[k].rar,k)});
 T('quem joga em segundo começa com +2 PV (regra de 5 colunas)',()=>{E.RULES.SECOND_HP=2;const S=E.create({seed:3,first:'p'});E.start(S);E.RULES.SECOND_HP=0;assert.equal(S.sides.e.hp,22);assert.equal(S.sides.p.hp,20)});
 T('mesa com 5 colunas',()=>{const S=E.create({seed:3});assert.equal(S.sides.p.field.length,5);assert.equal(E.RULES.SLOTS,5)});
+T('Autorização de Arquivo: escolhe 1 das 2 do topo; a outra vai para o fundo',()=>{const S=E.create({seed:9,scry:{p:true},first:'e',decks:{p:Array(10).fill('127').concat(Array(10).fill('682')),e:Array(20).fill('127')}});E.start(S);
+ S.sides.p.deck=[{uid:901,def:'049'},{uid:902,def:'682'},{uid:903,def:'127'}];const h0=S.sides.p.hand.length;E.dispatch(S,{type:'END_TURN'});
+ assert.equal(S.phase,'scry');assert.deepEqual(S.scryOffer.cards.map(c=>c.uid),[901,902]);assert.equal(S.sides.p.hand.length,h0);
+ assert.equal(E.dispatch(S,{type:'END_TURN'}).reason,'NOT_ACTIVE');assert.equal(E.dispatch(S,{type:'SCRY',uid:903}).reason,'NO_CARD');
+ assert(E.dispatch(S,{type:'SCRY',uid:902}).ok);assert.equal(S.phase,'plan');assert(S.sides.p.hand.some(c=>c.uid===902));assert.deepEqual(S.sides.p.deck.map(c=>c.uid),[903,901])});
+T('Autorização: só na compra do turno; com 1 carta no baralho compra normal; oponente nunca recebe',()=>{const S=E.create({seed:9,scry:{p:true},first:'e'});E.start(S);S.sides.p.deck=[{uid:950,def:'127'}];E.dispatch(S,{type:'END_TURN'});
+ assert.equal(S.phase,'plan');assert(S.sides.p.hand.some(c=>c.uid===950));E.dispatch(S,{type:'END_TURN'});assert(!S.scryOffer||S.scryOffer.side==='p')});
 console.log(pass+' testes ok');

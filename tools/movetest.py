@@ -3,7 +3,7 @@ import asyncio,json,sys
 from playwright.async_api import async_playwright
 S='/tmp/claude-0/-home-claude/88112ec5-7ccd-5166-abee-922828468ee4/scratchpad/mv/'
 ROUNDS=int(sys.argv[1]) if len(sys.argv)>1 else 2
-EL={'map':'#pl','lab':'#lpl','eng':'#epl','log':'#gpl'}
+EL={'map':'#pl','lab':'#lpl','eng':'#epl','log':'#gpl','adm':'#apl'}
 EXP_WALK={'right':0,'left':1,'down':2,'up':3};EXP_RUN={'right':4,'left':5,'down':6,'up':7};STAND={'right':8,'left':9,'up':10}
 KEY={'right':'ArrowRight','left':'ArrowLeft','down':'ArrowDown','up':'ArrowUp'}
 async def main():
@@ -15,19 +15,19 @@ async def main():
         await ev("""window.__rec=[];(function r(){const s=window.__sel&&document.querySelector(window.__sel);if(s&&window.__on){const cs=s.style;window.__rec.push([cs.backgroundPosition,cs.transform])}requestAnimationFrame(r)})()""")
         probs=[];stats={}
         for rnd in range(ROUNDS):
-          for sc in ['map','lab','eng','log']:
+          for sc in ['map','lab','eng','log','adm']:
             for _ in range(10):
                 if await ev("scene")==sc:break
                 await ev(f"go('{sc}')");await pg.wait_for_timeout(700)
             await pg.wait_for_timeout(500)
             sel=EL[sc];await ev(f"window.__sel='{sel}'")
             # posição central segura
-            if sc!='map':await ev(f"(()=>{{const d=SC['{sc}']._dbg();d.L.x={{lab:727,eng:772,log:766}}['{sc}'];d.L.y={{lab:860,eng:880,log:700}}['{sc}']}})()")
+            if sc!='map':await ev(f"(()=>{{const d=SC['{sc}']._dbg();d.L.x={{lab:727,eng:772,log:766,adm:770}}['{sc}'];d.L.y={{lab:860,eng:880,log:700}}['{sc}']}})()")
             PW=await ev(f"(()=>{{const e=document.querySelector('{sel}');return parseFloat(e.style.width)||e.offsetWidth}})()");PH=await ev(f"(()=>{{const e=document.querySelector('{sel}');return parseFloat(e.style.height)||e.offsetHeight}})()")
             for mode in ['walk','run']:
               for d in ['right','left','down','up']:
                 # recoloca o boneco num ponto livre antes de cada teste (para não sair da sala)
-                if sc!='map':await ev(f"(()=>{{const d=SC['{sc}']._dbg();d.L.x={{lab:727,eng:772,log:766}}['{sc}'];d.L.y={{lab:700,eng:760,log:600}}['{sc}'];d.L.face='down'}})()")
+                if sc!='map':await ev(f"(()=>{{const d=SC['{sc}']._dbg();d.L.x={{lab:727,eng:772,log:766,adm:770}}['{sc}'];d.L.y={{lab:700,eng:760,log:600,adm:700}}['{sc}'];d.L.face='down'}})()")
                 else:await ev("(()=>{const d=SC.map._dbg();d.P.x=805;d.P.y=505;d.P.free=true;d.P.at=null})()")
                 if await ev("scene")!=sc:probs.append(f'{sc}: saiu da cena');break
                 if mode=='run':await pg.keyboard.down('Shift')
