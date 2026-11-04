@@ -65,7 +65,7 @@ sub(" if(SHOPS[node]){openWin(`<h2>MÁQUINA DE VENDA</h2>"," if(SHOPS[node]&&SAV
 sub('  <div class="row"><span>Tela cheia</span><div class="tog" id="tfs">ALTERNAR</div></div>\n','  <div class="row"><span>Tela cheia</span><div class="tog" id="tfs">ALTERNAR</div></div>\n  <div class="row"><span>Teste do SCP-001 (força a manifestação)</span><div class="tog ${S001().test?\'on\':\'\'}" id="t001">${S001().test?\'LIGADO\':\'DESLIGADO\'}</div></div>\n')
 sub("  tg('#tcrt','crt');tg('#tfx','fx');","  tg('#tcrt','crt');tg('#tfx','fx');\n  $('#t001').onclick=()=>{const z=S001();z.test=!z.test;if(z.test){z.unlocked=true;z.usedOp=false}persist();const el=$('#t001');el.classList.toggle('on',z.test);el.textContent=z.test?'LIGADO':'DESLIGADO';sHover()};")
 # novas cenas (JS)
-sub("/* ====================== entrada global ====================== */",rd('src/engine.js')+"\n"+rd('src/mapfx.js')+"\n"+rd('src/room.js')+"\n"+rd('src/dlg.js')+"\n"+rd('src/duel.js')+"\n"+rd('src/cards_ui.js')+"\n"+rd('src/intro.js')+"\n"+rd('src/patchnotes.js')+"\n"+rd('src/mobile.js')+"\n/* ====================== entrada global ====================== */")
+sub("/* ====================== entrada global ====================== */",rd('src/engine.js')+"\n"+rd('src/mapfx.js')+"\n"+rd('src/room.js')+"\n"+rd('src/dlg.js')+"\n"+rd('src/duel.js')+"\n"+rd('src/cards_ui.js')+"\n"+rd('src/intro.js')+"\n"+rd('src/patchnotes.js')+"\n"+rd('src/save.js')+"\nwindow.__saveSys=SaveSys;\n"+rd('src/mobile.js')+"\n/* ====================== entrada global ====================== */")
 sub("addEventListener('keyup',e=>{if(scene==='map')SC.map.keyup(e)});","addEventListener('keyup',e=>{const s=SC[scene];if(s&&s.keyup)s.keyup(e)});")
 sub("addEventListener('blur',()=>SC.map.blur());","addEventListener('blur',()=>Object.values(SC).forEach(s=>s&&s.blur&&s.blur()));")
 sub(" if(UI.cur){if(e.key==='Escape')UI.close(true);return}\n SC[scene].key(e)});",
@@ -88,6 +88,14 @@ src=re.sub(r"function drawPlayer\(t\)\{.*?\n\n/\* ====================== intera�
 
 /* ====================== interações''',src,count=1,flags=re.S)
 assert 'sprFrame({moving:P.moving' in src
+# ---- sistema de save
+sub("function persist(){try{localStorage.setItem('scp-card-save',JSON.stringify(SAVE))}catch(e){}}","function persist(){try{localStorage.setItem('scp-card-save',JSON.stringify(SAVE))}catch(e){}if(window.__saveSys)window.__saveSys.write()}")
+src=re.sub(r"function play\(\)\{const n=SAVE\.progress\.done\.length;.*?else newRun\(\)\}",lambda m:"window.__newRun=newRun;\nfunction play(){SaveSys.open()}",src,count=1,flags=re.S)
+assert 'function play(){SaveSys.open()}' in src
+sub("TTY.show(['> AUTENTICANDO CREDENCIAL ........ OK','> CARREGANDO DECK SAFE ............ OK','> ABRINDO PORTAS DO SITE-19 ........ OK','> DESIGNAÇÃO: CLASSE-D','','BEM-VINDO AO SITE-19.'],()=>go('map',null,","TTY.show(['> AUTENTICANDO CREDENCIAL ........ OK','> CARREGANDO DECK SAFE ............ OK','> ABRINDO PORTAS DO SITE-19 ........ OK','> DESIGNAÇÃO: CLASSE-D','','BEM-VINDO AO SITE-19.'],()=>go((SAVE.loc&&SAVE.loc!=='map'&&SC[SAVE.loc])?SAVE.loc:'map',null,")
+sub('<button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="cfg">CONFIGURAÇÕES</button>','<button class="abtn" id="x">CONTINUAR</button><button class="abtn alt" id="svn">SALVAR AGORA</button><button class="abtn" id="cfg">CONFIGURAÇÕES</button>')
+sub(" $('#cfg').onclick=()=>UI.config(pause);"," $('#cfg').onclick=()=>UI.config(pause);\n $('#svn').onclick=()=>{persist();SaveSys.write(true);closeWin();toast('JOGO SALVO','Espaço '+SaveSys.active())};")
+sub("const HOT={z:inventory,c:cards,m:missions,p:pause};","const HOT={z:()=>Inv.open('inv'),c:()=>Inv.open('deck'),m:missions,p:pause};")
 # tokens
 mime={'ttf':'font/ttf','png':'image/png','webp':'image/webp'}
 def asset(m):

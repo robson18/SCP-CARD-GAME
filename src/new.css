@@ -780,3 +780,21 @@ body.mobile.ov-open #mstick{display:none!important}
 .pn .ph em{margin-left:auto;font-style:normal;font-size:22px;color:#6a7a7b}
 .pn ul{margin:6px 0 0;padding-left:22px;font-size:24px;line-height:1.15;color:#b8c4c4}
 .pn li{margin:3px 0}
+
+/* ---- sistema de save ---- */
+#saveInd{position:absolute;right:26px;bottom:22px;z-index:75;display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;font:11px 'PS2P',monospace;color:#cfe8d0;background:rgba(5,10,8,.82);border:2px solid #2c8a44;padding:7px 10px}
+#saveInd i{width:14px;height:14px;background:#6dff8a;box-shadow:inset 0 -5px 0 #2c8a44,inset 3px 0 0 #2c8a44,inset -3px 0 0 #2c8a44;animation:blink .5s steps(1) infinite}
+#saveInd.on{animation:svInd 2.2s}
+@keyframes svInd{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+.svl{display:flex;flex-direction:column;gap:12px;margin:8px 0}
+.sv{border:3px solid #3a4a4c;border-radius:8px;padding:10px 14px;background:rgba(255,255,255,.03)}
+.sv.cur{border-color:#2c8a44;background:rgba(80,255,120,.04)}
+.sv.empty{opacity:.8;border-style:dashed}
+.sv .sn{font:11px 'PS2P',monospace;color:#9fb0b1;margin-bottom:6px}
+.sv .sn i{font-style:normal;color:#6dff8a;margin-left:10px}
+.sv .sd b{display:block;font-size:28px;color:#fff;font-weight:normal}
+.sv .sd span{display:block;font-size:22px;color:#b8c4c4}
+.sv .sd small{display:block;font-size:20px;color:#6a7a7b}
+.sv .sb{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sv .sb .abtn{font-size:10px;padding:10px 12px}
+.sv .sb .abtn.del{border-color:#8a3a2a;color:#ffb0a0}

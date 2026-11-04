@@ -1,6 +1,14 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.15',d:'04/11/2026',t:'Sistema de save',i:[
+  'Três espaços de save: ao clicar em JOGAR, escolha continuar um jogo ou começar um novo em outro espaço.',
+  'O jogo salva sozinho a cada mudança e a cada 20 segundos; um aviso aparece no canto da tela.',
+  'O save guarda o setor onde você estava, o tempo de jogo, a coleção, o deck, os bônus e o progresso da campanha.',
+  'Botão SALVAR AGORA na pausa do mapa.',
+  'Exportar e importar o save em arquivo, para backup ou para levar a outro computador.',
+  'Configurações (volume, CRT, efeitos, modo celular) valem para todos os espaços.',
+  'O progresso que você já tinha foi colocado no Espaço 1.']},
  {v:'0.14.1',d:'04/11/2026',t:'Administração e notas de atualização',i:[
   'Os funcionários originais da Administração voltaram para os seus lugares, agora com um leve movimento.',
   'Nova aba NOTAS DE ATUALIZAÇÃO no menu inicial, com o resumo de cada versão.']},
