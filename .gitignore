@@ -1,0 +1,5 @@
+scp_card_game.html
+node_modules/
+__pycache__/
+*.log
+analysis/*.json

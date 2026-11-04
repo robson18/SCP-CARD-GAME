@@ -1,0 +1,329 @@
+/* ====================== DUELO — interface do sistema de combate ====================== */
+SC.duel=(function(){
+const E=CombatEngine,DEF=E.DEFS;
+const SLOT={e:[[425,167,174,182],[611,167,166,182],[798,167,168,182],[980,167,176,182],[1166,167,182,182]],p:[[398,535,184,199],[593,535,177,199],[790,535,175,199],[977,535,186,199],[1169,535,196,199]]};
+const NS=SLOT.p.length;E.RULES.SLOTS=NS;
+const BOARD={pes:'@@A:board5_lab.webp@@',eng:'@@A:board5_eng.webp@@'};
+const CW={e:138,p:150};
+const COL={'127':'#3df07a','007':'#aab8bc','106':'#ff4a44','074':'#aab8bc','043':'#3df07a','049':'#aab8bc','682':'#9aa0a6','3008':'#a49ab8','096':'#9aa0a6','001':'#e5ac30',T074:'#b58cff',
+ '158':'#e5c03a','088':'#3df07a','138':'#3df07a','119':'#a49ab8','075':'#aab8bc','072':'#a49ab8','082':'#aab8bc','054':'#3df07a','060':'#ff4a44','008':'#aab8bc',T088:'#7ad65a'};
+window.CARD_COL=COL;
+const ART={T074:'s074 tok',T088:'s088 tok'};for(const k in DEF)if(!DEF[k].token)ART[k]='s'+k;window.CARD_ART=ART;
+const PROF={defensive:'DEFENSIVO',aggressive:'AGRESSIVO',unstable:'INSTÁVEL'};
+const CLSN={unique:'Única',safe:'Safe',euclid:'Euclídeo',keter:'Keter',neutral:'Neutra',token:'Ficha'};window.CLSN=CLSN;
+let S=null,D=null,G=0,T=null;
+let SPD=1;try{SPD=+localStorage.getItem('scp-duel-speed')||1}catch(e){}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms/SPD));
+const sHit=()=>tone(150,.14,'sawtooth',.1,55);
+const zone=i=>i<=3?'z1':i<=6?'z2':i<=9?'z3':'z4';
+
+/* ---------- cartas ---------- */
+function cardEl(c,w,cls){ // c = {def, atk?, hp?, maxHp?, sick?, statuses?}
+ const d=DEF[c.def],atk=c.atk==null?d.atk:c.atk,hp=c.hp==null?d.hp:c.hp,mh=c.maxHp==null?d.hp:c.maxHp,e=document.createElement('div');
+ e.className='dcard '+(cls||'')+(c.infected?' infected':'')+(c.statuses&&c.statuses.some(s=>s.type==='silence')?' silenced':'');e.style.setProperty('--w',w+'px');e.style.setProperty('--c',COL[c.def]);if(c.uid)e.dataset.uid=c.uid;
+ const art=ART[c.def]?`<div class="art ${ART[c.def]}"></div>`:`<div class="art nt"><div class="nh">${d.name}</div><div class="np"></div><div class="nx">${d.nick}</div></div>`;
+ const bd=[];if(c.sick&&c.owner==='p')bd.push('<span>Zz</span>');if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))bd.push('<span class="bad">!</span>');if(c.statuses&&c.statuses.some(s=>s.type==='plague'))bd.push('<span class="pl">P</span>');if(c.copied)bd.push('<span class="cp">C</span>');if(c.statuses&&c.statuses.some(s=>s.type==='silence'))bd.push('<span class="si">MUDO</span>');if(c.infected)bd.push('<span class="inf">INF</span>');if(c.statuses&&c.statuses.some(s=>s.type==='fury'))bd.push('<span class="fu">FÚRIA</span>');
+ e.innerHTML=`${art}${d.token?`<div class="tokl">${c.def==='T088'?'REPTILIANO':'FICHA 074-1'}</div>`:d.special?'':`<div class="cost" title="Custo em PC">${d.cost}</div>`}<div class="st a"><b class="${atk>d.atk?'up':atk<d.atk?'dn':''}">${d.special?'∞':atk}</b></div><div class="st h"><b class="${hp<mh?'dn':mh>d.hp?'up':''}">${d.special?'∞':hp}</b></div><div class="bdg">${bd.join('')}</div>`;
+ return e}
+const slotPos=(side,i,w)=>{const[x,y,sw,sh]=SLOT[side][i];return[x+(sw-w)/2,y+(sh-w*1.318)/2]};
+const unitEl=uid=>document.querySelector(`#fldE .dcard[data-uid="${uid}"],#fldP .dcard[data-uid="${uid}"]`);
+function center(el){if(!el)return[836,470];const w=parseFloat(el.style.getPropertyValue('--w'));return[parseFloat(el.style.left)+w/2,parseFloat(el.style.top)+w*.66]}
+function pop(x,y,t,col,sz){const d=document.createElement('div');d.className='dpop';d.style.left=x+'px';d.style.top=y+'px';d.style.color=col||'#fff';if(sz)d.style.fontSize=sz+'px';d.textContent=t;$('#sceneDuel').appendChild(d);setTimeout(()=>d.remove(),1150)}
+const popAt=(uid,t,col,sz)=>{const[x,y]=center(unitEl(uid));pop(x,y,t,col,sz)};
+function shake(){const s=$('#sceneDuel');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').innerHTML=t+(sub?`<small>${sub}</small>`:'');b.style.display='block';await sleep(ms||900);b.style.display='none'}
+
+/* ---------- inspeção ---------- */
+function preview(c){const p=$('#prev'),pi=$('#prevInfo');if(!c){p.classList.remove('on');pi.classList.remove('on');return}
+ p.innerHTML='';p.appendChild(cardEl(c,300));p.classList.add('on');const d=DEF[c.def];
+ let h=d.special?`<b>${d.name}</b> · Única · <u>sem custo</u><br><i>Manifestação anômala — não pertence ao seu baralho.</i>`:`<b>${d.name}</b> · ${CLSN[d.cls]} · <u>${d.cost} PC</u><br>Risco de implantação: <i>${d.risk?'+'+d.risk:'0'} RR</i>`;
+ if(d.ability)h+=`<br><b>${d.ability.name}:</b> ${d.ability.text}`;
+ if(d.breach)h+=`<br><i>Ruptura — ${d.breach.name}:</i> ${d.breach.text}`;
+ if(c.def==='T074')h+=`<br>Criada pela Reificação Quântica do SCP-074. Some ao ser destruída.`;
+ if(c.def==='T088')h+=`<br>Invocado pela Mutação Reptiliana do SCP-088. Some ao ser destruído.`;
+ if(c.infected)h+=`<br><i>INFECTADA:</i> cópia 1/1 criada pelo Contágio do SCP-008. Mantém as habilidades e some ao ser destruída.`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='silence'))h+=`<br><i>SEM HABILIDADES:</i> ${c.statuses.some(s=>s.type==='silence'&&!s.round)?'enquanto o SCP-158 estiver em campo.':'até o fim da rodada (SCP-072).'}`;
+ if(c.def==='138'&&c.undyingUsed)h+=`<br><i>Imortalidade já usada nesta partida.</i>`;
+ if(c.copied)h+=`<br><u>Copiando até o fim do turno:</u> ${{reification:'Reificação Quântica',microcosm:'Microcosmo',assimilation:'Assimilação'}[c.copied]}`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='plague'))h+=`<br><i>PESTE:</i> sofre dano de novo no próximo turno do SCP-049.`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))h+=`<br><i>DESCONTROLADO:</i> não ataca no próximo turno.`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='fury'))h+=`<br><i>FÚRIA:</i> o próximo ataque vai no inimigo mais próximo, ignorando a coluna.`;
+ pi.innerHTML=h;pi.classList.add('on');pi.style.top=(30+396+6)+'px'}
+
+/* ---------- desenho ---------- */
+function live(){return S&&!D.busy&&!S.winner&&S.active==='p'&&S.phase==='plan'}
+function rrHTML(rr,gh){let h='<label>RR</label>';for(let i=1;i<=10;i++)h+=`<i class="${i<=rr?'on '+zone(i):i<=rr+gh?'gh':''}"></i>`;return h+`<b>${rr}</b>`}
+function render(){const V=D.view;if(!V)return;
+ ['#fldE','#fldP','#handL'].forEach(s=>$(s).innerHTML='');
+ for(const side of['e','p'])V.sides[side].field.forEach((u,i)=>{if(!u)return;const w=CW[side],el=cardEl(u,w,u.sick&&side==='p'?'sick':'');const[l,t]=slotPos(side,i,w);el.style.left=l+'px';el.style.top=t+'px';
+  if(side==='p'&&live()&&!u.sick&&!E.isBlocked(S,E.findUnit(S,u.uid)?.unit||u))el.classList.add('can');
+  if(D.tgt&&D.tgt.includes(u.uid))el.classList.add(D.picked&&D.picked.includes(u.uid)?'selc':'tg');
+  el.addEventListener('mouseenter',()=>preview(u));el.addEventListener('mouseleave',()=>preview(null));
+  el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el)});
+ const hand=V.sides.p.hand,n=hand.length,step=n>1?Math.min(172,(902-190)/(n-1)):0,total=(n-1)*step+150,x0=226+(902-total)/2,pcNow=V.sides.p.pc;
+ hand.forEach((c,i)=>{const el=cardEl(c,150,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top='738px';
+  const ok=live()&&(d.special||pcNow>=d.cost&&V.sides.p.field.some(x=>!x));if(!ok)el.classList.add('nope');if(d.special)el.classList.add('gold');if(!d.special&&pcNow<d.cost)el.querySelector('.cost').classList.add('lo');
+  if(D.sel===c.uid)el.classList.add('selc');
+  el.addEventListener('mouseenter',()=>{preview(c);setGhost(d.risk)});el.addEventListener('mouseleave',()=>{preview(null);setGhost(0)});
+  el.addEventListener('click',e=>{e.stopPropagation();onHand(c)});$('#handL').appendChild(el)});
+ ui();requestAnimationFrame(()=>{if($('#prev').classList.contains('on')&&!document.querySelector('.dcard:hover'))preview(null)})}
+let ghost=0;function setGhost(n){ghost=n;if(D&&D.view)ui()}
+function ui(){const V=D.view,P=V.sides.p,Em=V.sides.e;
+ $('#pvE').textContent=Em.hp;$('#pvP').textContent=P.hp;
+ $('#pcBox').innerHTML=`<b>PC</b><i>${P.pc}/${P.pcMax}</i>`;
+ const rE=$('#rrE'),rP=$('#rrP');rE.innerHTML=rrHTML(Em.rr,0);rP.innerHTML=rrHTML(P.rr,ghost);rE.classList.toggle('alert',Em.rr>=7);rP.classList.toggle('alert',P.rr>=7);
+ const em=$('#btnEmerg');let w='';if(!live())w='AGUARDE';else{const c=E.canProtocol(S,'p');if(!c.ok)w={USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR ZERO'}[c.reason]||''}
+ em.classList.toggle('dis',!!w);em.querySelector('.why').textContent=w;em.classList.toggle('act',D.mode==='em');
+ const en=$('#btnEnd'),off=!live();en.classList.toggle('dis',off);en.querySelector('.why').textContent=(S&&!S.winner&&S.active==='e')?'INIMIGO...':'';
+ const info=(s,x)=>`MÃO ${x.hand.length} · BAR ${x.deckN} · DESC ${x.discardN}`;
+ const pk=(x)=>x.pocket.length?`\n<em>◌ BOLSO ×${x.pocket.length}</em>`:'';
+ $('#pkE').innerHTML=`PERFIL <strong>${PROF[S.profiles.e]}</strong>\n${info('e',Em)}${pk(Em)}${Em.fatigue?`\n<strong>FADIGA ${Em.fatigue}</strong>`:''}`;
+ $('#pkP').innerHTML=`${info('p',P)}${pk(P)}${P.fatigue?`\n<strong>FADIGA ${P.fatigue}</strong>`:''}`;
+ $('#pvE').classList.remove('tg');
+ const h=$('#dHint');if(D.hint&&!T){h.style.display='block';h.firstElementChild.textContent=D.hint}else h.style.display='none';
+ $('#coach').classList.toggle('hid',!T||!!D.busy||!!S.winner);requestAnimationFrame(tutRing);
+ const sl=$('#slotsP').querySelectorAll('.slotHit');sl.forEach((s,i)=>s.classList.toggle('ok',D.mode==='play'&&live()&&!V.sides.p.field[i]));
+ }
+const cols=[];function colHi(i,cls){cols.forEach((c,j)=>{c.classList.toggle('on',j===i&&cls==='on')})}
+
+/* ---------- entrada do jogador ---------- */
+function clearMode(){D.mode=null;D.sel=null;D.tgt=null;D.pend=null;D.picked=null;D.hint='';ghost=0;render()}
+function onHand(c){if(!live())return;const d=DEF[c.def];
+ if(d.special){use001Ask(c);return}
+ if(T&&!(T.step.wait==='play'&&c.def===T.step.def)){tutDeny();return}
+ if(S.sides.p.pc<d.cost){pop(836,720,'PC INSUFICIENTE','#ff8a6a',54);sDeny();return}
+ if(!S.sides.p.field.some(x=>!x)){pop(836,720,'SEM ESPAÇO','#ff8a6a',54);sDeny();return}
+ if(D.sel===c.uid){clearMode();return}
+ D.mode='play';D.sel=c.uid;D.tgt=null;const after=S.sides.p.rr+d.risk;
+ D.hint=d.risk?`Escolha uma coluna livre — risco: +${d.risk} RR (${S.sides.p.rr} → ${Math.min(10,after)})${after>=10?'  ⚠ RUPTURA!':''}`:'Escolha uma coluna livre no seu lado do tabuleiro';sClick();render()}
+function onSlot(i){if(!live()||D.mode!=='play'||S.sides.p.field[i])return;
+ if(T&&T.step.slot!==i){tutDeny();return}const uid=D.sel,c=S.sides.p.hand.find(x=>x.uid===uid);if(!c)return;
+ if(E.TARGETED[c.def]){const ts=E.targetsFor(S,'p',c.def,i);if(ts.length){D.mode='target';D.pend={uid,slot:i};D.tgt=ts;D.hint=({'106':'CORROSÃO DIMENSIONAL: escolha o alvo para o Bolso','158':'EXTRAÇÃO DE ESSÊNCIA: escolha quem perde as habilidades','072':'APAGAR DA MEMÓRIA: escolha quem perde as habilidades nesta rodada','119':'ENVELHECIMENTO: escolha quem perde 2 ATQ e 2 VIDA'})[c.def]+' (ESC cancela)';sClick();render();return}}
+ if(c.def==='049'){const ts=E.pestTargets(S,'p');if(ts.length){D.mode='pest';D.pend={uid,slot:i};D.tgt=ts;D.picked=[];D.hint='PESTILÊNCIA: escolha até 2 alvos (ENTER confirma, ESC cancela)';sClick();render();return}}
+ confirmPlay(uid,i,null)}
+function onUnit(u,side){if(!live()||side!=='e'||!D.tgt||!D.tgt.includes(u.uid))return;
+ if(D.mode==='target'){confirmPlay(D.pend.uid,D.pend.slot,u.uid);return}
+ if(D.mode==='pest'){const k=D.picked.indexOf(u.uid);if(k>=0)D.picked.splice(k,1);else D.picked.push(u.uid);sClick();
+  if(D.picked.length>=Math.min(2,D.tgt.length)){confirmPlay(D.pend.uid,D.pend.slot,null,D.picked.slice());return}render()}}
+function pestConfirm(){if(D.mode==='pest'&&D.picked.length)confirmPlay(D.pend.uid,D.pend.slot,null,D.picked.slice())}
+function onUnitInfo(){}
+function confirmPlay(uid,slot,target,targets){const c=S.sides.p.hand.find(x=>x.uid===uid);if(!c)return;const d=DEF[c.def],after=S.sides.p.rr+d.risk;
+ if(after>=E.RULES.RR_MAX){D.mode=null;D.sel=null;D.tgt=null;D.pend=null;D.picked=null;D.hint='';ghost=0;render()}
+ if(after>=E.RULES.RR_MAX){UI.open(`<h2 class="glitch">RUPTURA IMINENTE</h2><div class="sub">// ${d.name} · +${d.risk} RR</div><p>Esta jogada leva o seu RR a <b style="color:#ff5a3a">10</b> e aciona uma <b style="color:#fff">ruptura de contenção</b>.</p><p class="dim">${(()=>{let b=null;for(const u of S.sides.p.field.concat([{def:c.def}]))if(u&&DEF[u.def].breach&&(!b||DEF[u.def].risk>DEF[b.def].risk))b=u;return b?'Unidade escolhida: '+DEF[b.def].name+' — '+DEF[b.def].breach.name+' ('+DEF[b.def].breach.dmg+' de dano direto a você e a unidade não ataca no próximo turno).':'Nenhuma unidade instável em campo: falha operacional (−2 PC).'})()} Depois da ruptura o RR volta para 5.</p><div class="act"><button class="abtn" id="cx">CANCELAR</button><button class="abtn alt" id="cy">ASSUMIR O RISCO</button></div>`,'breach');
+  $('#cx').onclick=()=>{UI.close(true);clearMode()};$('#cy').onclick=()=>{UI.close();execPlay(uid,slot,target,targets)};return}
+ execPlay(uid,slot,target,targets)}
+async function execPlay(uid,slot,target,targets){const c=S.sides.p.hand.find(x=>x.uid===uid);D.mode=null;D.sel=null;D.tgt=null;D.pend=null;D.picked=null;D.hint='';ghost=0;await act({type:'PLAY',uid,slot,target,targets,def:c&&c.def})}
+async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();const r=E.dispatch(S,a);if(!r.ok){D.busy=false;render();return false}
+ await playEvents(r.events,TG);if(TG!==G)return;
+ if(!S.winner&&S.active==='e')await runAI(TG);
+ if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);return true}
+async function runAI(TG){while(!S.winner&&S.active==='e'&&TG===G){await sleep(260);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
+function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(1500,500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
+function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
+
+/* ---------- SCP-001 ---------- */
+function use001Ask(c){if(!live()||!S.scp001||S.scp001.used)return;clearMode();
+ UI.open(`<h2 style="color:#e5ac30;text-shadow:0 0 14px rgba(229,172,48,.6)">FIM DA CONTENÇÃO</h2><div class="sub">// SCP-001 · O PRIMEIRO</div><p style="text-align:center">Libertar o Primeiro encerra este duelo com a sua vitória.</p><p class="dim" style="text-align:center">Só pode ser usado uma vez nesta Operação de Contenção.</p><div class="act"><button class="abtn" id="n001">AINDA NÃO</button><button class="abtn alt" id="y001">LIBERTAR</button></div>`,'u001');
+ $('#n001').onclick=()=>UI.close(true);$('#y001').onclick=()=>{UI.close();use001(c.uid)}}
+async function use001(uid){if(!live()||S.scp001.used)return;
+ // consumo salvo ANTES da animação e do fim do duelo
+ try{S001().usedOp=true;persist()}catch(e){}
+ await act({type:'USE_001',uid})}
+const IMG001=new Image();IMG001.src='@@A:s001_anim.webp@@';
+/* Libertação do Primeiro: 13 quadros com crossfade, zoom lento, raios, brasas, clarão total e tela final em texto */
+function anim001(){return new Promise(res=>{let done=false,raf=0;const tms=[];const at=(ms,f)=>tms.push(setTimeout(()=>{if(!done)f()},ms));
+ const ov=document.createElement('div');ov.id='a001';
+ ov.innerHTML=`<div class="amb"></div><div class="rays"></div><div class="cam"><div class="fr a"></div><div class="fr b"></div><div class="eye"></div></div>
+  <canvas class="emb" width="836" height="470"></canvas><div class="wh"></div>
+  <div class="end"><div class="logo"></div><div class="t1"><i></i><b>OPERAÇÃO</b><i></i></div><div class="t2">ENCERRADA</div><div class="sub">O PRIMEIRO FOI LIBERTADO</div></div>
+  <div class="skip">clique para pular</div>`;
+ $('#sceneDuel').appendChild(ov);
+ const end=()=>{if(done)return;done=true;tms.forEach(clearTimeout);cancelAnimationFrame(raf);ov.classList.add('out');setTimeout(()=>{ov.remove();res()},500)};
+ tms.push(setTimeout(end,16000)); // nunca trava o duelo
+ if(!IMG001.complete||!IMG001.naturalWidth){at(400,()=>{ov.classList.add('final');at(2200,end)});return}
+ setTimeout(()=>ov.addEventListener('click',()=>{if(!done){tms.forEach(clearTimeout);ov.classList.add('final');ov.querySelector('.wh').style.opacity=0;setTimeout(end,1600)}}),1200);
+ const A=ov.querySelector('.fr.a'),B=ov.querySelector('.fr.b'),wh=ov.querySelector('.wh'),cam=ov.querySelector('.cam');let top=A,nxt=B;
+ const show=i=>{nxt.style.backgroundPosition=`-${i*318}px 0`;nxt.style.opacity=1;top.style.opacity=0;[top,nxt]=[nxt,top]};
+ A.style.backgroundPosition='0 0';A.style.opacity=1;
+ // brasas / faíscas
+ const cv=ov.querySelector('.emb'),cx=cv.getContext('2d'),P=[];let mode=0,last=performance.now();
+ const spawn=(n,burst)=>{for(let k=0;k<n;k++){const ang=Math.random()*6.283,r=burst?40+Math.random()*120:Math.random()*260;
+  P.push({x:418+Math.cos(ang)*r,y:250+Math.sin(ang)*r*.8,vx:(burst?Math.cos(ang)*(60+Math.random()*160):(Math.random()-.5)*18),vy:burst?Math.sin(ang)*(60+Math.random()*160)-40:-(14+Math.random()*30),l:1+Math.random()*1.8,t:0,s:Math.random()<.2?2:1})}};
+ (function tick(now){raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(mode===1&&Math.random()<.6)spawn(1);if(mode===2)spawn(3);
+  cx.clearRect(0,0,836,470);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;if(p.t>p.l){P.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(mode===2?-20:28)*dt;
+   const a=(1-p.t/p.l);cx.fillStyle=`rgba(255,${190+Math.floor(60*a)},${90+Math.floor(120*a)},${a.toFixed(2)})`;cx.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s)}})(last);
+ const snd=(f,d,t,v,sl)=>tone(f,d,t,v,sl);
+ // 01–03 contenção
+ snd(48,4,'sawtooth',.05,36);ov.classList.add('s1');
+ at(1100,()=>show(1));at(2100,()=>{show(2);ov.classList.add('glow1')});
+ // 04–06 ruptura
+ at(3000,()=>{show(3);mode=1;cam.classList.add('shake');snd(1400,.08,'square',.05);spawn(25,true)});
+ at(3650,()=>{show(4);snd(1100,.1,'square',.05);spawn(30,true)});
+ at(4300,()=>{show(5);snd(900,.12,'square',.06);spawn(40,true)});
+ // 07–09 libertação
+ at(4950,()=>{show(6);cam.classList.remove('shake');cam.classList.add('quake');snd(120,.7,'sawtooth',.1,40);spawn(80,true);wh.style.transition='opacity .12s';wh.style.opacity=.35;setTimeout(()=>{wh.style.transition='opacity .6s';wh.style.opacity=0},120)});
+ at(5650,()=>{show(7);cam.classList.remove('quake')});
+ at(6350,()=>{show(8);mode=2;ov.classList.add('rays-on')});
+ // 10–12 manifestação: coro
+ at(6900,()=>{[262,330,392,523].forEach((f,k)=>setTimeout(()=>snd(f,2.4,'sine',.045),k*90));show(9);ov.classList.add('glow2')});
+ at(7600,()=>show(10));
+ at(8300,()=>{show(11);ov.classList.add('glow3')});
+ // 13 clarão, 14 branco total
+ at(9000,()=>{show(12);snd(1568,1.4,'sine',.06,784);wh.style.transition='opacity .9s ease-in';wh.style.opacity=.7});
+ at(9700,()=>{wh.style.transition='opacity .25s';wh.style.opacity=1;mode=0});
+ // 15 tela final em texto (sem quadro)
+ at(10600,()=>{ov.classList.add('final');snd(98,2.2,'triangle',.08,65)});
+ at(11000,()=>{wh.style.transition='opacity 1.2s ease-out';wh.style.opacity=0});
+ at(15000,end)})}
+/* ---------- reprodução dos eventos (a lógica já terminou; isto só anima) ---------- */
+async function playEvents(evs,T){
+ for(const ev of evs){if(T!==G)return;const me=ev.side==='p';
+  const setView=()=>{D.view=ev.snap;render()};
+  switch(ev.type){
+  case 'MATCH_STARTED':setView();break;
+  case 'TURN_STARTED':setView();await banner(ev.side==='p'?'SEU TURNO':'TURNO INIMIGO',`PC máx. ${ev.pcMax}`,820);break;
+  case 'CARD_DRAWN':setView();tone(520,.05,'triangle',.05);await sleep(me?260:140);break;
+  case 'DRAW_BLOCKED':setView();pop(me?836:836,me?720:300,'MÃO CHEIA','#ffb14a',50);await sleep(450);break;
+  case 'DRAW_EMPTY':setView();pop(836,me?700:300,'BARALHO VAZIO','#ffb14a',50);await sleep(500);break;
+  case 'OVERTIME':{setView();if(!D.otShown){D.otShown=1;await banner('COLAPSO DA CONTENÇÃO','A partida se arrastou: dano crescente a cada turno',1300)}break}
+  case 'BONUS_PC':setView();break;
+  case 'FATIGUE':setView();pop(836,me?700:300,'FADIGA −'+ev.amount,'#ff5a56',58);await sleep(600);break;
+  case 'PC_SPENT':setView();if(me){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
+  case 'CARD_PLAYED':setView();tone(220,.12,'triangle',.08,330);await sleep(420);break;
+  case 'RISK_CHANGED':{setView();const r=$(me?'#rrP':'#rrE');r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');const g=ev.delta>0;
+   pop(r.offsetLeft+r.offsetWidth+46,r.offsetTop+18,(g?'+':'')+ev.delta+' RR',g?'#ff7a4a':'#6dff8a',44);if(g)tone(240,.1,'square',.06,160);else tone(700,.1,'sine',.07);await sleep(ev.reason==='breach'?500:420);break}
+  case 'PROTOCOL_USED':setView();tone(560,.2,'sine',.08,880);await sleep(260);break;
+  case 'COMBAT_STARTED':setView();await sleep(180);break;
+  case 'ATTACK':{setView();const el=unitEl(ev.uid);colHi(ev.slot,'on');cols[ev.tslot!=null?ev.tslot:ev.slot].classList.add('atk');if(el){const a=center(el),side=ev.side,tx=836,ty=ev.target?center(unitEl(ev.target))[1]:(side==='p'?282:620);el.style.zIndex=30;const tx2=ev.target?center(unitEl(ev.target))[0]:a[0];el.style.transform=`translate(${(tx2-a[0])*.45}px,${(ty-a[1])*.45}px) scale(1.07)`;await sleep(190);el.style.transform='';el.style.zIndex=''}
+   cols.forEach(c=>c.classList.remove('atk'));colHi(-1);break}
+  case 'UNIT_DAMAGED':setView();popAt(ev.uid,'−'+ev.amount+(ev.half?' ½':''),ev.half?'#7dd6ff':ev.reason==='plague'?'#b6ff5a':ev.reason==='blaze'?'#ffb14a':'#ff5a56');if(ev.amount){sHit();if(ev.reason!=='blaze')shake()}await sleep(ev.reason==='blaze'?240:420);break;
+  case 'UNIT_WEAKENED':{setView();const t=[];if(ev.dAtk)t.push(ev.dAtk+' ATQ');if(ev.dMax)t.push(ev.dMax+' VIDA MÁX');popAt(ev.uid,t.join(' · ')||'—',ev.reason==='caustic'?'#d6ff5a':'#ffb14a',42);tone(200,.3,'sawtooth',.06,90);await sleep(560);break}
+  case 'STATUS_REMOVED':setView();if(ev.status==='silence')popAt(ev.uid,'HABILIDADES DE VOLTA','#9fdcff',36);await sleep(300);break;
+  case 'PLAYER_DAMAGED':{setView();const el=$(me?'#pvP':'#pvE');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');pop(el.offsetLeft+el.offsetWidth/2,el.offsetTop-6,'−'+ev.amount+(ev.reason==='breach'?' (ruptura)':ev.reason==='fatigue'?' (fadiga)':ev.reason==='overtime'?' (colapso)':''),'#ff5a56',ev.reason==='attack'?66:50);sHit();shake();await sleep(560);break}
+  case 'UNIT_DESTROYED':{const el=unitEl(ev.uid);if(el)el.classList.add('die');sHit();await sleep(480);setView();break}
+  case 'UNIT_BUFFED':{setView();const t=[];if(ev.dAtk)t.push('+'+ev.dAtk+' ATQ');if(ev.dMax)t.push('+'+ev.dMax+' VIDA MÁX');if(ev.heal)t.push('+'+ev.heal+' VIDA');popAt(ev.uid,t.join(' · '),ev.dAtk?'#ffb14a':'#7dff8a',46);tone(660,.12,'sine',.07);await sleep(620);break}
+  case 'UNIT_SENT_TO_POCKET':{const el=unitEl(ev.uid);if(el){el.style.transition='opacity .5s,transform .5s,filter .5s';el.style.filter='hue-rotate(250deg) brightness(1.6)';el.style.opacity='0';el.style.transform='scale(.55) rotate(-12deg)'}pop(...center(el),'BOLSO','#d6a0ff',60);tone(300,.5,'sawtooth',.07,60);await sleep(620);setView();break}
+  case 'UNIT_RETURNED_FROM_POCKET':setView();popAt(ev.uid,'RETORNO','#d6a0ff',52);tone(500,.3,'sine',.07,900);await sleep(620);break;
+  case 'STATUS_APPLIED':setView();if(ev.status==='fury'){popAt(ev.uid,'FÚRIA!','#ff3a36',62);tone(110,.5,'sawtooth',.12,420);shake();await sleep(650)}else if(ev.status==='plague'){popAt(ev.uid,'PESTE','#b6ff5a',48);tone(180,.25,'sawtooth',.06,120);await sleep(380)}else if(ev.status==='silence'){popAt(ev.uid,ev.round?'ESQUECEU':'ESSÊNCIA EXTRAÍDA','#d6a0ff',44);tone(330,.4,'sine',.07,110);await sleep(560)}else{popAt(ev.uid,'DESCONTROLADO','#ff5a56',44);await sleep(650)}break;
+  case 'TOKEN_CREATED':setView();popAt(ev.uid,ev.infected?'INFECTADO':ev.def==='T088'?'REPTILIANO':'FICHA',ev.infected?'#9aff5a':'#c9a8ff',50);tone(820,.12,'sine',.07,1200);await sleep(480);break;
+  case 'TOKEN_FAILED':break;
+  case 'SCP001_CHECK':break;
+  case 'SCP001_MANIFEST':{setView();const f=document.createElement('div');f.className='m001';$('#sceneDuel').appendChild(f);setTimeout(()=>f.remove(),1600);
+   tone(660,.5,'sine',.07,990);setTimeout(()=>tone(990,.6,'sine',.06,1320),180);await banner('UMA PRESENÇA SE MANIFESTA','Algo dourado surgiu na sua mão',1400);break}
+  case 'SCP001_USED':setView();$('#coach').classList.add('hid');await anim001();break;
+  case 'UNIT_PROTECTED':setView();popAt(ev.uid,ev.by==='regen'?'IMORTAL':ev.by==='undying'?'NÃO MORRE':'PROTEGIDO PELA LOJA','#7dd6ff',40);tone(880,.15,'sine',.07,440);await sleep(560);break;
+  case 'FURY_END':setView();break;
+  case 'ABILITY':setView();popAt(ev.uid,ev.name.toUpperCase()+(ev.draw?' · +1 CARTA':''),'#ffd36a',38);await sleep(ev.name==='Chamas Persistentes'?320:520);break;
+  case 'ABILITY_COPIED':setView();popAt(ev.uid,'COPIOU: '+ev.name,'#7dd6ff',38);tone(440,.18,'triangle',.07,880);await sleep(800);break;
+  case 'COPY_ENDED':setView();break;
+  case 'BREACH_TRIGGERED':{setView();const s=$('#sceneDuel');s.classList.add('breach');UI.flash();shake();tone(90,.8,'sawtooth',.12,40);
+   {const bd=ev.def&&DEF[ev.def];await banner('RUPTURA DE CONTENÇÃO',bd&&bd.breach?bd.breach.name+' — '+bd.name+' fora de controle':'Falha operacional',1500)}s.classList.remove('breach');break}
+  case 'BREACH_GENERIC':setView();pop(836,me?700:300,'−2 PC','#ff5a56',56);await sleep(500);break;
+  case 'TURN_ENDED':setView();break;
+  case 'MATCH_FINISHED':setView();finish(ev.winner==='p');break;
+  default:setView()}}
+}
+
+/* ---------- fim / início ---------- */
+function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;setTimeout(async()=>{win?sWin():sDeny();await banner(win?'VITÓRIA':'DERROTA',by001?'O Primeiro decidiu este duelo':win?'':'Seus PV chegaram a zero',1300);if(TG===G)go('dlg',win?'win':'lose')},by001?150:700);return}
+ setTimeout(()=>{const r=$('#dResult'),st=S.sides;
+ r.innerHTML=`<h1 class="${win?'':'lose'}">${win?'VITÓRIA':'DERROTA'}</h1><p>${win?'A pesquisadora cruza os braços e sorri. “Nada mal, novato.”':'A pesquisadora ajeita os óculos. “Treine mais e volte aqui.”'}<br><span style="color:#8a9a9c;font-size:28px">Turnos: ${Math.ceil(S.turn/2)} · PV ${st.p.hp} × ${st.e.hp} · RR ${st.p.rr} · duelo de teste (não altera a campanha)</span></p><div style="display:flex;gap:20px"><button class="abtn alt" id="dAgain">REVANCHE</button><button class="abtn" id="dExit">SAIR</button></div>`;
+ r.classList.add('on');win?sWin():sDeny();$('#dAgain').onclick=()=>{r.classList.remove('on');sClick();newGame()};$('#dExit').onclick=()=>{sBack();r.classList.remove('on');go(NPC_().room,'back')}},900)}
+// curva de dificuldade com 5 colunas (modelo casual com o baralho inicial: ~64% na Pesquisa, ~47% na Engenharia)
+const OPP={pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
+ eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
+function setBoard(){const b=$('#boardImg'),src=BOARD[CUR_NPC]||BOARD.pes;if(b.getAttribute('src')!==src)b.src=src}
+function newGame(tut){setBoard();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
+ const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op&&op.bonus?{p:op.bonus}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
+ $('#dResult').classList.remove('on');preview(null);D.view=E.snap(S);ui0();render();
+ const evs=E.start(S);(async()=>{await banner(first==='p'?'VOCÊ COMEÇA':'OPONENTE COMEÇA',`Você começa com ${S.sides.p.hp} PV · `+(first==='p'?'você joga o 1º turno com 1 PC':'quem joga em segundo ganha +2 PV'),1100);if(TG!==G)return;
+  await playEvents(evs,TG);if(TG!==G)return;if(!S.winner&&S.active==='e')await runAI(TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);render()})()}
+function ui0(){$('#handL').innerHTML='';$('#fldE').innerHTML='';$('#fldP').innerHTML=''}
+
+
+/* ---------- TUTORIAL com a pesquisadora ---------- */
+const TSTEPS=[
+ {x:1,t:'Antes de duelar de verdade, vou te mostrar como a gente faz aqui no Site-19. É rapidinho.'},
+ {x:0,hi:'#pvP',t:'Esses são os seus <b>PONTOS DE VIDA</b>. Você começa com 20. Se chegar a zero, perdeu.'},
+ {x:5,hi:'#pvE',t:'E esses são os meus. Seu objetivo é <b>zerar os meus PV</b>.'},
+ {x:1,hi:'#pcBox',t:'<b>PC</b> são os Pontos de Contenção: a energia para usar SCPs. Começa em 2 e sobe 1 por turno, até 5.'},
+ {x:3,hi:'#handL',t:'Essa é a sua mão. O <b>número azul</b> no canto é o custo em PC. Passe o mouse numa carta para ler o que ela faz.'},
+ {x:5,wait:'play',def:'127',slot:1,t:'Vamos lá: clique no <b>SCP-127</b> (custa 2) e depois no <b>espaço destacado</b>.'},
+ {x:1,hi:()=>pUnit(1),t:'Carta recém-jogada fica com <b>Zz</b>: ela só ataca a partir do próximo turno.'},
+ {x:3,hi:()=>cols[1],t:'Cada carta ataca <b>só a coluna da frente</b>. Se a coluna inimiga estiver vazia, o dano vai direto nos meus PV.'},
+ {x:5,wait:'end',hi:'#btnEnd',t:'Seu PC acabou. Clique em <b>ENCERRAR TURNO</b>. Aí é a minha vez.'},
+ {x:6,hi:()=>eUnit(2),t:'Coloquei um SCP-127 na terceira coluna. Na frente dele não tem nada seu... no meu próximo turno ele te acerta.'},
+ {x:5,wait:'play',def:'007',slot:2,t:'<b>Bloqueie!</b> Jogue o <b>SCP-007</b> (custa 3) na coluna da frente dele.'},
+ {x:3,hi:'#rrP',t:'Viu o <b>RR</b> subir? É o Risco de Ruptura. SCPs instáveis aumentam o risco quando entram em campo.'},
+ {x:6,hi:'#rrP',t:'Se o RR chegar a <b>10</b>, acontece uma <b>RUPTURA</b>: algo foge do controle, você leva dano e o RR volta para 5.'},
+ {x:5,wait:'end',hi:'#btnEnd',t:'Dica: passe o mouse em ENCERRAR TURNO para ver o dano que cada carta vai causar. Agora <b>encerre o turno</b>.'},
+ {x:1,hi:()=>pUnit(2),t:'Seu SCP-007 aguentou meu ataque. E no começo do seu turno ele deu <b>+1 de vida</b> a um aliado: é o Microcosmo dele.'},
+ {x:3,hi:'#btnEmerg',t:'Esse é o <b>Protocolo de Contenção de Emergência</b>: custa 2 PC e baixa o seu RR em 2. Uma vez por turno.'},
+ {x:5,wait:'protocol',hi:'#btnEmerg',t:'Use agora para <b>zerar o risco</b>.'},
+ {x:6,t:'Por último: SCPs <b>Keter</b>, como o 106, são fortíssimos mas muito instáveis (+3 RR). Use com cuidado.'},
+ {x:5,t:'Pronto! Agora é pra valer: o duelo continua daqui. <b>Me vence se for capaz.</b>',last:1}];
+const pUnit=i=>{const u=S.sides.p.field[i];return u&&unitEl(u.uid)},eUnit=i=>{const u=S.sides.e.field[i];return u&&unitEl(u.uid)};
+let typeTm=null;
+function tutShow(){if(!T)return;const st=T.step=TSTEPS[T.i];const pt=$('#coachPort');pt.style.backgroundPosition=`-${(st.x%6)*120}px -${Math.floor(st.x/6)*180}px`;
+ $('#coachNext').style.display=st.wait?'none':'';$('#coachNext').textContent=st.last?'COMEÇAR ▶':'CONTINUAR ▶';
+ const el=$('#coachText');clearInterval(typeTm);const html=st.t,plain=html.replace(/<[^>]+>/g,'');let k=0;el.textContent='';
+ typeTm=setInterval(()=>{k+=2;if(k>=plain.length){clearInterval(typeTm);el.innerHTML=html}else{el.textContent=plain.slice(0,k);if(k%4===0)tone(640+Math.random()*200,.025,'square',.025)}},22);
+ render()}
+function tutTarget(){const st=T&&T.step;if(!st)return null;
+ if(st.wait==='play'){if(D.sel)return $('#slotsP').querySelectorAll('.slotHit')[st.slot];const c=S.sides.p.hand.find(x=>x.def===st.def);return c&&document.querySelector(`#handL .dcard[data-uid="${c.uid}"]`)}
+ if(!st.hi)return null;return typeof st.hi==='function'?st.hi():$(st.hi)}
+function tutRing(){const r=$('#tutRing');const el=T&&!D.busy&&tutTarget();if(!el){r.style.display='none';return}
+ const sc=$('#sceneDuel').getBoundingClientRect(),k=sc.width/1672,b=el.getBoundingClientRect(),pad=8;
+ r.style.display='block';r.style.left=((b.left-sc.left)/k-pad)+'px';r.style.top=((b.top-sc.top)/k-pad)+'px';r.style.width=(b.width/k+pad*2)+'px';r.style.height=(b.height/k+pad*2)+'px';
+ // o quadro da pesquisadora sobe quando o destaque fica no meio da mesa
+ const cy=(b.top-sc.top)/k;$('#coach').classList.toggle('top',cy>300&&cy<560&&!(st=>st&&st.wait==='play'&&!D.sel)(T.step))}
+function tutNext(){if(!T||T.step.wait)return;sClick();if(T.step.last){tutEnd();return}T.i++;tutShow()}
+function tutAfter(a){if(!T||!T.step.wait)return;const st=T.step;
+ const ok=(st.wait==='play'&&a.type==='PLAY'&&a.def===st.def)||(st.wait==='end'&&a.type==='END_TURN')||(st.wait==='protocol'&&a.type==='PROTOCOL');
+ if(ok){T.i++;tutShow()}}
+function tutDeny(){sDeny();pop(836,470,'SIGA A PESQUISADORA','#ffd36a',48)}
+function tutEnd(){T=null;S.profiles.e='defensive';try{SAVE.tutDone=true;persist()}catch(e){}$('#coach').classList.add('hid');$('#tutRing').style.display='none';clearInterval(typeTm);render()}
+function tutOpp(){const e=S.sides.e;if(e.turns===1&&!e.field[2]){const c=e.hand.find(x=>x.def==='127');if(c&&E.canPlay(S,'e',c.uid,2).ok)return{type:'PLAY',side:'e',uid:c.uid,slot:2}}return{type:'END_TURN',side:'e'}}
+function newTutorial(){setBoard();G++;const TG=G;
+ const R0=E.RULES.FIRST_FIRST_PC;E.RULES.FIRST_FIRST_PC=0;
+ S=E.create({seed:20261102,first:'p',profiles:{p:'player',e:'defensive'}});
+ const mk=l=>l.map(d=>({uid:++S.uid,def:d}));
+ S.sides.p.deck=mk(['127','007','043','049','106','127','007','127','043','049','074','127','007','106','043','049','127','074','049','043']);
+ S.sides.e.deck=mk(['127','043','049','007','127','074','049','127','007','043','106','049','127','007','043','074','049','127','106','043']);
+ D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};T={i:0,step:TSTEPS[0]};
+ $('#dResult').classList.remove('on');preview(null);D.view=E.snap(S);ui0();render();
+ const evs=E.start(S);E.RULES.FIRST_FIRST_PC=R0;
+ (async()=>{await banner('TUTORIAL','A pesquisadora vai te guiar',1000);if(TG!==G)return;await playEvents(evs,TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);tutShow()})()}
+$('#coachNext').addEventListener('click',e=>{e.stopPropagation();audio();tutNext()});
+$('#coachSkip').addEventListener('click',e=>{e.stopPropagation();audio();if(T){sBack();tutEnd()}});
+$('#coach').addEventListener('click',e=>e.stopPropagation());
+addEventListener('resize',()=>{if(T)tutRing()});
+
+/* ---------- ligação ---------- */
+const sp=$('#slotsP');for(let i=0;i<NS;i++){const s=document.createElement('div');s.className='slotHit';const[x,y,w,h]=SLOT.p[i];s.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+ s.addEventListener('click',()=>{audio();onSlot(i)});sp.appendChild(s)}
+for(let i=0;i<NS;i++){const c=document.createElement('div');c.className='colHi';const a=SLOT.e[i],b=SLOT.p[i],x0=Math.min(a[0],b[0])-8,x1=Math.max(a[0]+a[2],b[0]+b[2])+8;c.style.cssText=`left:${x0}px;top:${a[1]-8}px;width:${x1-x0}px;height:${b[1]+b[3]-a[1]+16}px`;$('#cols').appendChild(c);cols.push(c)}
+$('#btnEmerg').addEventListener('click',()=>{audio();if(S)emergency()});
+$('#btnEmerg').addEventListener('mouseenter',()=>{if(S&&live()){D.hint='Contenção de Emergência (2 PC, 1× por turno): reduz o seu RR em 2';render()}});
+$('#btnEmerg').addEventListener('mouseleave',()=>{if(S&&D.mode===null){D.hint='';render()}});
+$('#btnEnd').addEventListener('click',()=>{audio();clearForecast();if(S)endTurn()});
+function clearForecast(){document.querySelectorAll('.fcast').forEach(x=>x.remove())}
+function forecast(){clearForecast();if(!live())return;const pv=E.previewCombat(S,'p'),agg={};
+ for(const a of pv.attacks){if(a.target==null)continue;const k=a.target;agg[k]=agg[k]||{d:0,kill:false,prot:false};agg[k].d+=a.dmg;agg[k].kill=a.kills;agg[k].prot=agg[k].prot||a.prot}
+ for(const uid in agg){const g=agg[uid],el=unitEl(+uid);if(!el)continue;const[x,y]=center(el),d=document.createElement('div');d.className='fcast';d.textContent=(g.kill?'☠ ':'')+'−'+g.d+(g.prot?' (fica 1)':'');d.style.left=x+'px';d.style.top=y+'px';$('#sceneDuel').appendChild(d)}
+ for(const a of pv.attacks){if(a.target!=null)continue;const d=document.createElement('div');d.className='fcast face';d.textContent='−'+a.dmg+' PV';d.style.left=(SLOT.e[a.slot][0]+SLOT.e[a.slot][2]/2)+'px';d.style.top=(SLOT.e[a.slot][1]+SLOT.e[a.slot][3]/2)+'px';$('#sceneDuel').appendChild(d)}}
+$('#btnEnd').addEventListener('mouseenter',forecast);$('#btnEnd').addEventListener('mouseleave',clearForecast);
+$('#sceneDuel').addEventListener('contextmenu',e=>{e.preventDefault();if(S&&(D.mode||D.sel))clearMode()});
+function speedToggle(){SPD=SPD===1?2:1;try{localStorage.setItem('scp-duel-speed',SPD)}catch(e){}pop(836,470,'VELOCIDADE '+SPD+'×','#ffd36a',52)}
+$('#sceneDuel').addEventListener('click',e=>{if(S&&(D.mode||D.sel)&&!e.target.closest('.dcard,.slotHit,.hot'))clearMode()});
+function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// DUELO DE TESTE</div><p class="dim" style="text-align:center">ENTER encerra o turno · Q contenção de emergência · F velocidade 1×/2×<br>ESC ou botão direito cancela a seleção</p><div class="act col"><button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="dq">DESISTIR E SAIR</button></div>`,'dpause');
+ $('#x').onclick=()=>UI.close(true);$('#dq').onclick=()=>{UI.close();G++;T=null;go(NPC_().room,'back')}}
+function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
+ if(k==='f'){speedToggle();return}
+ if(e.key==='Escape'){if(D.mode||D.sel){clearMode();return}pause();return}
+ if(k==='enter'||k===' '){e.preventDefault();if(T&&!T.step.wait&&!D.busy){tutNext();return}if(D.mode==='pest'){pestConfirm();return}endTurn();return}
+ if(k==='q')emergency()}
+return{enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render})}
+})();

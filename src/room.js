@@ -1,0 +1,136 @@
+/* ====================== SALAS COM MOVIMENTO LIVRE (fábrica) ====================== */
+let CUR_NPC='pes';
+const NPCS={
+ pes:{room:'lab',name:'PESQUISADORA',cols:6,prompt:'Falar com a Pesquisadora'},
+ eng:{room:'eng',name:'ENGENHEIRO-CHEFE',cols:7,prompt:'Falar com o Engenheiro-Chefe'},
+ log:{room:'log',name:'',cols:1,prompt:'Usar a Máquina de Vendas'}};
+const NPC_=()=>NPCS[CUR_NPC];
+const ENGW=[];
+function makeRoom(c){
+const S=1672/c.W,VH=941,CAMMAX=c.H*S-VH,FW=896*c.f/8,FH=1200*c.f/8,AX=FW/2,AY=FH*146/150,HW=c.hw||20;
+const L={x:c.start[0],y:c.start[1],face:'up',moving:false,anim:null,animT:0,shift:false};
+const K={up:0,down:0,left:0,right:0};
+const KM={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+const ROW={right:0,left:1,down:2,up:3},NPC=c.npc;
+const $w=$(c.ids.world),$p=$(c.ids.pl),$sh=$(c.ids.shadow),$pr=$(c.ids.prompt),$h=$(c.ids.help);
+$p.style.cssText+=`;width:${FW}px;height:${FH}px;background-size:${896*c.f}px ${1200*c.f}px`;
+let camY=0,last=performance.now(),lastFr=-1,near=false,leaving=false;
+const free=(x,y)=>{if(!c.inside(x,y))return false;if(c.dyn)for(const o of c.dyn())if(Math.hypot(x-o.x,(y-o.y)*1.4)<o.r&&Math.hypot(x-o.x,(y-o.y)*1.4)<Math.hypot(L.x-o.x,(L.y-o.y)*1.4))return false;for(const b of c.BL)if(x+HW>b[0]&&x-HW<b[2]&&y>b[1]&&y<b[3])return false;return true};
+function step(dt){
+ if(L.anim){L.moving=false;return}
+ const ix=K.right-K.left,iy=K.down-K.up;
+ if(!ix&&!iy){L.moving=false;return}
+ const m=Math.hypot(ix,iy),sp=(L.shift?c.run:c.walk)*dt,dx=ix/m*sp,dy=iy/m*sp,ox=L.x,oy=L.y;
+ if(free(L.x+dx,L.y))L.x+=dx;
+ if(free(L.x,L.y+dy))L.y+=dy;
+ L.moving=Math.abs(L.x-ox)+Math.abs(L.y-oy)>.05;
+ L.face=Math.abs(ix)>=Math.abs(iy)&&ix?(ix>0?'right':'left'):(iy>0?'down':'up');
+ if(L.y>c.exitY&&!leaving)exit()}
+function draw(t){
+ let row,n,fps,flip=false,off=0;
+ if(L.anim==='interact'){row=5;n=4;fps=8;flip=L.face==='left'}
+ else if(L.moving){if(L.shift&&(L.face==='left'||L.face==='right')){row=6;n=8;fps=14;flip=L.face==='left'}else{row=ROW[L.face];n=7;fps=L.shift?13:9}}
+ else if(L.face==='down'){row=4;n=4;fps=3}
+ else{row=4;n=1;fps=1;off={right:4,left:5,up:6}[L.face]}
+ const fr=L.anim?Math.min(n-1,Math.floor(L.animT*fps)):Math.floor(t/1000*fps)%n;
+ if(L.moving&&fr!==lastFr&&(fr%4===0||(row===6&&fr%3===0)))sStep();lastFr=fr;
+ const bp=`-${(fr+off)*FW}px -${row*FH}px`,tf=`translate3d(${L.x-AX}px,${L.y-AY}px,0)${flip?' scaleX(-1)':''}`;
+ if(bp!==D0.bp){$p.style.backgroundPosition=bp;D0.bp=bp}
+ if(tf!==D0.tf){$p.style.transform=tf;$sh.style.transform=`translate3d(${L.x-FW*.25}px,${L.y-8}px,0)`;D0.tf=tf}
+ if(c.zsort&&!D0.z){$p.style.zIndex=150;$sh.style.zIndex=99;D0.z=150}
+ if(!D0.w){$sh.style.width=(FW*.5)+'px';D0.w=1}}
+const D0={};
+let lastCam='';function cam(snap){const want=Math.max(0,Math.min(CAMMAX,L.y*S-VH*.58));camY=snap?want:camY+(want-camY)*.14;if(Math.abs(camY-want)<.05)camY=want;const t=`translate(0px,${-camY.toFixed(1)}px) scale(${S})`;if(t!==lastCam){$w.style.transform=t;lastCam=t}}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(scene===c.key){
+  if(L.anim)L.animT+=dt;
+  step(dt);
+  near=!L.anim&&!leaving&&(((L.x-NPC.x)/NPC.rx)**2+((L.y-NPC.y)/NPC.ry)**2<1);
+  if(near){$pr.innerHTML='<b>E</b> '+NPCS[c.npcKey].prompt;$pr.style.display='block';$pr.style.left=L.x+'px';$pr.style.top=(L.y+FH*.42)+'px'}else $pr.style.display='none';
+  draw(t);cam(false)}
+ requestAnimationFrame(loop)}
+function talk(ms){K.up=K.down=K.left=K.right=0;L.shift=false;L.face=L.y>NPC.y-30?'up':'down';L.anim='interact';L.animT=0;sClick();
+ if(c.onInteract){setTimeout(()=>{L.anim=null;if(scene===c.key)c.onInteract()},ms);return}
+ CUR_NPC=c.npcKey;setTimeout(()=>{L.anim=null;go('dlg')},ms)}
+function interact(){if(!near||L.anim||UI.cur)return;talk(520)}
+function exit(){if(leaving)return;leaving=true;K.up=K.down=K.left=K.right=0;go('map',c.from)}
+function key(e){
+ if(busy)return;
+ if(e.key==='Shift'){L.shift=true;return}
+ if(KM[e.key]){e.preventDefault();K[KM[e.key]]=1;$h.style.opacity=0;return}
+ const k=e.key.toLowerCase();
+ if(k==='e'||k==='enter'||k===' '){e.preventDefault();interact();return}
+ if(e.key==='Escape')exit()}
+function keyup(e){if(e.key==='Shift')L.shift=false;if(KM[e.key])K[KM[e.key]]=0}
+function blur(){K.up=K.down=K.left=K.right=0;L.shift=false}
+function enter(pre){leaving=false;blur();L.anim=null;L.moving=false;
+ if(pre!=='back'){L.x=c.start[0];L.y=c.start[1];L.face='up'}
+ $h.style.opacity=1;clearTimeout(enter.t);enter.t=setTimeout(()=>{$h.style.opacity=0},8000);cam(true);draw(performance.now())}
+// balão clicável sobre o NPC
+$(c.ids.bubble).addEventListener('click',e=>{e.stopPropagation();audio();if(scene!==c.key||busy||L.anim||UI.cur||leaving||(window.OV&&OV.cur))return;talk(420)});
+// poeira flutuando
+(function(){const cv=$(c.ids.dust);if(!cv)return;const x=cv.getContext('2d'),w=cv.width,h=cv.height,P=[];for(let i=0;i<50;i++)P.push({x:Math.random()*w,y:Math.random()*h,v:.6+Math.random()*1.4,p:Math.random()*6.28,a:.25+Math.random()*.5});
+ let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!==c.key||ms-lt<50)return;const dt=(ms-lt)/1000;lt=ms;x.clearRect(0,0,w,h);
+  for(const d of P){d.y-=d.v*dt*2;d.x+=Math.sin(ms/1300+d.p)*.08;if(d.y<4){d.y=h-2;d.x=Math.random()*w}
+   const tw=.5+.5*Math.sin(ms/700+d.p);x.fillStyle=`rgba(${c.dustCol||'255,235,200'},${(d.a*tw).toFixed(2)})`;x.fillRect(Math.round(d.x),Math.round(d.y),1,1)}})(0)})();
+if(c.extra)c.extra(L,{FW,FH,AX,AY});
+requestAnimationFrame(loop);
+return{enter,leave(){blur()},key,keyup,blur,_dbg:()=>({L,ok:free(L.x,L.y),free})}}
+
+/* ---------- Laboratório de Pesquisa ---------- */
+SC.lab=makeRoom({key:'lab',npcKey:'pes',from:'fromLab',W:1448,H:1086,f:.82,walk:250,run:400,start:[727,1032],exitY:1068,
+ ids:{world:'#labWorld',pl:'#lpl',shadow:'#lshadow',prompt:'#labPrompt',help:'#labHelp',bubble:'#bubHit',dust:'#ldust'},
+ BL:[[545,395,900,626],[572,560,662,662],[92,488,442,760],[1040,575,1345,760],[1165,495,1352,580],[1092,390,1232,494],[1312,395,1402,548],[50,395,132,425],[100,792,382,915],[1012,798,1342,915]],
+ inside:(x,y)=>(x>=100&&x<=1348&&y>=408&&y<=896)||(x>=692&&x<=762&&y>896&&y<=1080),
+ npc:{x:725,y:648,rx:230,ry:115},
+ extra(){const img=$('#labImg');const go2=()=>{for(const[id,x,y]of[['handA',699,489],['handB',739,489]]){$('#'+id).getContext('2d').drawImage(img,x,y,14,14,0,0,14,14)}};
+  if(img.complete&&img.naturalWidth)go2();else img.addEventListener('load',go2,{once:true})}});
+
+/* ---------- Setor de Engenharia ---------- */
+SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:.70,walk:235,run:380,start:[772,1000],exitY:1012,hw:16,dustCol:'255,210,150',
+ ids:{world:'#engWorld',pl:'#epl',shadow:'#eshadow',prompt:'#engPrompt',help:'#engHelp',bubble:'#engBub',dust:'#edust'},
+ zsort:1,dyn:()=>ENGW,BL:[[90,55,425,460],[435,100,655,270],[890,80,1080,240],[1085,100,1455,335],[555,370,1010,698],[1095,340,1440,552],[80,480,268,695],[280,540,398,672],
+  [95,715,435,890],[928,700,996,812],[1085,580,1462,700],[1045,700,1462,890],[430,835,572,930],[900,875,1065,930]],
+ inside:(x,y)=>(x>=78&&x<=1458&&y>=228&&y<=928)||(x>=708&&x<=838&&y>928&&y<=1020),
+ npc:{x:780,y:722,rx:250,ry:70},
+ extra(L,G){
+  // funcionários andando (mesmo sprite do agente)
+  const box=$('#ewalk'),ROWW={right:0,left:1,down:2,up:3};
+  const paths=[[[880,350],[1060,350],[1060,565],[1060,350]],[[470,320],[470,470],[470,660],[470,470]],[[480,790],[660,790],[660,880],[660,790]]];
+  paths.forEach((pt,i)=>{const el=document.createElement('div');el.className='wk';el.style.width=G.FW+'px';el.style.height=G.FH+'px';el.style.backgroundSize=`${896*.7}px ${1200*.7}px`;
+   const sh=document.createElement('div');sh.className='wsh';sh.style.width=(G.FW*.5)+'px';box.appendChild(sh);box.appendChild(el);
+   ENGW.push({x:pt[0][0],y:pt[0][1],r:30,pts:pt,k:0,wait:1+i*1.3,act:'idle',face:'down',el,sh,ph:Math.random()*5})});
+  let lt0=0;(function tick(ms){requestAnimationFrame(tick);if(scene!=='eng'){lt0=ms;return}const dt=Math.min(.05,(ms-lt0)/1000);lt0=ms;
+   for(const w of ENGW){let moving=false;
+    if(w.wait>0){w.wait-=dt;if(w.wait<=0){w.k=(w.k+1)%w.pts.length}}
+    else{const[tx,ty]=w.pts[w.k],dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy);
+     if(d<2){w.x=tx;w.y=ty;w.wait=1.2+Math.random()*2.6;w.act=Math.random()<.45?'tab':'idle';w.face='down'}
+     else{const s=70*dt,nx=w.x+dx/d*s,ny=w.y+dy/d*s;
+      if(Math.hypot(nx-L.x,(ny-L.y)*1.4)<34&&Math.hypot(nx-L.x,(ny-L.y)*1.4)<Math.hypot(w.x-L.x,(w.y-L.y)*1.4)){w.face=Math.abs(L.x-w.x)>Math.abs(L.y-w.y)?(L.x>w.x?'right':'left'):(L.y>w.y?'down':'up')}
+      else{w.x=nx;w.y=ny;moving=true;w.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}}
+    let row,n,fps,off=0,flip=false;
+    if(moving){row=ROWW[w.face];n=7;fps=8}else if(w.wait>0&&w.act==='tab'){row=5;n=4;fps=3}else if(w.face==='down'){row=4;n=4;fps=3}else{row=4;n=1;fps=1;off={right:4,left:5,up:6}[w.face]}
+    const fr=Math.floor((ms/1000+w.ph)*fps)%n,bp=`-${(fr+off)*G.FW}px -${row*G.FH}px`;if(bp!==w._bp){w.el.style.backgroundPosition=bp;w._bp=bp}
+    // só escreve no DOM o que mudou; a profundidade só troca quando o funcionário passa à frente/atrás do jogador (z-index mudando a cada quadro era o maior custo)
+    const tx=Math.round(w.x*2)/2,ty=Math.round(w.y*2)/2;if(tx!==w._x||ty!==w._y||flip!==w._f){w.el.style.transform=`translate3d(${tx-G.AX}px,${ty-G.AY}px,0)${flip?' scaleX(-1)':''}`;w.sh.style.transform=`translate3d(${tx-G.FW*.25}px,${ty-7}px,0)`;w._x=tx;w._y=ty;w._f=flip}
+    const z=w.y>L.y?160:140;if(z!==w._z){w.el.style.zIndex=z;w._z=z}}})(0);
+  // clarões de solda que iluminam a sala
+  (function flash(){const a=$('#efx .flashR'),b=$('#efx .flashB');setInterval(()=>{if(scene!=='eng')return;const t=performance.now()/1000;
+   a.style.opacity=Math.sin(t*3.9+1)>.2?(.55+Math.random()*.45).toFixed(2):'0';b.style.opacity=Math.sin(t*3.1)>.3?(.5+Math.random()*.5).toFixed(2):'0'},70)})();
+  // faíscas de solda (laranja no robô, azul na bancada da direita)
+  // faíscas: uma tela pequena (240×240) em volta de cada ponto de solda, em vez de uma tela do tamanho da sala
+  const src=[{x:302,y:262,col:[255,190,80],rate:.55},{x:1292,y:440,col:[120,200,255],rate:.45},{x:1212,y:262,col:[255,230,120],rate:.12}];
+  src.forEach(s=>{const c=document.createElement('canvas');c.width=240;c.height=240;c.className='spk';c.style.left=s.x+'px';c.style.top=s.y+'px';$('#efx').appendChild(c);s.cx=c.getContext('2d');s.P=[];s.dirty=false});
+  let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!=='eng'){lt=ms;return}const dt=Math.min(.05,(ms-lt)/1000);lt=ms;
+   for(const s of src){const burst=Math.sin(ms/260+s.x)>.15;if(burst&&Math.random()<s.rate)for(let i=0;i<3;i++)s.P.push({x:120,y:150,vx:(Math.random()-.5)*160,vy:-Math.random()*120-20,t:0,l:.35+Math.random()*.35});
+    if(!s.P.length&&!s.dirty)continue;const x=s.cx;x.clearRect(0,0,240,240);s.dirty=s.P.length>0;
+    for(let i=s.P.length-1;i>=0;i--){const p=s.P[i];p.t+=dt;p.vy+=380*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>p.l){s.P.splice(i,1);continue}
+     x.globalAlpha=1-p.t/p.l;x.fillStyle=`rgb(${s.col[0]},${s.col[1]},${s.col[2]})`;x.fillRect(Math.round(p.x),Math.round(p.y),2,2)}x.globalAlpha=1}})(0)}});
+
+/* ---------- Setor de Logística (máquina de vendas) ---------- */
+SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:.70,walk:235,run:380,start:[766,1000],exitY:1012,hw:16,dustCol:'215,230,255',
+ ids:{world:'#logWorld',pl:'#gpl',shadow:'#gshadow',prompt:'#logPrompt',help:'#logHelp',bubble:'#vmHit',dust:'#gdust'},
+ zsort:1,BL:[[138,290,372,498],[372,325,596,502],[1050,300,1120,394],[1126,165,1320,402],[1334,290,1462,552],[1390,598,1462,738],[128,575,370,810],[360,628,414,784],[1062,640,1390,810],[600,290,665,382],[930,290,985,382]],
+ inside:(x,y)=>(x>=114&&x<=1394&&y>=380&&y<=796)||(x>=690&&x<=846&&y>796&&y<=1020),
+ npc:{x:1222,y:420,rx:150,ry:62},
+ onInteract(){Shop.open()}});

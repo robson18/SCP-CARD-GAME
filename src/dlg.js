@@ -1,0 +1,43 @@
+/* ====================== CONVERSA ====================== */
+SC.dlg=(function(){
+const INTRO=[{x:1,t:'OI, VOCÊ DEVE SER NOVO,'},{x:5,t:'VAMOS VER SE SUA HABILIDADE EM DUELO É BOA'}];
+const TUTL=[{x:3,t:'ANTES, VOU TE ENSINAR COMO A GENTE DUELA AQUI. CLIQUE NO TABULEIRO.'}];
+const BACK=[{x:5,t:'DE VOLTA? QUER DUELAR DE VERDADE OU PREFERE REVER COMO FUNCIONA?'}];
+const LOSE=[{x:9,t:'HAHA, NÃO FOI DESSA VEZ, NOVATO.'},{x:2,t:'OU O SEU RISCO SUBIU DEMAIS, OU VOCÊ DEIXOU COLUNAS ABERTAS PRA MIM. PENSA NISSO.'},{x:11,t:'E AÍ, VAI TENTAR DE NOVO?'}];
+const WIN=[{x:3,t:'OLHA, ATÉ QUE VOCÊ DUELA BEM, TENTE IR PARA OUTROS SETORES.'},{x:6,t:'E, HUMM, VOLTE AQUI QUANDO PUDER.'}];
+const LINES={
+ pes:{INTRO,TUTL,BACK,LOSE,WIN},
+ eng:{INTRO:[{x:9,t:'ENTÃO VOCÊ É O NOVATO QUE ANDOU MEXENDO NAS COISAS DA PESQUISA.'},{x:6,t:'AQUI NA ENGENHARIA A GENTE CONSERTA O QUE O RESTO DA FUNDAÇÃO QUEBRA.'},{x:10,t:'SENTA. VAMOS VER SE VOCÊ AGUENTA UMA RODADA COMIGO.'}],
+  BACK:[{x:12,t:'VOLTOU? A MESA TÁ LIVRE. VAI ENCARAR?'}],
+  LOSE:[{x:15,t:'HAH! VOLTA PRA PRANCHETA, NOVATO.'},{x:3,t:'SEU CAMPO TINHA MAIS BURACO QUE CHASSI VELHO. FECHA AS COLUNAS ANTES DE ATACAR.'},{x:13,t:'QUER OUTRA RODADA?'}],
+  WIN:[{x:7,t:'...O QUÊ?'},{x:16,t:'HMPH. TÁ BOM, TÁ BOM. VOCÊ SABE O QUE TÁ FAZENDO.'},{x:1,t:'PASSA AQUI DE NOVO QUALQUER HORA. E NÃO CONTA PRA NINGUÉM QUE EU PERDI.'}]}};
+const LOOK={pes:{bg:null,img:'var(--expr)',size:'1320px 660px',poly:'482,727 1195,727 1268,890 402,890'},
+ eng:{bg:'@@A:eng_dialog.webp@@',img:'url(@@A:eng_expr.webp@@)',size:'1540px 990px',poly:'455,798 1145,798 1322,915 365,915'}};
+LOOK.pes.bg=$('#dlgBg').src;
+let SCRIPT=INTRO,mode='intro',matMode='',i=0,typing=false,tm=null,full='',ph='text';
+function expr(x){const p=$('#dlgPort'),n=NPC_().cols;p.style.backgroundPosition=`-${(x%n)*220}px -${Math.floor(x/n)*330}px`;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+function show(k){i=k;const L=SCRIPT[k];expr(L.x);full=L.t;const t=$('#dlgText');t.textContent='';$('#dlgNext').style.visibility='hidden';typing=true;let c=0;clearInterval(tm);
+ tm=setInterval(()=>{t.textContent=full.slice(0,++c);if(c%2===0)tone(620+Math.random()*260,.03,'square',.03);if(c>=full.length){clearInterval(tm);typing=false;$('#dlgNext').style.visibility='visible'}},34)}
+function toMat(m){matMode=m||'';$('#dlgChoice').classList.remove('on');ph='mat';$('#dlgBox').classList.add('hide');$('#dlgSvg').classList.remove('off');$('#dlgMatLbl').style.display='block';tone(440,.1,'square',.06);setTimeout(()=>tone(660,.14,'square',.06),90)}
+function advance(){
+ if(ph==='mat'||ph==='done'||ph==='choice')return;
+ if(typing){clearInterval(tm);typing=false;$('#dlgText').textContent=full;$('#dlgNext').style.visibility='visible';return}
+ sClick();if(i<SCRIPT.length-1)show(i+1);else if(mode==='win'){ph='done';go(NPC_().room,'back')}else if(mode==='back'||mode==='lose'){ph='choice';$('#dlgNext').style.visibility='hidden';$('#dlgChoice').classList.add('on')}else toMat(CUR_NPC==='pes'?'tutorial':'')}
+function start(){if(ph!=='mat'||busy)return;sClick();go('duel',matMode)}
+function key(e){if(busy)return;const k=e.key.toLowerCase();
+ if(k==='enter'||k===' '||k==='e'){e.preventDefault();ph==='mat'?start():advance();return}
+ if(e.key==='Escape')go(NPC_().room,'back')}
+$('#dlgBox').addEventListener('click',advance);
+$('#chDuel').addEventListener('click',e=>{e.stopPropagation();audio();sClick();toMat('')});
+$('#chTut').addEventListener('click',e=>{e.stopPropagation();audio();if(CUR_NPC!=='pes'){sBack();go(NPC_().room,'back');return}sClick();toMat('tutorial')});
+$('#dlgSvg polygon').addEventListener('click',start);
+$('#dlgMatLbl').style.pointerEvents='none';
+$('#dlgBack').addEventListener('click',e=>{e.stopPropagation();audio();if(!busy){sBack();go(NPC_().room,'back')}});
+function enter(pre){const N=CUR_NPC,Ln=LINES[N],lk=LOOK[N];SAVE.met=SAVE.met||{};
+ $('#dlgBg').src=lk.bg;const pt=$('#dlgPort');pt.style.backgroundImage=lk.img;pt.style.backgroundSize=lk.size;$('#dlgSvg polygon').setAttribute('points',lk.poly);$('#dlgName').textContent=NPC_().name;
+ const met=N==='pes'?SAVE.tutDone:SAVE.met[N];
+ mode=pre==='win'?'win':pre==='lose'?'lose':met?'back':'intro';SCRIPT=mode==='win'?Ln.WIN:mode==='lose'?Ln.LOSE:mode==='back'?Ln.BACK:(N==='pes'?Ln.INTRO.concat(Ln.TUTL):Ln.INTRO);
+ if(N!=='pes'&&!SAVE.met[N]){SAVE.met[N]=1;persist()}
+ $('#chTut').textContent=N==='pes'?'REVER O TUTORIAL':'SAIR';$('#chDuel').textContent=mode==='lose'?'REVANCHE':'DUELAR';ph='text';$('#dlgChoice').classList.remove('on');$('#dlgBox').classList.remove('hide');$('#dlgSvg').classList.add('off');$('#dlgMatLbl').style.display='none';show(0)}
+return{enter,leave(){clearInterval(tm)},key}
+})();

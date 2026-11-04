@@ -1,0 +1,325 @@
+/* ==========================================================================
+   MOTOR DE COMBATE — lógica pura (sem DOM). Funciona no navegador e no Node.
+   Estado ←→ ações (dispatch) ←→ eventos rastreáveis. A interface só lê eventos.
+   ========================================================================== */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.CombatEngine=factory()})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+/* ---------- constantes de regra (um só lugar para balancear) ---------- */
+const RULES={SLOTS:5,HAND_MAX:7,START_HAND:5,HP:20,PC_START:2,PC_CAP:5,RR_MAX:10,RR_AFTER_BREACH:5,DECK_SIZE:20,
+ EM_COST:2,EM_RR:2,POCKET_TURNS:2,MICRO_CAP:3,FATIGUE_GRACE:3,OVERTIME_TURN:12,SCP001_CHANCE:0.01,SECOND_EXTRA_CARDS:0,SECOND_FIRST_PC:0,SECOND_HP:2,FIRST_FIRST_PC:-1,BREACH_GENERIC_PC:2,HUNT_DAMAGE:2,TOKEN_CAP:2,TOKEN_KEEP_FREE:1};
+
+/* ---------- definições de cartas (orientado a dados) ---------- */
+const DEFS={
+ '127':{id:'127',name:'SCP-127',nick:'A Arma Viva',cls:'safe',cost:2,atk:3,hp:4,risk:0,
+  ability:{id:'assimilation',name:'Assimilação',text:'Ao derrotar uma unidade inimiga em combate, recebe +1 de Ataque permanentemente.'}},
+ '007':{id:'007',name:'SCP-007',nick:'O Planeta Abdominal',cls:'euclid',cost:3,atk:2,hp:6,risk:1,
+  ability:{id:'microcosm',name:'Microcosmo',text:'No início do seu turno, a unidade aliada com menor % de vida (empate: a mais à esquerda) ganha +1 de Vida máxima e recupera 1 de Vida. Máx. +3 por alvo.'}},
+ '106':{id:'106',name:'SCP-106',nick:'O Velho',cls:'keter',cost:5,atk:3,hp:4,risk:3,
+  ability:{id:'corrosion',name:'Corrosão Dimensional',text:'Ao entrar em campo, envia uma unidade inimiga da coluna oposta ou adjacente ao Bolso por 2 dos seus turnos.'},
+  breach:{id:'hunt',dmg:2,name:'Caçada Descontrolada',text:'Se escolhido numa ruptura: 2 de dano direto ao controlador e não ataca no próximo turno.'}},
+ '074':{id:'074',name:'SCP-074',nick:'O Tatuzinho Quântico',cls:'euclid',cost:3,atk:1,hp:5,risk:1,
+  ability:{id:'reification',name:'Reificação Quântica',text:'No início do seu turno, cria 1 ficha SCP-074-1 (2/2) no espaço vazio mais à esquerda. Quando o oponente compra uma carta, cria outra ficha. (Fichas e cópias só surgem se houver 2 espaços livres; no máximo 2 por lado.)'}},
+ '043':{id:'043',name:'SCP-043',nick:'O Álbum Branco',cls:'safe',cost:3,atk:2,hp:5,risk:0,
+  ability:{id:'composition',name:'Efeito de Composição',text:'No início do seu turno, copia o efeito de uma carta inimiga em campo até o fim do turno (prioridade: Reificação, Microcosmo, Assimilação; empate: a mais à esquerda).'}},
+ '049':{id:'049',name:'SCP-049',nick:'O Médico da Peste',cls:'euclid',cost:4,atk:3,hp:3,risk:3,
+  ability:{id:'pestilence',name:'Pestilência',text:'Ao entrar em campo, escolha até 2 unidades inimigas: cada uma sofre 1 de dano por unidade no seu campo. Repete no início do seu próximo turno (2 turnos).'}},
+ '682':{id:'682',name:'SCP-682',nick:'O Lagarto Imortal',cls:'keter',cost:5,atk:6,hp:10,risk:4,
+  ability:{id:'regen',name:'Regeneração Adaptativa',text:'No final do seu turno, recupera 3 de Vida. Não pode ser destruído por efeitos (só por combate).'},
+  breach:{id:'rampage',name:'Fúria Reptiliana',dmg:3,text:'Se escolhido numa ruptura: 3 de dano direto ao controlador e não ataca no próximo turno.'}},
+ '3008':{id:'3008',name:'SCP-3008',nick:'A Loja Infinita',cls:'euclid',cost:4,atk:2,hp:8,risk:2,
+  ability:{id:'store',name:'Loja Sem Fim',text:'Ao entrar, compre 1 carta. Enquanto estiver em campo, suas outras unidades não podem ser destruídas (ficam com no mínimo 1 de Vida).'}},
+ '096':{id:'096',name:'SCP-096',nick:'O Homem Tímido',cls:'euclid',cost:5,atk:8,hp:6,risk:2,
+  ability:{id:'fury',name:'Reação de Perseguição',text:'Entra em Fúria ao entrar em campo ou quando um inimigo é jogado na frente dele. Em Fúria, seu próximo ataque vai no inimigo mais próximo, ignorando a coluna; depois se acalma.'}},
+ '001':{id:'001',name:'SCP-001',nick:'O Primeiro',cls:'unique',special:true,cost:0,atk:0,hp:0,risk:0,
+  ability:{id:'endcontain',name:'Fim da Contenção',text:'Ao jogar esta carta, você vence a partida imediatamente. Não pode ser usada de novo nesta Operação de Contenção.'}},
+ '158':{id:'158',name:'SCP-158',nick:'O Extrator de Almas',cls:'euclid',cost:2,atk:0,hp:6,risk:1,
+  ability:{id:'extract',name:'Extração de Essência',text:'Ao entrar em jogo, escolha uma carta inimiga. Ela perde todas as habilidades enquanto o SCP-158 permanecer em campo.'}},
+ '088':{id:'088',name:'SCP-088',nick:'O Rei Reptiliano',cls:'euclid',cost:4,atk:4,hp:7,risk:2,
+  ability:{id:'reptile',name:'Mutação Reptiliana',text:'Sempre que esta carta destruir um inimigo, invoca um Reptiliano 2/2 no espaço vazio mais à esquerda. (Fichas e cópias só surgem se houver 2 espaços livres; no máximo 2 por lado.)'}},
+ '138':{id:'138',name:'SCP-138',nick:'O Homem que Não Morre',cls:'euclid',cost:3,atk:2,hp:8,risk:1,
+  ability:{id:'undying',name:'Imortalidade Dolorosa',text:'Na primeira vez que esta carta seria destruída, permanece em jogo com 1 de Vida.'}},
+ '119':{id:'119',name:'SCP-119',nick:'O Micro-ondas Temporal',cls:'safe',cost:4,atk:0,hp:5,risk:1,
+  ability:{id:'age',name:'Envelhecimento Acelerado',text:'Ao entrar em jogo, escolha uma carta inimiga. Ela perde 2 de Ataque e 2 de Vida permanentemente.'}},
+ '075':{id:'075',name:'SCP-075',nick:'O Caracol Corrosivo',cls:'euclid',cost:4,atk:4,hp:5,risk:0,
+  ability:{id:'caustic',name:'Secreção Cáustica',text:'Sempre que esta carta causar dano a um inimigo, reduz a Vida máxima dele em 2.'}},
+ '072':{id:'072',name:'SCP-072',nick:'Pé de Cama',cls:'euclid',cost:3,atk:3,hp:6,risk:1,
+  ability:{id:'forget',name:'Apagar da Memória',text:'Ao entrar em jogo, escolha uma carta do campo adversário. Ela perde todas as habilidades até o fim da rodada (até o início do seu próximo turno).'}},
+ '082':{id:'082',name:'SCP-082',nick:'Fernand, o Canibal',cls:'euclid',cost:5,atk:6,hp:7,risk:1,
+  ability:{id:'feast',name:'Banquete Macabro',text:'Sempre que esta carta destruir um inimigo, recupera 3 de Vida.'}},
+ '054':{id:'054',name:'SCP-054',nick:'A Ninfa de Água',cls:'safe',cost:3,atk:2,hp:5,risk:0,
+  ability:{id:'fluid',name:'Forma Fluida',text:'Sempre que esta carta receber dano, reduza esse dano pela metade (arredondado para baixo).'}},
+ '060':{id:'060',name:'SCP-060',nick:'O Incêndio Vivo',cls:'keter',cost:5,atk:5,hp:7,risk:2,
+  ability:{id:'blaze',name:'Chamas Persistentes',text:'Ao atacar, causa 1 de dano a todas as outras cartas inimigas.'},
+  breach:{id:'wildfire',name:'Incêndio Descontrolado',dmg:2,text:'Se escolhido numa ruptura: 2 de dano direto ao controlador e não ataca no próximo turno.'}},
+ '008':{id:'008',name:'SCP-008',nick:'A Praga Zumbi',cls:'euclid',cost:2,atk:2,hp:4,risk:1,
+  ability:{id:'contagion',name:'Contágio',text:'Quando esta carta destruir um inimigo, invoca uma cópia infectada dele (1/1) do seu lado, com as mesmas habilidades. (Fichas e cópias só surgem se houver 2 espaços livres; no máximo 2 por lado.)'}},
+ 'T074':{id:'T074',name:'SCP-074-1',nick:'Ficha',cls:'token',token:true,cost:0,atk:2,hp:2,risk:0,ability:null},
+ 'T088':{id:'T088',name:'Reptiliano',nick:'Ficha',cls:'token',token:true,cost:0,atk:2,hp:2,risk:0,ability:null}};
+// raridade = cor da moldura da arte (c comum/prata, u incomum/violeta, r rara/verde, e épica/vermelha, l lendária/dourada)
+const RARITY={'007':'c','074':'c','049':'c','682':'c','096':'c','075':'c','082':'c','008':'c','3008':'u','119':'u','072':'u','127':'r','043':'r','088':'r','138':'r','054':'r','106':'e','060':'e','158':'l','001':'l'};
+for(const k in RARITY)DEFS[k].rar=RARITY[k];
+const COLLECTIBLE=Object.keys(DEFS).filter(k=>!DEFS[k].token&&!DEFS[k].special);
+const TARGETED={'106':1,'158':1,'072':1,'119':1};
+const DECK_TEST=['127','127','127','007','007','106','106','074','074','043','043','049','049','049','682','682','3008','3008','096','096'];
+const COPYABLE=['reification','regen','microcosm','assimilation'];
+const abil=d=>DEFS[d].ability&&DEFS[d].ability.id;
+const silenced=u=>!!(u&&u.statuses&&u.statuses.some(s=>s.type==='silence'));
+const hasAb=(u,id)=>!silenced(u)&&(abil(u.def)===id||u.copied===id);
+const other=s=>s==='p'?'e':'p';
+
+/* ---------- aleatoriedade determinística (semente) ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- criação ---------- */
+function mkSide(){return{hp:RULES.HP,pc:0,pcMax:0,rr:0,deck:[],hand:[],discard:[],field:Array(RULES.SLOTS).fill(null),pocket:[],emUsed:false,turns:0,emptyDraws:0,fatigue:0}}
+function create(opts){opts=opts||{};
+ const S={seed:opts.seed==null?1:opts.seed,uid:0,turn:0,active:null,phase:'init',winner:null,breaching:false,log:[],evBuf:null,
+  scp001:{available:!!opts.scp001Available,manifested:false,used:false,force:!!opts.scp001Force},
+  sides:{p:mkSide(),e:mkSide()},first:opts.first||'p',profiles:Object.assign({p:'player',e:'aggressive'},opts.profiles||{})};
+ const rnd=mulberry(S.seed),decks=Object.assign({p:DECK_TEST,e:DECK_TEST},opts.decks||{});
+ for(const s of['p','e']){S.sides[s].deck=shuffle(decks[s],rnd).map(d=>({uid:++S.uid,def:d}))}
+ S.hpBonus=opts.hpBonus||null;for(const k of['p','e'])if(S.hpBonus&&S.hpBonus[k])S.sides[k].hp+=S.hpBonus[k];S.rnd=rnd;S.rnd001=mulberry((S.seed^0x5c001)>>>0);return S}
+function start(S){S.evBuf=[];const sec=other(S.first);for(const s of['p','e'])for(let i=0;i<RULES.START_HAND+(s===sec?RULES.SECOND_EXTRA_CARDS:0);i++){const c=S.sides[s].deck.shift();if(c){S.sides[s].hand.push(c)}}
+ S.sides[sec].hp+=RULES.SECOND_HP;
+ emit(S,'MATCH_STARTED',{first:S.first});beginTurn(S,S.first);return flush(S)}
+
+/* ---------- eventos / snapshots ---------- */
+function snap(S){const cp=u=>u&&{uid:u.uid,def:u.def,atk:u.atk,hp:u.hp,maxHp:u.maxHp,sick:u.sick,owner:u.owner,statuses:u.statuses.map(x=>Object.assign({},x)),bonus:Object.assign({},u.bonus),copied:u.copied||null,infected:!!u.infected,undyingUsed:!!u.undyingUsed};
+ const sd=s=>{const x=S.sides[s];return{hp:x.hp,pc:x.pc,pcMax:x.pcMax,rr:x.rr,hand:x.hand.map(c=>({uid:c.uid,def:c.def})),deckN:x.deck.length,discardN:x.discard.length,
+  field:x.field.map(cp),pocket:x.pocket.map(p=>({unit:cp(p.unit),by:p.by,ticks:p.ticks,slot:p.slot})),emUsed:x.emUsed,fatigue:x.fatigue,turns:x.turns}};
+ return{turn:S.turn,active:S.active,phase:S.phase,winner:S.winner,sides:{p:sd('p'),e:sd('e')}}}
+function emit(S,type,data){const ev=Object.assign({type,turn:S.turn},data||{});if(!S.fast)ev.snap=snap(S);(S.evBuf||(S.evBuf=[])).push(ev);if(!S.fast)S.log.push({type:ev.type,turn:ev.turn,side:ev.side,uid:ev.uid,amount:ev.amount});return ev}
+function flush(S){const b=S.evBuf||[];S.evBuf=[];return b}
+
+/* ---------- utilidades ---------- */
+const unitsOf=(S,s)=>S.sides[s].field.filter(Boolean);
+function findUnit(S,uid){for(const s of['p','e']){const i=S.sides[s].field.findIndex(u=>u&&u.uid===uid);if(i>=0)return{unit:S.sides[s].field[i],side:s,slot:i}}return null}
+function mkUnit(S,card,owner){const d=DEFS[card.def];return{uid:card.uid,def:card.def,atk:d.atk,hp:d.hp,maxHp:d.hp,sick:true,owner,statuses:[],bonus:{}}}
+const isBlocked=(S,u)=>{const t=S.sides[u.owner].turns;return u.statuses.some(s=>s.type==='uncontrolled'&&t>=s.fromTurn&&t<=s.toTurn)};
+
+/* ---------- vida do jogador / destruição ---------- */
+function damagePlayer(S,side,n,reason){if(S.winner||n<=0)return;const sd=S.sides[side];sd.hp=Math.max(0,sd.hp-n);emit(S,'PLAYER_DAMAGED',{side,amount:n,hp:sd.hp,reason});if(sd.hp===0)finish(S,other(side))}
+function finish(S,winner){if(S.winner)return;S.winner=winner;S.phase='over';emit(S,'MATCH_FINISHED',{winner})}
+function destroyUnit(S,u){const sd=S.sides[u.owner],i=sd.field.indexOf(u);if(i<0)return;sd.field[i]=null;if(!DEFS[u.def].token&&!u.infected)sd.discard.push({uid:u.uid,def:u.def});emit(S,'UNIT_DESTROYED',{uid:u.uid,def:u.def,side:u.owner,slot:i});purgeSilence(S,u.uid)}
+// silêncio: 158 dura enquanto ele estiver em campo e ativo; 072 dura até o início do próximo turno de quem jogou
+function purgeSilence(S,src){for(const s of['p','e'])for(const x of S.sides[s].field){if(!x)continue;const n=x.statuses.length;x.statuses=x.statuses.filter(t=>!(t.type==='silence'&&t.src===src&&!t.round));
+ if(x.statuses.length!==n&&!silenced(x))emit(S,'STATUS_REMOVED',{side:x.owner,uid:x.uid,status:'silence'})}}
+function applySilence(S,u,src,by,round){const was=silenced(u);u.statuses=u.statuses.filter(t=>t.type!=='fury');u.statuses.push({type:'silence',src,by,round:!!round});if(u.copied){u.copied=null}
+ emit(S,'STATUS_APPLIED',{side:u.owner,uid:u.uid,status:'silence',round:!!round});if(!was&&u.def==='158')purgeSilence(S,u.uid)}
+
+const storeActive=(S,side,except)=>S.sides[side].field.some(x=>x&&x!==except&&x.def==='3008'&&!silenced(x));
+function guardOf(S,u){if(u.hp>0)return null;if(hasAb(u,'regen')&&u.lastReason!=='combat')return 'regen';
+ if(storeActive(S,u.owner,u))return 'store';
+ if(hasAb(u,'undying')&&!u.undyingUsed){u.undyingUsed=true;return 'undying'}return null}
+function checkDeath(S,u){const g=guardOf(S,u);if(g){u.hp=1;emit(S,'UNIT_PROTECTED',{uid:u.uid,side:u.owner,by:g});return false}
+ if(u.hp<=0){destroyUnit(S,u);return true}return false}
+function damageUnit(S,u,n,reason){let half=false;if(hasAb(u,'fluid')&&n>0){n=Math.floor(n/2);half=true}
+ u.lastReason=reason;u.hp-=n;emit(S,'UNIT_DAMAGED',{uid:u.uid,side:u.owner,amount:n,hp:Math.max(0,u.hp),reason,half});
+ return checkDeath(S,u)}
+// perda permanente de atributos (SCP-119 / SCP-075): não é dano, mas pode destruir
+function weaken(S,u,dAtk,dMax,dHp,reason){const a0=u.atk,m0=u.maxHp,h0=u.hp;u.atk=Math.max(0,u.atk-dAtk);u.maxHp=Math.max(1,u.maxHp-dMax);u.hp=Math.min(u.maxHp,u.hp-dHp);
+ u.lastReason=reason;emit(S,'UNIT_WEAKENED',{uid:u.uid,side:u.owner,atk:u.atk,hp:Math.max(0,u.hp),maxHp:u.maxHp,dAtk:u.atk-a0,dMax:u.maxHp-m0,dHp:Math.max(0,u.hp)-h0,reason});
+ if(u.hp<=0)return checkDeath(S,u);return false}
+function createToken(S,side,src,reason,def,infected){def=def||'T074';const sd=S.sides[side],slot=sd.field.findIndex(x=>!x);const free=sd.field.filter(x=>!x).length,summ=sd.field.filter(x=>x&&(DEFS[x.def].token||x.infected)).length;
+ if(slot<0||(RULES.TOKEN_KEEP_FREE&&free<2)||(RULES.TOKEN_CAP&&summ>=RULES.TOKEN_CAP)){emit(S,'TOKEN_FAILED',{side,src});return null}
+ const d=DEFS[def],st=infected?1:d.atk,hp=infected?1:d.hp,u={uid:++S.uid,def,atk:st,hp,maxHp:hp,sick:true,owner:side,statuses:[],bonus:{}};if(infected)u.infected=true;
+ sd.field[slot]=u;emit(S,'TOKEN_CREATED',{side,uid:u.uid,def,slot,src,reason,infected:!!infected});return u}
+// efeitos de "ao destruir um inimigo" (combate)
+function onKill(S,u,victim){
+ if(hasAb(u,'assimilation')){u.atk++;emit(S,'UNIT_BUFFED',{uid:u.uid,side:u.owner,atk:u.atk,dAtk:1,reason:'assimilation'})}
+ if(hasAb(u,'feast')&&u.hp<u.maxHp){const h0=u.hp;u.hp=Math.min(u.maxHp,u.hp+3);emit(S,'UNIT_BUFFED',{uid:u.uid,side:u.owner,hp:u.hp,heal:u.hp-h0,reason:'feast'})}
+ if(hasAb(u,'reptile'))createToken(S,u.owner,u.uid,'reptile','T088');
+ if(hasAb(u,'contagion'))createToken(S,u.owner,u.uid,'contagion',victim.def,true)}
+function pestTargets(S,side){return S.sides[other(side)].field.filter(Boolean).map(u=>u.uid)}
+function autoPest(S,side){return S.sides[other(side)].field.map((u,i)=>u&&{u,i}).filter(Boolean).sort((a,b)=>a.u.hp-b.u.hp||a.i-b.i).slice(0,2).map(x=>x.u.uid)}
+function plagueHit(S,side,uids){const n=unitsOf(S,side).length;for(const id of uids){const f=findUnit(S,id);if(f&&f.side!==side)damageUnit(S,f.unit,n,'plague')}}
+
+/* ---------- risco / ruptura ---------- */
+function addRisk(S,side,n){const sd=S.sides[side],from=sd.rr;sd.rr=Math.max(0,Math.min(RULES.RR_MAX,sd.rr+n));if(sd.rr!==from)emit(S,'RISK_CHANGED',{side,from,to:sd.rr,delta:sd.rr-from});
+ if(sd.rr>=RULES.RR_MAX&&n>0&&!S.breaching)breach(S,side)}
+function pickBreachUnit(S,side){let best=null,bi=-1;S.sides[side].field.forEach((u,i)=>{if(!u||!DEFS[u.def].breach)return;
+  if(!best||DEFS[u.def].risk>DEFS[best.def].risk){best=u;bi=i}});return best} // empate: mais à esquerda (iteração em ordem)
+function breach(S,side){S.breaching=true;const sd=S.sides[side],u=pickBreachUnit(S,side);
+ emit(S,'BREACH_TRIGGERED',{side,uid:u?u.uid:null,def:u?u.def:null,effect:u?DEFS[u.def].breach.id:'generic'});
+ if(u){ // Caçada Descontrolada
+  damagePlayer(S,side,DEFS[u.def].breach.dmg||RULES.HUNT_DAMAGE,'breach');
+  const st={type:'uncontrolled',fromTurn:sd.turns+1,toTurn:sd.turns+1,src:'breach'};u.statuses.push(st);emit(S,'STATUS_APPLIED',{side,uid:u.uid,status:'uncontrolled'})}
+ else{sd.pc=Math.max(0,sd.pc-RULES.BREACH_GENERIC_PC);emit(S,'BREACH_GENERIC',{side,pc:sd.pc})}
+ const from=sd.rr;sd.rr=RULES.RR_AFTER_BREACH;emit(S,'RISK_CHANGED',{side,from,to:sd.rr,delta:sd.rr-from,reason:'breach'});S.breaching=false}
+
+function setFury(S,u){if(u.statuses.some(s=>s.type==='fury'))return;u.statuses.push({type:'fury',src:'096'});emit(S,'STATUS_APPLIED',{side:u.owner,uid:u.uid,status:'fury'})}
+function attackTarget(S,u,i){const foe=S.sides[other(u.owner)].field;
+ if(u.statuses.some(s=>s.type==='fury')){let b=null,bd=9;foe.forEach((x,j)=>{if(x&&Math.abs(j-i)<bd){bd=Math.abs(j-i);b=x}});return b}
+ return foe[i]}
+// prévia do combate: simula a fase de ataque sem mudar o estado (mesmas regras do endTurn)
+function previewCombat(S,side){const me=S.sides[side],foe=S.sides[other(side)],hp=new Map(),und=new Set(),out=[];let face=0;
+ foe.field.forEach(u=>{if(u)hp.set(u,u.hp)});
+ const alive=u=>u&&hp.get(u)>0,store=t=>foe.field.some(x=>x&&x!==t&&x.def==='3008'&&!silenced(x)&&alive(x));
+ const hit=(t,n,combat)=>{if(hasAb(t,'fluid'))n=Math.floor(n/2);let h=hp.get(t)-n,prot=false;
+  if(h<=0&&!combat&&hasAb(t,'regen')){h=1;prot=true}else if(h<=0&&store(t)){h=1;prot=true}else if(h<=0&&hasAb(t,'undying')&&!t.undyingUsed&&!und.has(t)){und.add(t);h=1;prot=true}
+  hp.set(t,h);return{dmg:n,kills:h<=0,prot}};
+ for(let i=0;i<RULES.SLOTS;i++){const u=me.field[i];if(!u||u.sick||isBlocked(S,u))continue;
+  let t;if(u.statuses.some(s=>s.type==='fury')&&!silenced(u)){let bd=9;foe.field.forEach((x,j)=>{if(alive(x)&&Math.abs(j-i)<bd){bd=Math.abs(j-i);t=x}})}else t=alive(foe.field[i])?foe.field[i]:null;
+  if(!t){face+=u.atk;out.push({slot:i,target:null,tslot:i,dmg:u.atk})}
+  else{const r=hit(t,u.atk,true);out.push(Object.assign({slot:i,target:t.uid,tslot:foe.field.indexOf(t)},r))}
+  if(hasAb(u,'blaze'))foe.field.forEach((x,j)=>{if(x&&x!==t&&alive(x)){const r=hit(x,1,false);out.push(Object.assign({slot:i,target:x.uid,tslot:j,splash:true},r))}})}
+ return{attacks:out,face}}
+/* ---------- bolso ---------- */
+function sendToPocket(S,u,by){const sd=S.sides[u.owner],i=sd.field.indexOf(u);if(i<0)return;sd.field[i]=null;purgeSilence(S,u.uid);u.statuses=u.statuses.filter(t=>t.type!=='silence');
+ sd.pocket.push({unit:u,by,ticks:RULES.POCKET_TURNS,slot:i});emit(S,'UNIT_SENT_TO_POCKET',{uid:u.uid,def:u.def,side:u.owner,slot:i,by})}
+function tickPocket(S,side){for(const s of['p','e']){const sd=S.sides[s];for(const p of sd.pocket.slice()){if(p.by!==side)continue;if(p.ticks>0)p.ticks--;
+  if(p.ticks>0)continue;let slot=sd.field[p.slot]?sd.field.findIndex(x=>!x):p.slot;if(slot<0)continue; // sem espaço: espera o próximo início de turno
+  sd.pocket.splice(sd.pocket.indexOf(p),1);p.unit.sick=false;sd.field[slot]=p.unit;emit(S,'UNIT_RETURNED_FROM_POCKET',{uid:p.unit.uid,def:p.unit.def,side:s,slot})}}}
+function targetsFor(S,side,def,slot){if(def==='106')return corrosionTargets(S,side,slot);if(TARGETED[def])return S.sides[other(side)].field.filter(Boolean).map(u=>u.uid);return[]}
+const ONGOING=['assimilation','microcosm','reification','composition','regen','store','fury','reptile','undying','caustic','feast','fluid','blaze','contagion'];
+function targetValue(S,side,def,uid){const t=findUnit(S,uid).unit;
+ if(def==='106')return t.atk*2+t.hp;
+ if(def==='119')return (t.hp<=2&&!(hasAb(t,'regen'))?20+t.atk*2+t.hp:0)+Math.min(2,t.atk)*2+(t.hp<=2?0:1);
+ const ab=abil(t.def),on=!silenced(t)&&(ONGOING.includes(ab)||ONGOING.includes(t.copied));return (on?10:0)+(ab==='regen'||ab==='store'||ab==='fury'?6:0)+t.atk+t.hp*.3+(def==='072'&&ab==='fluid'?3:0)}
+function autoTarget(S,side,def,slot){const ts=targetsFor(S,side,def,slot);if(!ts.length)return null;let b=ts[0],bv=-1e9;for(const id of ts){const v=targetValue(S,side,def,id);if(v>bv){bv=v;b=id}}return b}
+function corrosionTargets(S,side,slot){const foe=S.sides[other(side)].field,out=[];for(let i=Math.max(0,slot-1);i<=Math.min(RULES.SLOTS-1,slot+1);i++)if(foe[i])out.push(foe[i].uid);return out}
+
+/* ---------- início de turno (Fase A) ---------- */
+function beginTurn(S,side){S.turn++;S.active=side;const sd=S.sides[side];sd.turns++;
+ sd.pcMax=Math.min(RULES.PC_CAP,RULES.PC_START-1+sd.turns);sd.pc=sd.pcMax;sd.emUsed=false;
+ if(sd.turns===1){const b=side===S.first?RULES.FIRST_FIRST_PC:RULES.SECOND_FIRST_PC;if(b){sd.pc=Math.max(0,sd.pc+b);if(b>0)emit(S,'BONUS_PC',{side,amount:b})}}
+ emit(S,'TURN_STARTED',{side,pcMax:sd.pcMax});
+ for(const o of['p','e'])for(const x of S.sides[o].field){if(!x)continue;const n=x.statuses.length;x.statuses=x.statuses.filter(t=>!(t.type==='silence'&&t.round&&t.by===side));if(x.statuses.length!==n&&!silenced(x))emit(S,'STATUS_REMOVED',{side:o,uid:x.uid,status:'silence'})}
+ sd.field.forEach(u=>{if(u)u.sick=false});
+ tickPocket(S,side);
+ // Pestilência em andamento (estado aplicado pelo SCP-049 deste lado)
+ for(const o of['p','e'])for(const u of S.sides[o].field.slice()){if(!u)continue;const st=u.statuses.find(x=>x.type==='plague'&&x.by===side);if(!st)continue;
+  st.ticks--;u.statuses=u.statuses.filter(x=>!(x.type==='plague'&&x.ticks<=0));const n=unitsOf(S,side).length;damageUnit(S,u,n,'plague');if(S.winner)return}
+ // Efeito de Composição (SCP-043): copia uma habilidade inimiga até o fim do turno
+ for(let i=0;i<RULES.SLOTS;i++){const u=sd.field[i];if(!u||u.def!=='043'||silenced(u))continue;let best=null,bp=99;
+  S.sides[other(side)].field.forEach(x=>{if(!x||silenced(x))return;const id=abil(x.def),p=COPYABLE.indexOf(id);if(p>=0&&p<bp){bp=p;best=x}});
+  if(best){u.copied=abil(best.def);emit(S,'ABILITY_COPIED',{side,uid:u.uid,from:best.uid,ability:u.copied,name:DEFS[best.def].ability.name})}}
+ // efeitos de início de turno, da esquerda para a direita
+ for(let i=0;i<RULES.SLOTS;i++){const u=sd.field[i];if(!u)continue;
+  if(hasAb(u,'reification'))createToken(S,side,u.uid,'turn');
+  if(!hasAb(u,'microcosm'))continue;
+  let t=null,tr=2;sd.field.forEach(x=>{if(x&&x!==u){const r=x.hp/x.maxHp;if(r<tr){tr=r;t=x}}});if(!t)continue;
+  const b=t.bonus[u.uid]||0,h0=t.hp,m0=t.maxHp;if(b<RULES.MICRO_CAP){t.bonus[u.uid]=b+1;t.maxHp++}t.hp=Math.min(t.maxHp,t.hp+1);
+  if(t.hp!==h0||t.maxHp!==m0)emit(S,'UNIT_BUFFED',{uid:t.uid,side,hp:t.hp,maxHp:t.maxHp,dMax:t.maxHp-m0,heal:t.hp-h0,src:u.uid,reason:'microcosm'})}
+ draw(S,side,S.turn===1);
+ check001(S,side);
+ // Colapso da Contenção: impede partidas infinitas quando mão e campo travam (sem fadiga)
+ if(!S.winner&&sd.turns>=RULES.OVERTIME_TURN){const n=sd.turns-RULES.OVERTIME_TURN+1;emit(S,'OVERTIME',{side,amount:n});damagePlayer(S,side,n,'overtime')}
+ if(!S.winner)S.phase='plan'}
+const handCount=sd=>sd.hand.filter(c=>c.def!=='001').length;
+// SCP-001: uma única verificação de 1% no início de cada turno do jogador (só em combate)
+function check001(S,side){const z=S.scp001;if(side!=='p'||!z.available||z.used||S.winner)return;if(S.sides.p.hand.some(c=>c.def==='001'))return;
+ z.checks=(z.checks||0)+1;const roll=S.rnd001();emit(S,'SCP001_CHECK',{side,roll});if(!(z.force||roll<RULES.SCP001_CHANCE))return;
+ const c={uid:++S.uid,def:'001',temp:true};S.sides.p.hand.push(c);z.manifested=true;emit(S,'SCP001_MANIFEST',{side,uid:c.uid})}
+function use001(S,side,uid){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.active!==side||S.phase!=='plan')return{ok:false,reason:'NOT_ACTIVE'};
+ const z=S.scp001,sd=S.sides[side],i=sd.hand.findIndex(c=>c.uid===uid&&c.def==='001');if(i<0)return{ok:false,reason:'NO_CARD'};if(z.used)return{ok:false,reason:'USED'};
+ z.used=true;sd.hand.splice(i,1);emit(S,'SCP001_USED',{side,uid});finish(S,side);return{ok:true}}
+function draw(S,side,skip){if(skip)return;const sd=S.sides[side];
+ if(handCount(sd)>=RULES.HAND_MAX){emit(S,'DRAW_BLOCKED',{side});return}
+ if(!sd.deck.length){sd.emptyDraws++;if(sd.emptyDraws>RULES.FATIGUE_GRACE){sd.fatigue++;emit(S,'FATIGUE',{side,amount:sd.fatigue});damagePlayer(S,side,sd.fatigue,'fatigue')}else emit(S,'DRAW_EMPTY',{side,tries:sd.emptyDraws});return}
+ const c=sd.deck.shift();sd.hand.push(c);emit(S,'CARD_DRAWN',{side,uid:c.uid,def:c.def});
+ for(const u of S.sides[other(side)].field.slice())if(u&&u.def==='074'&&!silenced(u))createToken(S,other(side),u.uid,'draw')}
+
+/* ---------- validações ---------- */
+function canPlay(S,side,uid,slot){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.active!==side)return{ok:false,reason:'NOT_ACTIVE'};if(S.phase!=='plan')return{ok:false,reason:'PHASE'};
+ const sd=S.sides[side],c=sd.hand.find(x=>x.uid===uid);if(!c)return{ok:false,reason:'NO_CARD'};if(DEFS[c.def].special)return{ok:false,reason:'SPECIAL'};
+ if(!Number.isInteger(slot)||slot<0||slot>=RULES.SLOTS)return{ok:false,reason:'SLOT_RANGE'};if(sd.field[slot])return{ok:false,reason:'SLOT_OCCUPIED'};
+ if(sd.pc<DEFS[c.def].cost)return{ok:false,reason:'PC_LOW'};return{ok:true}}
+function canProtocol(S,side){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.active!==side||S.phase!=='plan')return{ok:false,reason:'NOT_ACTIVE'};const sd=S.sides[side];
+ if(sd.emUsed)return{ok:false,reason:'USED'};if(sd.pc<RULES.EM_COST)return{ok:false,reason:'PC_LOW'};if(sd.rr<=0)return{ok:false,reason:'RR_ZERO'};return{ok:true}}
+
+/* ---------- ações ---------- */
+function playCard(S,side,uid,slot,target,targets){const v=canPlay(S,side,uid,slot);if(!v.ok)return v;
+ const sd=S.sides[side],ci=sd.hand.findIndex(x=>x.uid===uid),card=sd.hand[ci],d=DEFS[card.def];
+ let tg=null;if(TARGETED[card.def]){const ts=targetsFor(S,side,card.def,slot);if(target!=null&&!ts.includes(target))return{ok:false,reason:'BAD_TARGET'};
+  if(ts.length)tg=target!=null?target:autoTarget(S,side,card.def,slot)}
+ let pt=null;if(card.def==='049'){const ok=pestTargets(S,side);if(targets!=null){if(!Array.isArray(targets)||targets.length>2||new Set(targets).size!==targets.length||!targets.every(t=>ok.includes(t)))return{ok:false,reason:'BAD_TARGET'};pt=targets}else pt=autoPest(S,side)}
+ sd.hand.splice(ci,1);sd.pc-=d.cost;emit(S,'PC_SPENT',{side,amount:d.cost,pc:sd.pc});
+ sd.field[slot]=mkUnit(S,card,side);emit(S,'CARD_PLAYED',{side,uid:card.uid,def:card.def,slot});
+ const nu=sd.field[slot];
+ if(tg!=null){const f=findUnit(S,tg);if(f){
+  if(card.def==='106')sendToPocket(S,f.unit,side);
+  else if(card.def==='158'){emit(S,'ABILITY',{side,uid:nu.uid,name:'Extração de Essência',target:tg});applySilence(S,f.unit,nu.uid,side,false)}
+  else if(card.def==='072'){emit(S,'ABILITY',{side,uid:nu.uid,name:'Apagar da Memória',target:tg});applySilence(S,f.unit,nu.uid,side,true)}
+  else if(card.def==='119'){emit(S,'ABILITY',{side,uid:nu.uid,name:'Envelhecimento Acelerado',target:tg});weaken(S,f.unit,2,2,2,'age')}}}
+ if(card.def==='096')setFury(S,nu);
+ {const opp=S.sides[other(side)].field[slot];if(opp&&opp.def==='096'&&!silenced(opp))setFury(S,opp)}
+ if(card.def==='3008'){emit(S,'ABILITY',{side,uid:nu.uid,name:'Loja Sem Fim',draw:1});draw(S,side)}
+ if(pt&&pt.length){const unitIds=pt.slice();for(const id of unitIds){const f=findUnit(S,id);if(f){f.unit.statuses.push({type:'plague',by:side,ticks:1,src:card.uid});emit(S,'STATUS_APPLIED',{side:f.side,uid:id,status:'plague'})}}plagueHit(S,side,unitIds)}
+ if(d.risk)addRisk(S,side,d.risk);
+ return{ok:true}}
+function useProtocol(S,side){const v=canProtocol(S,side);if(!v.ok)return v;const sd=S.sides[side];sd.pc-=RULES.EM_COST;sd.emUsed=true;
+ emit(S,'PC_SPENT',{side,amount:RULES.EM_COST,pc:sd.pc});emit(S,'PROTOCOL_USED',{side,id:'emergency'});addRisk(S,side,-RULES.EM_RR);return{ok:true}}
+function endTurn(S,side){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.active!==side||S.phase!=='plan')return{ok:false,reason:'NOT_ACTIVE'};
+ S.phase='combat';const me=S.sides[side],foe=S.sides[other(side)];emit(S,'COMBAT_STARTED',{side});
+ for(let i=0;i<RULES.SLOTS&&!S.winner;i++){const u=me.field[i];if(!u||u.sick||isBlocked(S,u))continue;
+  const fury=u.statuses.some(s=>s.type==='fury'),t=attackTarget(S,u,i);emit(S,'ATTACK',{side,slot:i,uid:u.uid,target:t?t.uid:null,tslot:t?foe.field.indexOf(t):i,fury});
+  if(fury){u.statuses=u.statuses.filter(s=>s.type!=='fury');emit(S,'FURY_END',{side,uid:u.uid})}
+  const blaze=hasAb(u,'blaze');
+  if(t){const h0=t.hp,died=damageUnit(S,t,u.atk,'combat');
+   if(died)onKill(S,u,t);
+   else if(hasAb(u,'caustic')&&t.hp<h0&&me.field.includes(u)&&foe.field.includes(t))weaken(S,t,0,2,0,'caustic')}
+  else damagePlayer(S,other(side),u.atk,'attack');
+  if(blaze&&!S.winner){emit(S,'ABILITY',{side,uid:u.uid,name:'Chamas Persistentes'});for(const x of foe.field.slice())if(x&&x!==t)damageUnit(S,x,1,'blaze')}}
+ if(S.winner)return{ok:true};
+ // Fase D — fim do turno: regeneração do SCP-682
+ me.field.forEach(u=>{if(u&&hasAb(u,'regen')&&u.hp<u.maxHp){const h0=u.hp;u.hp=Math.min(u.maxHp,u.hp+3);emit(S,'UNIT_BUFFED',{uid:u.uid,side,hp:u.hp,heal:u.hp-h0,reason:'regen'})}});
+ // expirar estados temporários
+ me.field.forEach(u=>{if(u){u.statuses=u.statuses.filter(s=>s.type!=='uncontrolled'||me.turns<s.toTurn);if(u.copied){u.copied=null;emit(S,'COPY_ENDED',{side,uid:u.uid})}}});
+ emit(S,'TURN_ENDED',{side});beginTurn(S,other(side));return{ok:true}}
+
+function dispatch(S,a){S.evBuf=[];let r;
+ if(S.winner)r={ok:false,reason:'MATCH_OVER'};
+ else if(a.type==='PLAY')r=playCard(S,a.side||S.active,a.uid,a.slot,a.target,a.targets);
+ else if(a.type==='PROTOCOL')r=useProtocol(S,a.side||S.active);
+ else if(a.type==='USE_001')r=use001(S,a.side||S.active,a.uid);
+ else if(a.type==='END_TURN')r=endTurn(S,a.side||S.active);
+ else r={ok:false,reason:'UNKNOWN_ACTION'};
+ return Object.assign({},r,{events:flush(S)})}
+
+/* ---------- ações legais (a IA só escolhe entre estas) ---------- */
+function legalActions(S,side){const out=[];if(S.winner||S.active!==side||S.phase!=='plan')return out;const sd=S.sides[side];
+ for(const c of sd.hand)for(let s=0;s<RULES.SLOTS;s++){if(!canPlay(S,side,c.uid,s).ok)continue;
+  if(TARGETED[c.def]){const ts=targetsFor(S,side,c.def,s);if(ts.length){for(const t of ts)out.push({type:'PLAY',side,uid:c.uid,slot:s,target:t});continue}}
+  out.push({type:'PLAY',side,uid:c.uid,slot:s})}
+ if(canProtocol(S,side).ok)out.push({type:'PROTOCOL',side});for(const c of sd.hand)if(c.def==='001'&&!S.scp001.used)out.push({type:'USE_001',side,uid:c.uid});out.push({type:'END_TURN',side});return out}
+
+/* ---------- IA: três perfis, mesmas regras do jogador, sem ver o baralho ---------- */
+function aiScore(S,side,a,profile){
+ const me=S.sides[side],foe=S.sides[other(side)];
+ if(a.type==='END_TURN')return 0;
+ if(a.type==='USE_001')return 1000;
+ if(a.type==='PROTOCOL'){const th=profile==='defensive'?4:profile==='aggressive'?7:9;return me.rr>=th?20+me.rr:-1}
+ const card=me.hand.find(c=>c.uid===a.uid),d=DEFS[card.def],opp=foe.field[a.slot];
+ let s=d.atk*1.2+d.hp*.7+d.cost*.5;
+ if(!opp)s+=d.atk*(profile==='aggressive'?1.8:.8);else s+=profile==='defensive'?2.2:.4;
+ if(card.def==='127')s+=1.5;
+ if(card.def==='074')s+=3+(profile==='defensive'?2:0);
+ if(card.def==='682')s+=4;
+ if(card.def==='3008')s+=unitsOf(S,side).length*2+1+(profile==='defensive'?3:0);
+ if(card.def==='096'){const ff=foe.field.filter(Boolean);s+=ff.length?3:1}
+ if(card.def==='043')s+=1+(foe.field.some(u=>u&&COPYABLE.includes(abil(u.def)))?2.5:0);
+ if(card.def==='049'){const n=unitsOf(S,side).length+1;const ts=autoPest(S,side).map(id=>findUnit(S,id).unit);s+=ts.length*n*1.2+ts.filter(t=>t.hp<=n).length*3}
+ if(card.def==='007')s+=(unitsOf(S,side).length?3:.5)+(profile==='defensive'?2:0);
+ if(card.def==='106'){if(a.target!=null){const t=findUnit(S,a.target).unit;s+=t.atk*2+t.hp+4}else s-=5}
+ if(card.def==='158'||card.def==='072'){if(a.target!=null)s+=targetValue(S,side,card.def,a.target)*(card.def==='158'?.6:.35);else s-=3}
+ if(card.def==='119'){if(a.target!=null)s+=targetValue(S,side,card.def,a.target)*.5+2;else s-=4}
+ if(card.def==='088'||card.def==='082'||card.def==='008')s+=opp?(opp.hp<=d.atk?3:1):1;
+ if(card.def==='075')s+=opp?2:1;
+ if(card.def==='138')s+=2+(profile==='defensive'?2:0);
+ if(card.def==='054')s+=2+(profile==='defensive'?1.5:0);
+ if(card.def==='060')s+=foe.field.filter(Boolean).length*1.6;
+ const after=me.rr+d.risk;
+ if(profile==='defensive')s-=d.risk*2.2+(after>=7?6:0);
+ else if(profile==='aggressive')s-=d.risk*.6;
+ else s+=d.risk*.5; // instável: aceita risco
+ if(after>=RULES.RR_MAX&&profile!=='unstable')s-=60;
+ if(after>=RULES.RR_MAX&&profile==='unstable'&&!unitsOf(S,side).some(u=>DEFS[u.def].breach)&&card.def!=='106')s-=8;
+ return s}
+function aiChoose(S,side){const profile=S.profiles[side]||'aggressive',acts=legalActions(S,side);let best=null,bs=-1e9;
+ for(const a of acts){const sc=aiScore(S,side,a,profile);if(sc>bs){bs=sc;best=a}}
+ return best&&bs>0?best:{type:'END_TURN',side}}
+
+return{RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
+});
