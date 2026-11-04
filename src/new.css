@@ -754,3 +754,29 @@ body.mobile.ov-open #mstick{display:none!important}
 #aacts .ea.bBreath{animation:eaB 3.4s ease-in-out infinite}
 #aacts img[src*="aa_reb"]{animation:rebB 7s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes rebB{0%,100%{transform:translateY(0)}20%{transform:translateY(-1px)}40%{transform:translateY(0)}62%{transform:translate(1px,-1px)}70%{transform:translate(1px,0)}80%{transform:translateY(0)}}
+
+/* funcionários pintados que estavam andando: parados, com leve balanço do corpo */
+#aacts img[src*="aa_gm"]{animation:admIdle 3.8s ease-in-out infinite}
+#aacts img[src*="aa_tw"]{animation:admIdle 4.4s ease-in-out infinite;animation-delay:-1.5s}
+#aacts img[src*="aa_mw"]{animation:admIdle 4.1s ease-in-out infinite;animation-delay:-2.7s}
+@keyframes admIdle{0%,100%{transform:translateY(0)}30%{transform:translateY(-1px)}55%{transform:translate(1px,-1px)}75%{transform:translate(1px,0)}}
+
+/* ---- notas de atualização (menu) ---- */
+#pnBtn{position:absolute;left:118px;top:808px;width:452px;height:46px;z-index:6;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 16px;cursor:pointer;
+ background:linear-gradient(#142022,#0b1213);border:3px solid #4a5d60;border-radius:6px;box-shadow:0 0 0 2px #000}
+#pnBtn b{font:11px 'PS2P',monospace;color:#cfd8d8;white-space:nowrap}
+#pnBtn span{margin-left:auto;font-size:26px;color:#7f9091}
+#pnBtn i{display:none;font:10px 'PS2P',monospace;font-style:normal;color:#1a0f00;background:#ffd34a;border:2px solid #3a2a00;padding:3px 5px;animation:okP .6s infinite alternate}
+#pnBtn.new i{display:block}
+#pnBtn:hover{border-color:#f2c84b;box-shadow:0 0 0 2px #000,0 0 16px rgba(242,200,75,.4)}
+#pnBtn:hover b{color:#ffe7a8}
+.pnl{max-height:560px;overflow-y:auto;padding-right:10px;margin:6px 0 4px}
+.pnl::-webkit-scrollbar{width:8px}.pnl::-webkit-scrollbar-thumb{background:#3a4a4c;border-radius:4px}
+.pn{border-left:4px solid #3a4a4c;padding:4px 0 6px 14px;margin-bottom:16px}
+.pn.cur{border-left-color:#f2c84b}
+.pn .ph{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pn .ph b{font:13px 'PS2P',monospace;color:#f2c84b}
+.pn .ph span{font-size:28px;color:#fff}
+.pn .ph em{margin-left:auto;font-style:normal;font-size:22px;color:#6a7a7b}
+.pn ul{margin:6px 0 0;padding-left:22px;font-size:24px;line-height:1.15;color:#b8c4c4}
+.pn li{margin:3px 0}

@@ -1,0 +1,62 @@
+/* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
+   Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
+const PATCH=[
+ {v:'0.14.1',d:'04/11/2026',t:'Administração e notas de atualização',i:[
+  'Os funcionários originais da Administração voltaram para os seus lugares, agora com um leve movimento.',
+  'Nova aba NOTAS DE ATUALIZAÇÃO no menu inicial, com o resumo de cada versão.']},
+ {v:'0.14',d:'04/11/2026',t:'Movimento mais fluido',i:[
+  'Animação do agente mais fluida: o corpo não escorrega mais entre os quadros e os pés ficam sempre no chão.',
+  'O passo acompanha a distância andada: sem pé patinando nas paredes e sem reiniciar ao virar.',
+  'A arrancada emenda na corrida sem pulo.',
+  'Funcionários da Administração e da Engenharia ganharam animações.']},
+ {v:'0.13',d:'04/11/2026',t:'Setor de Administração',i:[
+  'Novo setor: Administração, com a Rebeca, uma administradora formal e rígida.',
+  'Vencer a Rebeca dá a Autorização de Arquivo: no começo de cada turno, veja as 2 cartas do topo e escolha qual comprar.',
+  'O SCP-001 passou a ser vendido na máquina da Logística depois dos 6 duelos.',
+  'Sprite do agente: poses paradas corrigidas, contorno limpo e respiração sem tremor.']},
+ {v:'0.12',d:'04/11/2026',t:'Agente novo',i:[
+  'Sprite novo do agente: andar e correr nas 4 direções, arrancada, respiração parado e animação de interagir.']},
+ {v:'0.11',d:'04/11/2026',t:'Versão para computador',i:[
+  'O jogo agora também sai como programa para Windows (SCP Card Game.exe), em tela cheia.',
+  'Código salvo no GitHub, com o jogo e o executável montados a cada atualização.']},
+ {v:'0.10',d:'04/11/2026',t:'A história começa',i:[
+  'Cena de abertura: o contato misterioso entrega a missão ao agente infiltrado.',
+  'Velas, fachos de luz, poeira e o ouroboros animados na cena.']},
+ {v:'0.9',d:'04/11/2026',t:'Mesa com 5 colunas',i:[
+  'Os duelos passaram a ter 5 colunas, com tabuleiros próprios da Pesquisa e da Engenharia.',
+  'Quem joga em segundo começa com +2 PV, para equilibrar a vantagem de quem começa.',
+  'Menos partidas decididas pelo Colapso da Contenção.']},
+ {v:'0.8',d:'03/11/2026',t:'Balanceamento para multiplayer',i:[
+  'Ajustes testados com robôs que jogam bem: SCP-682 (6/10), SCP-049 (3/3, risco 3), SCP-119 (custo 4), entre outros.',
+  'Fichas e cópias infectadas só surgem com 2 espaços livres, no máximo 2 por lado.',
+  'Inventário novo com abas: Deck, Coleção, Inventário e Missões (Q/E troca de aba).',
+  'Clique numa carta do inventário para vê-la inteira.',
+  'Pacotes: animação sem o quadrado preto e funcionando em todas as aberturas.']},
+ {v:'0.7',d:'03/11/2026',t:'Logística, pacotes e álbum',i:[
+  '10 cartas novas: 158, 088, 138, 119, 075, 072, 082, 054, 060 e 008.',
+  'Setor de Logística com máquina de vendas: pacotes grátis com 5 cartas e animação de abertura.',
+  'Inventário (tecla I) e Álbum de cartas no menu, com créditos CC BY-SA 3.0.',
+  'Os duelos passaram a usar o baralho montado no inventário.']},
+ {v:'0.6',d:'02/11/2026',t:'SCP-001 e equilíbrio',i:[
+  'SCP-001, O Primeiro: pode se manifestar nos duelos e encerra a partida com a sua vitória.',
+  'Animação da libertação do Primeiro.',
+  'Ajustes de equilíbrio a partir de milhares de partidas simuladas.']},
+ {v:'0.5',d:'02/11/2026',t:'Engenharia',i:[
+  'Setor de Engenharia com o Engenheiro-Chefe, funcionários andando, soldas e faíscas.',
+  'Cartas novas: SCP-682, SCP-3008 e SCP-096.']},
+ {v:'0.4',d:'02/11/2026',t:'Tutorial',i:[
+  'Tutorial guiado pela Pesquisadora.','Laboratório mais vivo e modo celular nas configurações.']},
+ {v:'0.3',d:'02/11/2026',t:'Sistema de combate',i:[
+  'Combate completo: Pontos de Contenção, Risco de Ruptura, Contenção de Emergência, Bolso e fadiga.',
+  'Mapa com movimento livre pelas estradas, árvores, água e nuvens animadas.']}];
+const GAME_VERSION=PATCH[0].v;
+const PatchNotes=(function(){
+const seen=()=>{try{return localStorage.getItem('scp-patch-seen')}catch(e){return null}};
+const btn=document.createElement('div');btn.id='pnBtn';btn.innerHTML=`<b>NOTAS DE ATUALIZAÇÃO</b><span>v${GAME_VERSION}</span><i>NOVO</i>`;$('#sceneMenu').appendChild(btn);
+function badge(){btn.classList.toggle('new',seen()!==GAME_VERSION)}
+function open(){if(UI.cur||(window.OV&&OV.cur))return;audio();sClick();
+ const html=PATCH.map((p,k)=>`<div class="pn${k===0?' cur':''}"><div class="ph"><b>v${p.v}</b><span>${p.t}</span><em>${p.d}</em></div><ul>${p.i.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+ UI.open(`<h2>NOTAS DE ATUALIZAÇÃO</h2><div class="sub">// VERSÃO ATUAL ${GAME_VERSION}</div><div class="pnl">${html}</div><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'patch');
+ $('#x').onclick=()=>UI.close(true);try{localStorage.setItem('scp-patch-seen',GAME_VERSION)}catch(e){}badge()}
+btn.addEventListener('click',e=>{e.stopPropagation();open()});badge();
+return{open}})();

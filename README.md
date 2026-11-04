@@ -32,6 +32,10 @@ Abra `scp_card_game.html` no navegador.
 | `tools/` | Build, testes do motor e robôs de teste com navegador (Playwright) |
 | `analysis/` | Simulações de balanceamento (robô esperto `smart.js`, `pvp.js`, `cols.js`…) |
 
+## Notas de atualização
+
+A cada mudança no jogo, adicione uma entrada no topo de `PATCH` em `src/patchnotes.js` (versão, data, título e um resumo em itens). Ela aparece no menu inicial, em NOTAS DE ATUALIZAÇÃO, e a primeira entrada define a versão do jogo.
+
 ## Licença e créditos
 
 O conteúdo da Fundação SCP é licenciado sob Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
