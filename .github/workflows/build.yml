@@ -1,0 +1,29 @@
+# Monta o jogo a partir do código a cada envio para a main.
+# O arquivo pronto fica para download na aba Actions → execução → "Artifacts" → scp_card_game.
+name: Montar o jogo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Testes das regras
+        run: node tools/engine.test.js
+      - name: Montar o jogo
+        run: python3 tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scp_card_game
+          path: scp_card_game.html
+          retention-days: 90
