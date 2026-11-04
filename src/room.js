@@ -1,3 +1,17 @@
+/* ====================== SPRITE DO AGENTE (folha nova, células 112×150) ======================
+ linhas: 0–3 andar (dir, esq, baixo, cima) · 4–7 correr · 8 parado (0–7 respiração; 8/9/10 parado de lado/esq/costas)
+         9 interagir · 10 arrancada para a direita · 11 arrancada para a esquerda */
+const SPR={W:1792,H:1800,CW:112,CH:150,
+ walk:{right:0,left:1,down:2,up:3},run:{right:4,left:5,down:6,up:7},runN:{right:15,left:15,down:16,up:16},stand:{right:8,left:9,up:10}};
+// s = {moving, run, face, anim, animT, runT}; devolve coluna, linha e se o quadro é de passo (som)
+function sprFrame(s,t){let row,col,n,fps,step=false;
+ if(s.anim==='interact'){row=9;col=Math.min(7,Math.floor(s.animT*14));return{row,col,step}}
+ if(s.moving&&s.run){
+  if((s.face==='left'||s.face==='right')&&s.runT<.3){row=s.face==='right'?10:11;col=Math.min(6,Math.floor(s.runT*23));return{row,col,step:col===4}}
+  row=SPR.run[s.face];n=SPR.runN[s.face];fps=21;col=Math.floor(t/1000*fps)%n;step=col===0||col===Math.floor(n/2);return{row,col,step}}
+ if(s.moving){row=SPR.walk[s.face];n=12;fps=15;col=Math.floor(t/1000*fps)%n;step=col===0||col===6;return{row,col,step}}
+ if(s.face==='down'||s.anim==='alert'){row=8;col=Math.floor(t/1000*6)%8;return{row,col,step}}
+ return{row:8,col:SPR.stand[s.face],step}}
 /* ====================== SALAS COM MOVIMENTO LIVRE (fábrica) ====================== */
 let CUR_NPC='pes';
 const NPCS={
@@ -7,13 +21,13 @@ const NPCS={
 const NPC_=()=>NPCS[CUR_NPC];
 const ENGW=[];
 function makeRoom(c){
-const S=1672/c.W,VH=941,CAMMAX=c.H*S-VH,FW=896*c.f/8,FH=1200*c.f/8,AX=FW/2,AY=FH*146/150,HW=c.hw||20;
+const S=1672/c.W,VH=941,CAMMAX=c.H*S-VH,FW=SPR.CW*c.f,FH=SPR.CH*c.f,AX=FW/2,AY=FH*146/150,HW=c.hw||20;
 const L={x:c.start[0],y:c.start[1],face:'up',moving:false,anim:null,animT:0,shift:false};
 const K={up:0,down:0,left:0,right:0};
 const KM={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
 const ROW={right:0,left:1,down:2,up:3},NPC=c.npc;
 const $w=$(c.ids.world),$p=$(c.ids.pl),$sh=$(c.ids.shadow),$pr=$(c.ids.prompt),$h=$(c.ids.help);
-$p.style.cssText+=`;width:${FW}px;height:${FH}px;background-size:${896*c.f}px ${1200*c.f}px`;
+$p.style.cssText+=`;width:${FW}px;height:${FH}px;background-size:${SPR.W*c.f}px ${SPR.H*c.f}px`;
 let camY=0,last=performance.now(),lastFr=-1,near=false,leaving=false;
 const free=(x,y)=>{if(!c.inside(x,y))return false;if(c.dyn)for(const o of c.dyn())if(Math.hypot(x-o.x,(y-o.y)*1.4)<o.r&&Math.hypot(x-o.x,(y-o.y)*1.4)<Math.hypot(L.x-o.x,(L.y-o.y)*1.4))return false;for(const b of c.BL)if(x+HW>b[0]&&x-HW<b[2]&&y>b[1]&&y<b[3])return false;return true};
 function step(dt){
@@ -27,13 +41,9 @@ function step(dt){
  L.face=Math.abs(ix)>=Math.abs(iy)&&ix?(ix>0?'right':'left'):(iy>0?'down':'up');
  if(L.y>c.exitY&&!leaving)exit()}
 function draw(t){
- let row,n,fps,flip=false,off=0;
- if(L.anim==='interact'){row=5;n=4;fps=8;flip=L.face==='left'}
- else if(L.moving){if(L.shift&&(L.face==='left'||L.face==='right')){row=6;n=8;fps=14;flip=L.face==='left'}else{row=ROW[L.face];n=7;fps=L.shift?13:9}}
- else if(L.face==='down'){row=4;n=4;fps=3}
- else{row=4;n=1;fps=1;off={right:4,left:5,up:6}[L.face]}
- const fr=L.anim?Math.min(n-1,Math.floor(L.animT*fps)):Math.floor(t/1000*fps)%n;
- if(L.moving&&fr!==lastFr&&(fr%4===0||(row===6&&fr%3===0)))sStep();lastFr=fr;
+ const run=L.moving&&L.shift;if(run){if(!L.runS)L.runS=t}else L.runS=0;
+ const F=sprFrame({moving:L.moving,run,face:L.face,anim:L.anim,animT:L.animT,runT:run?(t-L.runS)/1000:0},t),fr=F.col,row=F.row,off=0,flip=false;
+ if(L.moving&&F.step&&fr!==lastFr)sStep();lastFr=fr;
  const bp=`-${(fr+off)*FW}px -${row*FH}px`,tf=`translate3d(${L.x-AX}px,${L.y-AY}px,0)${flip?' scaleX(-1)':''}`;
  if(bp!==D0.bp){$p.style.backgroundPosition=bp;D0.bp=bp}
  if(tf!==D0.tf){$p.style.transform=tf;$sh.style.transform=`translate3d(${L.x-FW*.25}px,${L.y-8}px,0)`;D0.tf=tf}
@@ -97,7 +107,7 @@ SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:.70,walk:
   // funcionários andando (mesmo sprite do agente)
   const box=$('#ewalk'),ROWW={right:0,left:1,down:2,up:3};
   const paths=[[[880,350],[1060,350],[1060,565],[1060,350]],[[470,320],[470,470],[470,660],[470,470]],[[480,790],[660,790],[660,880],[660,790]]];
-  paths.forEach((pt,i)=>{const el=document.createElement('div');el.className='wk';el.style.width=G.FW+'px';el.style.height=G.FH+'px';el.style.backgroundSize=`${896*.7}px ${1200*.7}px`;
+  paths.forEach((pt,i)=>{const el=document.createElement('div');el.className='wk';el.style.width=G.FW+'px';el.style.height=G.FH+'px';el.style.backgroundSize=`${SPR.W*.7}px ${SPR.H*.7}px`;
    const sh=document.createElement('div');sh.className='wsh';sh.style.width=(G.FW*.5)+'px';box.appendChild(sh);box.appendChild(el);
    ENGW.push({x:pt[0][0],y:pt[0][1],r:30,pts:pt,k:0,wait:1+i*1.3,act:'idle',face:'down',el,sh,ph:Math.random()*5})});
   let lt0=0;(function tick(ms){requestAnimationFrame(tick);if(scene!=='eng'){lt0=ms;return}const dt=Math.min(.05,(ms-lt0)/1000);lt0=ms;
@@ -108,9 +118,9 @@ SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:.70,walk:
      else{const s=70*dt,nx=w.x+dx/d*s,ny=w.y+dy/d*s;
       if(Math.hypot(nx-L.x,(ny-L.y)*1.4)<34&&Math.hypot(nx-L.x,(ny-L.y)*1.4)<Math.hypot(w.x-L.x,(w.y-L.y)*1.4)){w.face=Math.abs(L.x-w.x)>Math.abs(L.y-w.y)?(L.x>w.x?'right':'left'):(L.y>w.y?'down':'up')}
       else{w.x=nx;w.y=ny;moving=true;w.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}}
-    let row,n,fps,off=0,flip=false;
-    if(moving){row=ROWW[w.face];n=7;fps=8}else if(w.wait>0&&w.act==='tab'){row=5;n=4;fps=3}else if(w.face==='down'){row=4;n=4;fps=3}else{row=4;n=1;fps=1;off={right:4,left:5,up:6}[w.face]}
-    const fr=Math.floor((ms/1000+w.ph)*fps)%n,bp=`-${(fr+off)*G.FW}px -${row*G.FH}px`;if(bp!==w._bp){w.el.style.backgroundPosition=bp;w._bp=bp}
+    const flip=false,F=sprFrame({moving,run:false,face:w.face,anim:null},ms+w.ph*1000);let row=F.row,fr=F.col,off=0,n=1,fps=0;
+    if(!moving&&w.wait>0&&w.act==='tab'){row=9;fr=Math.floor((ms/1000+w.ph)*5)%8}
+    const bp=`-${(fr+off)*G.FW}px -${row*G.FH}px`;if(bp!==w._bp){w.el.style.backgroundPosition=bp;w._bp=bp}
     // só escreve no DOM o que mudou; a profundidade só troca quando o funcionário passa à frente/atrás do jogador (z-index mudando a cada quadro era o maior custo)
     const tx=Math.round(w.x*2)/2,ty=Math.round(w.y*2)/2;if(tx!==w._x||ty!==w._y||flip!==w._f){w.el.style.transform=`translate3d(${tx-G.AX}px,${ty-G.AY}px,0)${flip?' scaleX(-1)':''}`;w.sh.style.transform=`translate3d(${tx-G.FW*.25}px,${ty-7}px,0)`;w._x=tx;w._y=ty;w._f=flip}
     const z=w.y>L.y?160:140;if(z!==w._z){w.el.style.zIndex=z;w._z=z}}})(0);

@@ -1,7 +1,7 @@
 /* ====================================================================
    NOVAS CENAS: laboratório, conversa e duelo
    ==================================================================== */
-:root{--spr:url(@@A:asset03.png@@);--a074:url(@@A:card_074.webp@@);--a043:url(@@A:card_043.webp@@);--a682:url(@@A:card_682.webp@@);--a001:url(@@A:card_001.webp@@);--a3008:url(@@A:card_3008.webp@@);--a096:url(@@A:card_096.webp@@);--a049:url(@@A:card_049.webp@@);--a127:url(@@A:card_127.webp@@);--a007:url(@@A:card_007.webp@@);--a106:url(@@A:card_106.webp@@);--a158:url(@@A:card_158.webp@@);--a088:url(@@A:card_088.webp@@);--a138:url(@@A:card_138.webp@@);--a119:url(@@A:card_119.webp@@);--a075:url(@@A:card_075.webp@@);--a072:url(@@A:card_072.webp@@);--a082:url(@@A:card_082.webp@@);--a054:url(@@A:card_054.webp@@);--a060:url(@@A:card_060.webp@@);--a008:url(@@A:card_008.webp@@);--icS:url(@@A:ic_sword.png@@);--icH:url(@@A:ic_heart.png@@);--expr:url(@@A:expr.webp@@)}
+:root{--a074:url(@@A:card_074.webp@@);--a043:url(@@A:card_043.webp@@);--a682:url(@@A:card_682.webp@@);--a001:url(@@A:card_001.webp@@);--a3008:url(@@A:card_3008.webp@@);--a096:url(@@A:card_096.webp@@);--a049:url(@@A:card_049.webp@@);--a127:url(@@A:card_127.webp@@);--a007:url(@@A:card_007.webp@@);--a106:url(@@A:card_106.webp@@);--a158:url(@@A:card_158.webp@@);--a088:url(@@A:card_088.webp@@);--a138:url(@@A:card_138.webp@@);--a119:url(@@A:card_119.webp@@);--a075:url(@@A:card_075.webp@@);--a072:url(@@A:card_072.webp@@);--a082:url(@@A:card_082.webp@@);--a054:url(@@A:card_054.webp@@);--a060:url(@@A:card_060.webp@@);--a008:url(@@A:card_008.webp@@);--icS:url(@@A:ic_sword.png@@);--icH:url(@@A:ic_heart.png@@);--expr:url(@@A:expr.webp@@)}
 .mk.lab{--c:#7fd6ff;--b:#0e2a3a;font-size:10px}
 #sceneLab,#sceneDlg,#sceneDuel{overflow:hidden;background:#050506}
 
@@ -9,7 +9,7 @@
 #labWorld{left:0;top:0;width:1448px;height:1086px;transform-origin:0 0;will-change:transform}
 #labWorld>*{position:absolute}
 #labImg{left:0;top:0;width:1448px;height:1086px;display:block;image-rendering:auto}
-#lpl{left:0;top:0;width:92px;height:123px;background:var(--spr) no-repeat;background-size:735px 984px;z-index:20;pointer-events:none;will-change:transform}
+#lpl{left:0;top:0;width:92px;height:123px;background:var(--spr) no-repeat;background-size:1469.4px 1476px;z-index:20;pointer-events:none;will-change:transform}
 #lshadow{left:0;top:0;width:46px;height:14px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(1.5px);z-index:19;pointer-events:none}
 #labPrompt{z-index:30;pointer-events:none;white-space:nowrap;font-size:24px;padding:3px 12px 5px;background:rgba(6,10,12,.92);border:3px solid var(--teal);border-radius:8px;transform:translate(-50%,0);display:none;box-shadow:0 0 14px rgba(0,0,0,.7)}
 #labPrompt b{color:var(--gold);font-weight:normal}
@@ -326,7 +326,7 @@ body.mobile #coachBtns .abtn,body.mobile #dlgChoice .abtn{font-size:14px;padding
 #efx .flashR{left:302px;top:262px;background:radial-gradient(ellipse,rgba(255,200,120,.32),transparent 65%)}
 #efx .flashB{left:1292px;top:440px;background:radial-gradient(ellipse,rgba(120,190,255,.30),transparent 65%)}
 #engPrompt{z-index:2000}#engBub{z-index:2001}#engBubVis{z-index:2000}
-#ewalk .wk{background-image:url(@@A:asset03_gray.png@@)}
+
 
 .art.s682{background-image:var(--a682)}.art.s3008{background-image:var(--a3008)}.art.s096{background-image:var(--a096)}
 .dcard .bdg span.fu{background:#b0100c;border-color:#ff8a7a;color:#fff;box-shadow:0 0 10px #ff2a20;animation:tgP .5s infinite alternate}
@@ -696,3 +696,7 @@ body.mobile.ov-open #mstick{display:none!important}
 #inNext{position:absolute;right:36px;bottom:14px;color:#d08a3a;font-size:34px;animation:blink 1s infinite steps(1)}
 #inSkip{position:absolute;right:28px;top:24px;z-index:10;font-size:11px;padding:10px 14px;opacity:.75}
 #inSkip:hover{opacity:1}
+
+/* sprite do agente: url direta (valor grande demais para variável CSS) */
+#pl,#lpl,#epl,#gpl{background-image:url(@@A:agent_sheet.webp@@)!important;background-repeat:no-repeat}
+#ewalk .wk{background-image:url(@@A:agent_sheet_gray.webp@@)!important;background-repeat:no-repeat}
