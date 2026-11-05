@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.20',d:'05/11/2026',t:'Agente em tamanho real',i:[
+  'O agente ficou maior e proporcional em todas as salas: Pesquisa, Engenharia, Logística e Administração (o minimapa não mudou).',
+  'Os passos acompanham o novo tamanho, sem pé patinando.',
+  'Administração: saíram os funcionários em pé; os sentados agora só se ajeitam de leve na cadeira, de vez em quando.',
+  'Administração: a Rebeca só é clicável pelo balão, sem a moldura amarela no rosto.',
+  'Engenharia: saíram os funcionários que andavam pela fábrica.']},
  {v:'0.19',d:'05/11/2026',t:'Fonte nova',i:[
   'Nova fonte em todo o jogo: Chakra Petch nos textos (moderna, de painel técnico, com negrito de verdade) e Saira Stencil nos títulos, com cara de etiqueta de contenção.',
   'Letras nítidas em qualquer tamanho de tela.',

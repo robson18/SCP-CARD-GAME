@@ -114,7 +114,7 @@ function roomWalkers(key,L,G,boxSel,paths,list,speed){
     const tx=Math.round(w.x*2)/2,ty=Math.round(w.y*2)/2;if(tx!==w._x||ty!==w._y){w.el.style.transform=`translate3d(${tx-G.AX}px,${ty-G.AY}px,0)`;w.sh.style.transform=`translate3d(${tx-G.FW*.25}px,${ty-7}px,0)`;w._x=tx;w._y=ty}
     const z=w.y>L.y?160:140;if(z!==w._z){w.el.style.zIndex=z;w._z=z}}})(0)}
 /* ---------- Laboratório de Pesquisa ---------- */
-SC.lab=makeRoom({key:'lab',npcKey:'pes',from:'fromLab',W:1448,H:1086,f:.82,walk:250,run:400,start:[727,1032],exitY:1068,
+SC.lab=makeRoom({key:'lab',npcKey:'pes',from:'fromLab',W:1448,H:1086,f:1.15,walk:317,run:507,start:[727,1032],exitY:1068,
  ids:{world:'#labWorld',pl:'#lpl',shadow:'#lshadow',prompt:'#labPrompt',help:'#labHelp',bubble:'#bubHit',dust:'#ldust'},
  BL:[[545,395,900,626],[572,560,662,662],[92,488,442,760],[1040,575,1345,760],[1165,495,1352,580],[1092,390,1232,494],[1312,395,1402,548],[50,395,132,425],[100,792,382,915],[1012,798,1342,915]],
  inside:(x,y)=>(x>=100&&x<=1348&&y>=408&&y<=896)||(x>=692&&x<=762&&y>896&&y<=1080),
@@ -123,14 +123,14 @@ SC.lab=makeRoom({key:'lab',npcKey:'pes',from:'fromLab',W:1448,H:1086,f:.82,walk:
   if(img.complete&&img.naturalWidth)go2();else img.addEventListener('load',go2,{once:true})}});
 
 /* ---------- Setor de Engenharia ---------- */
-SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:.70,walk:235,run:380,start:[772,1000],exitY:1012,hw:16,dustCol:'255,210,150',
+SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:0.92,walk:285,run:460,start:[772,1000],exitY:1012,hw:16,dustCol:'255,210,150',
  ids:{world:'#engWorld',pl:'#epl',shadow:'#eshadow',prompt:'#engPrompt',help:'#engHelp',bubble:'#engBub',dust:'#edust'},
  zsort:1,dyn:()=>ENGW,BL:[[90,55,425,460],[435,100,655,270],[890,80,1080,240],[1085,100,1455,335],[555,370,1010,698],[1095,340,1440,552],[80,480,268,695],[280,540,398,672],
   [95,715,435,890],[928,700,996,812],[1085,580,1462,700],[1045,700,1462,890],[430,835,572,930],[900,875,1065,930]],
  inside:(x,y)=>(x>=78&&x<=1458&&y>=228&&y<=928)||(x>=708&&x<=838&&y>928&&y<=1020),
  npc:{x:780,y:722,rx:250,ry:70},
  extra(L,G){
-  roomWalkers('eng',L,G,'#ewalk',[[[880,350],[1060,350],[1060,565],[1060,350]],[[470,320],[470,470],[470,660],[470,470]],[[480,790],[660,790],[660,880],[660,790]]],ENGW,70);
+  // (os funcionários andando, com o mesmo sprite do agente, foram retirados)
   // clarões de solda que iluminam a sala
   (function flash(){const a=$('#efx .flashR'),b=$('#efx .flashB');setInterval(()=>{if(scene!=='eng')return;const t=performance.now()/1000;
    a.style.opacity=Math.sin(t*3.9+1)>.2?(.55+Math.random()*.45).toFixed(2):'0';b.style.opacity=Math.sin(t*3.1)>.3?(.5+Math.random()*.5).toFixed(2):'0'},70)})();
@@ -145,7 +145,7 @@ SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:.70,walk:
      x.globalAlpha=1-p.t/p.l;x.fillStyle=`rgb(${s.col[0]},${s.col[1]},${s.col[2]})`;x.fillRect(Math.round(p.x),Math.round(p.y),2,2)}x.globalAlpha=1}})(0)}});
 
 /* ---------- Setor de Logística (máquina de vendas) ---------- */
-SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:.70,walk:235,run:380,start:[766,1000],exitY:1012,hw:16,dustCol:'215,230,255',
+SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:1.05,walk:312,run:504,start:[766,1000],exitY:1012,hw:16,dustCol:'215,230,255',
  ids:{world:'#logWorld',pl:'#gpl',shadow:'#gshadow',prompt:'#logPrompt',help:'#logHelp',bubble:'#vmHit',dust:'#gdust'},
  zsort:1,BL:[[138,290,372,498],[372,325,596,502],[1050,300,1120,394],[1126,165,1320,402],[1334,290,1462,552],[1390,598,1462,738],[128,575,370,810],[360,628,414,784],[1062,640,1390,810],[600,290,665,382],[930,290,985,382]],
  inside:(x,y)=>(x>=114&&x<=1394&&y>=380&&y<=796)||(x>=690&&x<=846&&y>796&&y<=1020),
@@ -153,9 +153,9 @@ SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:.70,walk:
  onInteract(){Shop.open()}});
 
 /* ---------- Setor de Administração ---------- */
-SC.adm=makeRoom({key:'adm',npcKey:'adm',from:'fromAdm',W:1536,H:1024,f:.70,walk:235,run:380,start:[770,990],exitY:1000,hw:16,dustCol:'255,215,170',
+SC.adm=makeRoom({key:'adm',npcKey:'adm',from:'fromAdm',W:1536,H:1024,f:1.02,walk:306,run:495,start:[770,990],exitY:1000,hw:16,dustCol:'255,215,170',
  ids:{world:'#admWorld',pl:'#apl',shadow:'#ashadow',prompt:'#admPrompt',help:'#admHelp',bubble:'#admBub',dust:'#adust'},
- zsort:1,BL:[[440,335,495,395],[455,530,505,598],[1035,480,1100,550],[140,350,440,505],[560,378,975,512],[1100,345,1385,505],[1055,545,1385,695],[70,520,198,700],[200,555,255,690],[295,598,560,826],
+ zsort:1,BL:[[140,350,440,505],[560,378,975,512],[1100,345,1385,505],[1055,545,1385,695],[70,520,198,700],[200,555,255,690],[295,598,560,826],
   [980,738,1050,836],[1075,700,1250,792],[1265,738,1340,836],[1108,790,1215,846],[1000,690,1045,745],[55,740,110,870],[170,765,232,866],[118,825,152,866],[1385,815,1430,870]],
  inside:(x,y)=>(x>=118&&x<=1425&&y>=332&&y<=868)||(x>=708&&x<=832&&y>868&&y<=1012),
  npc:{x:768,y:545,rx:240,ry:60}});
