@@ -139,10 +139,27 @@ const KW={
 Object.assign(KW,KWNEW);
 // validação: toda palavra-chave existe e as numéricas têm X inteiro >= 0
 for(const k in DEFS)for(const e of DEFS[k].kw||[]){if(!KW[e.k])throw new Error('palavra-chave desconhecida '+e.k+' em '+k);if(KWNEW[e.k]&&e.k!=='silenciar'&&!(Number.isInteger(e.n)&&e.n>=0))throw new Error('X inválido '+e.k+' em '+k)}
+// texto da carta: nome da habilidade (sem número) + resumo com os valores reais desta carta
+const KWD={
+ regeneracao:['Regeneração',n=>`No fim do seu turno, recupera ${n} de Vida.`],
+ protecao:['Proteção',n=>`Recebe ${n} de dano a menos de cada ataque ou efeito.`],
+ cura:['Cura',n=>`Ao entrar, recupera ${n} de Vida do aliado mais ferido.`],
+ reforco:['Reforço',n=>`Ao entrar, o aliado mais forte ganha +${n} de Vida e +${n} de Vida máxima.`],
+ veneno:['Veneno',n=>`Ao ferir um inimigo em combate, aplica ${n} de Veneno: ele perde 1 de Vida por Veneno a cada turno dele.`],
+ enfraquecer:['Enfraquecer',n=>`Ao entrar, um inimigo perde ${n} de Ataque até o seu próximo turno.`],
+ drenar:['Drenar',n=>`Ao causar dano em combate, recupera ${n} de Vida.`],
+ silenciar:['Silenciar',()=>`Ao entrar, um inimigo perde as habilidades até o seu próximo turno.`],
+ furia_x:['Fúria',n=>`Com metade da Vida ou menos, ganha +${n} de Ataque.`],
+ devastar:['Devastar',n=>`Ao atacar, causa ${n} de dano aos inimigos nas colunas ao lado do alvo.`],
+ retaliacao:['Retaliação',n=>`Ao sobreviver a um ataque, causa ${n} de dano ao atacante.`],
+ execucao:['Execução',n=>`Causa +${n} de dano em inimigos já feridos.`],
+ fim:['Fim da Contenção',()=>`Você vence a partida na hora. Só pode ser usada uma vez por Operação.`]};
+const breachDesc=b=>({n:'Ruptura',t:`Numa ruptura de contenção, causa ${b.dmg} de dano a você e fica um turno sem atacar.`});
 // texto pronto de cada carta (compatível com a interface: d.ability.name / d.ability.text)
 for(const k in DEFS){const d=DEFS[k];if(!d.kw){d.ability=null;continue}
- d.lines=d.kw.map(e=>KW[e.k].txt(e));d.short=d.kw.map(e=>(KW[e.k].sh||KW[e.k].txt)(e));if(d.breach){d.lines.push('Ruptura '+d.breach.dmg);d.short.push('Ruptura '+d.breach.dmg)}d.terms=[...new Set(d.kw.flatMap(e=>KW[e.k].terms).concat(d.breach?['Ruptura']:[]))];
- d.ability={id:d.kw[0].k,name:d.lines.join(' · '),text:d.terms.map(t=>`${t}: ${GLOSS[t]}`).join(' ')}}
+ d.desc=d.kw.map(e=>KWD[e.k]?{n:KWD[e.k][0],t:KWD[e.k][1](e.n)}:{n:KW[e.k].txt(e),t:''});if(d.breach)d.desc.push(breachDesc(d.breach));
+ d.lines=d.desc.map(x=>x.t?x.n+': '+x.t:x.n);d.short=d.desc.map(x=>x.n);d.terms=d.desc.map(x=>x.n);
+ d.ability={id:d.kw[0].k,name:d.short.join(' · '),text:d.desc.map(x=>x.t).join(' ')}}
 // raridade = cor da moldura da arte (c comum/prata, u incomum/violeta, r rara/verde, e épica/vermelha, l lendária/dourada)
 const RARITY={'007':'c','074':'c','049':'c','682':'c','096':'c','075':'c','082':'c','008':'c','3008':'u','119':'u','072':'u','127':'r','043':'r','088':'r','138':'r','054':'r','106':'e','060':'e','158':'l','001':'l'};
 for(const k in RARITY)DEFS[k].rar=RARITY[k];

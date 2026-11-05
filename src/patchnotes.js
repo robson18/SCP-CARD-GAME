@@ -1,6 +1,11 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.17.1',d:'05/11/2026',t:'Texto das habilidades',i:[
+  'Cada carta agora mostra o nome da habilidade com um resumo do que ela faz, já com os valores daquela carta.',
+  'Saíram os ícones ao lado das habilidades e o número depois do nome (o valor aparece no resumo).',
+  'Nenhum texto usa mais "X": todas as descrições mostram o número real.',
+  'Nas cartas pequenas da mesa e da mão aparece só o nome; passe o mouse para ler o resumo.']},
  {v:'0.17',d:'05/11/2026',t:'Habilidades por classe',i:[
   'Todas as habilidades foram refeitas. Cada classe tem 4 palavras-chave, e a classe de cada carta segue a cor da borda.',
   'Safe (verde): Regeneração, Proteção, Cura e Reforço.',

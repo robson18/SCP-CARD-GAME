@@ -30,7 +30,7 @@ function layer(id,html){const d=document.createElement('div');d.id=id;d.classNam
 function cardHTML(k,w,extra){const d=CD[k],col=(window.CARD_COL&&CARD_COL[k])||'#aab8bc';return `<div class="ccard ${extra||''}" style="--w:${w}px;--rc:${RARC[d.rar]||'#888'};--c:${col}" data-k="${k}"><div class="art s${k}"></div>${window.kwBox?kwBox(k,w):''}${d.special?'':`<div class="ccost">${d.cost}</div><div class="st a"><b>${d.atk}</b></div><div class="st h"><b>${d.hp}</b></div>`}</div>`}
 function infoHTML(k){const d=CD[k];let h=`<h3>${d.name}</h3><div class="nk">“${d.nick}”</div><div class="tg"><span style="color:${RARC[d.rar]}">${RARN[d.rar]}</span> · ${window.CLSN?CLSN[d.cls]:d.cls}${d.special?' · sem custo':` · ${d.cost} PC · RR +${d.risk}`}</div>`;
  if(!d.special)h+=`<div class="sts"><b>ATQ ${d.atk}</b><b>VIDA ${d.hp}</b></div>`;
- if(d.lines)h+=`<p class="kwl">${d.lines.map(kwMark).join('<br>')}</p>`+kwGloss(k);return h}
+ if(d.desc)h+=kwGloss(k);return h}
 function burst(cv,x,y,col,n){const c=cv.getContext('2d'),P=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,v=80+Math.random()*260;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,l:.5+Math.random()*.7,s:Math.random()<.3?3:2})}
  let last=performance.now();cv._p=(cv._p||[]).concat(P);if(cv._run)return;cv._run=1;
  (function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;c.clearRect(0,0,cv.width,cv.height);const Q=cv._p;

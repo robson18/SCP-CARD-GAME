@@ -12,13 +12,15 @@ window.CARD_COL=COL;
 const KWBOX=@@KWBOX@@;
 const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
 const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
-function kwBox(def,w){const d=DEF[def],b=KWBOX[def];if(!b||!d.lines)return'';const sm=w<200,L=sm?d.short:d.lines;
- // maior fonte em que o texto cabe na caixa (Jersey 15: ~0.38em por letra)
- const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;let fs=w*(sm?.11:.07);
- for(;fs>4;fs-=.25){let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.42*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.18<=bh)break}
- return `<div class="kwb ${sm?'sm':'lg'}" style="left:${b[1]}%;top:${b[2]}%;width:${b[3]}%;height:${b[4]}%;--kb:${b[0]}"><div style="font-size:${fs.toFixed(2)}px">${L.map(x=>`<p>${kwMark(x)}</p>`).join('')}</div></div>`}
-// lista de palavras-chave com a explicação (prévia, inventário, álbum)
-function kwGloss(def){const d=DEF[def];if(!d.terms)return'';return `<div class="kwg">${d.terms.map(t=>`<div><b>${t}</b> — ${E.GLOSS[t]}</div>`).join('')}</div>`}
+function kwFit(L,bw,bh,fs0){let fs=fs0;for(;fs>4;fs-=.25){let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.43*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.25<=bh)break}return fs}
+// cartas grandes: nome + resumo; se a letra ficar pequena demais, só o nome das habilidades
+function kwBox(def,w){const d=DEF[def],b=KWBOX[def];if(!b||!d.desc)return'';const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;
+ const full=d.desc.map(x=>x.t?x.n+': '+x.t:x.n);let fs=kwFit(full,bw,bh,w*.07),sm=w<200||fs<8,html;
+ if(sm){fs=kwFit(d.short,bw,bh,w*.11);html=d.short.map(n=>`<p><b>${n}</b></p>`).join('')}
+ else html=d.desc.map(x=>`<p><b>${x.n}${x.t?':':''}</b> ${x.t}</p>`).join('');
+ return `<div class="kwb ${sm?'sm':'lg'}" style="left:${b[1]}%;top:${b[2]}%;width:${b[3]}%;height:${b[4]}%;--kb:${b[0]}"><div style="font-size:${fs.toFixed(2)}px">${html}</div></div>`}
+// habilidades com o resumo (prévia, inventário, álbum)
+function kwGloss(def){const d=DEF[def];if(!d.desc)return'';return `<div class="kwg">${d.desc.map(x=>`<div><b>${x.n}</b>${x.t?' — '+x.t:''}</div>`).join('')}</div>`}
 window.kwBox=kwBox;window.kwGloss=kwGloss;window.kwMark=kwMark;
 const ART={T074:'s074 tok',T088:'s088 tok'};for(const k in DEF)if(!DEF[k].token)ART[k]='s'+k;window.CARD_ART=ART;
 const PROF={defensive:'DEFENSIVO',aggressive:'AGRESSIVO',unstable:'INSTÁVEL'};
@@ -49,8 +51,7 @@ async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').inner
 function preview(c){const p=$('#prev'),pi=$('#prevInfo');if(!c){p.classList.remove('on');pi.classList.remove('on');return}
  p.innerHTML='';p.appendChild(cardEl(c,300));p.classList.add('on');const d=DEF[c.def];
  let h=d.special?`<b>${d.name}</b> · Única · <u>sem custo</u><br><i>Manifestação anômala — não pertence ao seu baralho.</i>`:`<b>${d.name}</b> · ${CLSN[d.cls]} · <u>${d.cost} PC</u><br>Risco de implantação: <i>${d.risk?'+'+d.risk:'0'} RR</i>`;
- if(d.lines)h+=`<br>${d.lines.map(kwMark).join(' · ')}`;
- if(d.terms)h+=kwGloss(c.def);
+ if(d.desc)h+=kwGloss(c.def);
  if(c.def==='T074')h+=`<br>Ficha invocada pelo SCP-074. Some ao ser destruída.`;
  if(c.def==='T088')h+=`<br>Ficha invocada pelo SCP-088. Some ao ser destruída.`;
  if(c.infected)h+=`<br><i>INFECTADA:</i> cópia 1/1 criada por Contagiar (SCP-008). Mantém as habilidades e some ao ser destruída.`;

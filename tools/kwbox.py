@@ -25,7 +25,12 @@ for f in sorted(glob.glob('assets/card_*.webp')):
     xr=int(W*.97)
     while xr>W*.6 and not beige(px[xr,mid]):xr-=1
     x0=xd+5
+    # agora a caixa cobre também o ícone: começa na borda esquerda da caixa bege
+    yy=t+6;xl=12
+    while xl<xd and not beige(px[xl,yy]):xl+=1
+    x0=xl+2
     cs=[px[x,y] for x in range(x0+4,xr-4,3) for y in range(t+3,b-3,3) if beige(px[x,y])];cs.sort(key=sum);c=cs[len(cs)*2//3]
+    t=max(0,t-5)
     out[k]=['#%02x%02x%02x'%c,round(x0/W*100,2),round(t/H*100,2),round((xr-x0)/W*100,2),round((b-t)/H*100,2)]
     print(k,(xd,y0,y1),(x0,t,xr,b))
 json.dump(out,open('assets/kwbox.json','w'))
