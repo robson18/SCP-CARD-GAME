@@ -1,5 +1,5 @@
 # A cada envio para a main: roda os testes, monta o jogo (navegador) e o executável para Windows,
-# e publica os dois na Release "Versão de teste" (aba Releases do repositório).
+# o aplicativo Android (APK) e publica tudo na Release "Versão de teste" (aba Releases do repositório).
 name: Montar o jogo
 on:
   push:
@@ -33,21 +33,29 @@ jobs:
           npm i -D --no-audit --no-fund @electron/packager@18.3.6
           npx electron-packager . "SCP Card Game" --platform=win32 --arch=x64 --electron-version=33.4.11 --out=dist --overwrite --icon=icon.ico --ignore="^/dist" --ignore="node_modules" --ignore="icon.ico"
           cd dist && zip -qry -9 ../../SCP_Card_Game_Windows.zip "SCP Card Game-win32-x64"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Montar o aplicativo Android (APK)
+        run: bash android/build_apk.sh
       - uses: actions/upload-artifact@v4
         with:
           name: scp_card_game
           path: |
             scp_card_game.html
             SCP_Card_Game_Windows.zip
+            SCP_Card_Game_Android.apk
           retention-days: 30
       - name: Atualizar a Release "Versão de teste"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete versao-de-teste --yes --cleanup-tag || true
-          gh release create versao-de-teste scp_card_game.html SCP_Card_Game_Windows.zip \
+          gh release create versao-de-teste scp_card_game.html SCP_Card_Game_Windows.zip SCP_Card_Game_Android.apk \
             --target "$GITHUB_SHA" --title "Versão de teste (build ${{ github.run_number }})" --latest \
             --notes "Montada automaticamente a partir do commit ${GITHUB_SHA::7}.
 
           - **scp_card_game.html**: abra no navegador.
-          - **SCP_Card_Game_Windows.zip**: descompacte e abra *SCP Card Game.exe* (na primeira vez: Mais informações → Executar assim mesmo)."
+          - **SCP_Card_Game_Windows.zip**: descompacte e abra *SCP Card Game.exe* (na primeira vez: Mais informações → Executar assim mesmo).
+          - **SCP_Card_Game_Android.apk**: baixe no celular e toque para instalar (permita instalar apps de fontes desconhecidas)."

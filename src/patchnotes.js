@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.24',d:'05/11/2026',t:'Versão mobile e aplicativo Android',i:[
+  'Novo botão VERSÃO MOBILE no menu inicial; em celular e tablet ela já liga sozinha na primeira vez.',
+  'Duelo no celular: arraste a carta da mão até um espaço livre para jogar, ou toque na carta para ver ela grande.',
+  'Controles na tela com nomes (AÇÃO, ITENS, MENU); o botão AÇÃO brilha quando há algo para interagir.',
+  'Vibração curta nos golpes e nos danos, tela cheia na horizontal e avisos de teclado escondidos.',
+  'Aplicativo Android (SCP_Card_Game_Android.apk) na aba Releases do GitHub, em tela cheia e sempre na horizontal.']},
  {v:'0.23',d:'05/11/2026',t:'Duelo mais fluido e mesa viva',i:[
   'As cartas deslizam da mão até a mesa e reorganizam a mão suavemente, sem sumir e reaparecer.',
   'Cartas compradas chegam voando do baralho; cartas inimigas descem na mesa.',

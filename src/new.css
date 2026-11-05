@@ -272,7 +272,25 @@ body.mobile #mpad{display:block;position:fixed;inset:0;z-index:200;pointer-event
 #mknob{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:linear-gradient(#a3191d,#6a0e11);border:3px solid #ff5a56;box-shadow:0 0 12px rgba(255,40,40,.6);pointer-events:none}
 .mbtn{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:3px solid var(--teal);background:rgba(20,32,34,.82);color:var(--ink);font:14px 'PS2P',monospace;box-shadow:0 0 0 2px #000}
 .mbtn.on{background:var(--redd);border-color:var(--red)}
-#mA{right:max(22px,env(safe-area-inset-right));bottom:44px;width:min(20vh,84px);height:min(20vh,84px);font-size:20px;border-color:#ffd36a;color:#ffd36a}
+#mA{right:max(22px,env(safe-area-inset-right));bottom:40px;width:min(24vh,96px);height:min(24vh,96px);border-color:#ffd36a;color:#ffd36a}
+#mA.ready{background:rgba(120,90,10,.85);box-shadow:0 0 0 2px #000,0 0 22px rgba(255,210,90,.9);animation:mReady .8s ease-in-out infinite alternate}
+@keyframes mReady{to{transform:scale(1.08)}}
+.mbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.mbtn b{font:normal 26px/1 sans-serif}.mbtn span{font:8px 'PS2P',monospace;letter-spacing:0}
+#mI b,#mB b{font-size:20px}
+/* carta sendo arrastada no duelo */
+.dcard.mdrag{position:fixed;left:0;top:0;z-index:300;pointer-events:none;transform-origin:0 0;--w:150px;filter:drop-shadow(0 18px 18px rgba(0,0,0,.7));transition:none}
+.slotHit.ok.hov{box-shadow:inset 0 0 30px rgba(255,230,120,.8),0 0 24px rgba(255,220,100,.95);background:rgba(255,220,100,.18)}
+/* botão VERSÃO MOBILE no menu */
+#mobBtn{position:absolute;left:118px;top:858px;width:452px;height:36px;z-index:6;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 16px;cursor:pointer;
+ background:linear-gradient(#142022,#0b1213);border:3px solid #4a5d60;border-radius:6px;box-shadow:0 0 0 2px #000}
+#mobBtn b{font:11px 'PS2P',monospace;color:#cfd8d8;white-space:nowrap}
+#mobBtn span{margin-left:auto;font-size:24px;color:#7f9091}
+#mobBtn.on{border-color:#3df07a}#mobBtn.on span{color:#3df07a}
+#mobBtn:hover,#pnBtn:hover{border-color:#ffd36a}
+/* celular: textos de ajuda com teclado somem; alvos maiores */
+body.mobile #labHelp,body.mobile #engHelp,body.mobile #logHelp,body.mobile #admHelp,body.mobile #help,body.mobile #hint{display:none!important}
+body.mobile .abtn{min-height:44px}
 #mB{right:max(22px,env(safe-area-inset-right));top:14px;width:min(15vh,64px);height:min(15vh,64px);font-size:10px}
 #mI{right:max(22px,env(safe-area-inset-right));bottom:150px;width:min(15vh,64px);height:min(15vh,64px);font-size:16px;border-color:#9fdcff;color:#9fdcff}
 /* joystick e E só onde há movimento livre */
@@ -874,3 +892,6 @@ body,#stage{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale
 #dfx.pes .tubesG{display:block}
 #dfx canvas{position:absolute;pointer-events:none}
 body.nofx #dfx{display:none}
+
+/* celular: o aviso de interação mostra o botão AÇÃO em vez da tecla E */
+body.mobile #prompt b,body.mobile [id$="Prompt"] b{font-size:0}body.mobile #prompt b::before,body.mobile [id$="Prompt"] b::before{content:'✋';font-size:22px}

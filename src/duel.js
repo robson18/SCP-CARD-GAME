@@ -54,7 +54,7 @@ function impact(x,y){const c=document.createElement('canvas');c.width=160;c.heig
   g.globalAlpha=Math.max(0,1-t*5);g.fillStyle='#fff6d0';g.beginPath();g.arc(80,80,10+t*120,0,6.283);g.fill();
   let any=false;for(const p of P){if(t>p.l)continue;any=true;g.globalAlpha=1-t/p.l;g.fillStyle=t<p.l*.4?'#fff':'#ffb84a';g.fillRect(Math.round(p.x+p.vx*t),Math.round(p.y+p.vy*t),3,3)}
   if(any||t<.2)requestAnimationFrame(f);else c.remove()})(t0)}
-function shake(){const s=$('#sceneDuel');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+function shake(){window.Mobile&&Mobile.buzz(25);const s=$('#sceneDuel');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
 async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').innerHTML=t+(sub?`<small>${sub}</small>`:'');b.style.display='block';await sleep(ms||900);b.style.display='none'}
 
 /* ---------- inspeção ---------- */
@@ -96,7 +96,7 @@ function render(){const V=D.view;if(!V)return;
   if(D.sel===c.uid)el.classList.add('selc');
   el.addEventListener('mouseenter',()=>{preview(c);setGhost(d.risk)});el.addEventListener('mouseleave',()=>{preview(null);setGhost(0)});
   el.addEventListener('click',e=>{e.stopPropagation();onHand(c)});$('#handL').appendChild(el);glide(el,c.uid,x0+i*step,738,150,'draw')});
- FIRST=false;ui();requestAnimationFrame(()=>{if($('#prev').classList.contains('on')&&!document.querySelector('.dcard:hover'))preview(null)})}
+ FIRST=false;ui();requestAnimationFrame(()=>{const mob=window.Mobile&&Mobile.on();if(mob&&D.sel){const c=D.view.sides.p.hand.find(x=>x.uid===D.sel);if(c){preview(c);return}}if($('#prev').classList.contains('on')&&(mob||!document.querySelector('.dcard:hover')))preview(null)})}
 function glide(el,uid,l,t,w,enter){const o=PREV.get(String(uid));
  if(!o){if(!FIRST||enter!=='draw'){el.classList.add(enter);el.addEventListener('animationend',()=>el.classList.remove(enter),{once:true})}return}
  if(Math.abs(o.l-l)<.5&&Math.abs(o.t-t)<.5&&Math.abs(o.w-w)<.5)return;
