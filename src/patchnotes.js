@@ -1,6 +1,9 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.16.1',d:'04/11/2026',t:'Fonte nova',i:[
+  'Nova fonte em todo o jogo: Jersey 15 nos textos e Jersey 10 nos títulos, mais original e fácil de ler.',
+  'Fontes de The Soft Type Project, licença SIL OFL 1.1.']},
  {v:'0.16',d:'04/11/2026',t:'Palavras-chave nas cartas',i:[
   'As habilidades das cartas viraram palavras-chave fixas, como em Hearthstone e Gwent: Ao entrar, Abate, Início do turno, Silenciar, Banir, Invocar, Imortal, Blindado, Fúria e outras.',
   'O texto de cada carta agora é curto e mostra só as palavras-chave; nas cartas pequenas da mesa aparece a versão resumida.',

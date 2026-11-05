@@ -13,7 +13,7 @@ const KWBOX=@@KWBOX@@;
 const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
 const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
 function kwBox(def,w){const d=DEF[def],b=KWBOX[def];if(!b||!d.lines)return'';const sm=w<200,L=sm?d.short:d.lines;
- // maior fonte em que o texto cabe na caixa (VT323: ~0.4em por letra)
+ // maior fonte em que o texto cabe na caixa (Jersey 15: ~0.38em por letra)
  const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;let fs=w*(sm?.11:.07);
  for(;fs>4;fs-=.25){let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.42*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.18<=bh)break}
  return `<div class="kwb ${sm?'sm':'lg'}" style="left:${b[1]}%;top:${b[2]}%;width:${b[3]}%;height:${b[4]}%;--kb:${b[0]}"><div style="font-size:${fs.toFixed(2)}px">${L.map(x=>`<p>${kwMark(x)}</p>`).join('')}</div></div>`}
