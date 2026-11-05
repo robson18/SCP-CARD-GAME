@@ -1,6 +1,10 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.21',d:'05/11/2026',t:'Agente novo',i:[
+  'Sprite novo do agente em todas as direções: parado e andando de frente, de costas e de lado.',
+  'Recorte limpo: sem fundo quadriculado, sem borda clara e sem frestas entre as pernas.',
+  'Quadros alinhados pelo corpo e pelos pés, sem o boneco tremer ou escorregar ao andar.']},
  {v:'0.20',d:'05/11/2026',t:'Agente em tamanho real',i:[
   'O agente ficou maior e proporcional em todas as salas: Pesquisa, Engenharia, Logística e Administração (o minimapa não mudou).',
   'Os passos acompanham o novo tamanho, sem pé patinando.',
