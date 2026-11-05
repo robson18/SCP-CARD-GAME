@@ -76,13 +76,13 @@ sub("if(blocked())return;audio();setSel(i);act(i)});","if(blocked()||OV.cur)retu
 sub("if(blocked())return;if(sel!==i){setSel(i);sHover()}});","if(blocked()||OV.cur)return;if(sel!==i){setSel(i);sHover()}});")
 sub('<p class="dim" style="text-align:center">Cartas, itens de uso único e itens passivos.<br>A loja será montada na próxima etapa.</p>','<p class="dim" style="text-align:center">Esta máquina está fora de serviço.<br>A máquina da <b style="color:#f2c84b">Logística</b> está funcionando — e os pacotes estão de graça.</p>')
 # sprite novo do agente no mapa (usa sprFrame/SPR de room.js)
-sub("background-size:376.3px 504px","background-size:752.64px 756px")
+sub("background-size:376.3px 504px","background-size:752.64px 945px")
 src=re.sub(r"function drawPlayer\(t\)\{.*?\n\n/\* ====================== interações",lambda m:'''function drawPlayer(t){
  const run=P.moving&&keys.shift;if(run){if(!P.runS)P.runS=t}else P.runS=0;
  const dd=P._lx==null?0:Math.hypot(P.x-P._lx,P.y-P._ly);P._lx=P.x;P._ly=P.y;sprAdvance(P,dd,P.moving,run,WALK,RUN);
  const F=sprFrame({moving:P.moving,run,face:P.face,anim:P.anim,animT:P.animT,runT:run?(t-P.runS)/1000:0,cyc:P.cyc},t);
  if(P.moving&&F.step&&F.col!==lastFrame)sStep();lastFrame=F.col;
- const el=$('#pl'),bp=`-${F.col*PW}px -${F.row*PH}px`;if(el._bp!==bp){el.style.backgroundPosition=bp;el._bp=bp}
+ const el=$('#pl');setBlink(el,P.face,t);const bp=`-${F.col*PW}px -${F.row*PH}px`;if(el._bp!==bp){el.style.backgroundPosition=bp;el._bp=bp}
  el.style.transform=`translate(${P.x-PW/2}px,${P.y-BASE*K}px)`;
  const sh=$('#shadow');sh.style.transform=`translate(${P.x-15}px,${P.y-5}px)`}
 

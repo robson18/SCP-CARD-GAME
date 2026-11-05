@@ -1,21 +1,30 @@
 /* ====================== SPRITE DO AGENTE (folha nova, células 112×150) ======================
  linhas: 0–3 andar (dir, esq, baixo, cima) · 4–7 correr · 8 parado (0–7 respiração; 8/9/10 parado de lado/esq/costas)
          9 interagir · 10 arrancada para a direita · 11 arrancada para a esquerda */
-const SPR={W:1792,H:1800,CW:112,CH:150,
- walk:{right:0,left:1,down:2,up:3},run:{right:4,left:5,down:6,up:7},runN:{right:15,left:15,down:16,up:16},stand:{right:8,left:9,up:10}};
+const SPR={W:1792,H:2250,CW:112,CH:150,
+ walk:{right:0,left:1,down:2,up:3},run:{right:4,left:5,down:6,up:7},idle:{down:8,right:12,left:13,up:14}};
 // passo da animação acompanha a distância andada (sem pé patinando): 1 ciclo = 'stride' pixels
 const STRIDE={walk:12/15,run:15.5/21}; // segundos por ciclo na velocidade normal
 function sprAdvance(st,dist,moving,run,walkSp,runSp){if(!moving){st.cyc=null;st.wasM=false;return}
- if(!st.wasM||st.cyc==null){st.cyc=.02;st.wasM=true}st.cyc+=dist/((run?runSp*STRIDE.run:walkSp*STRIDE.walk)||1)}
+ if(!st.wasM||st.cyc==null){st.cyc=.06;st.wasM=true}st.cyc+=dist/((run?runSp*STRIDE.run:walkSp*STRIDE.walk)||1)}
 // s = {moving, run, face, anim, animT, runT, cyc}; devolve coluna, linha e se o quadro é de passo (som)
-function sprFrame(s,t){let row,col,n,fps,step=false;
- if(s.anim==='interact'){row=9;col=Math.min(7,Math.floor(s.animT*14));return{row,col,step}}
+// folha: 0–3 andar · 4–7 correr (16 quadros, pernas alternadas + balanço) · 8 respirar de frente · 9 interagir
+//        10/11 arrancada · 12/13/14 respirar de lado/esq/costas
+function sprFrame(s,t){let row,col;
+ if(s.anim==='interact'){row=9;col=Math.min(7,Math.floor(s.animT*14));return{row,col,step:false}}
  if(s.moving&&s.run){
-  if((s.face==='left'||s.face==='right')&&s.runT<.3){row=s.face==='right'?10:11;col=Math.min(6,Math.floor(s.runT*23));return{row,col,step:col===4}}
-  row=SPR.run[s.face];n=SPR.runN[s.face];fps=21;col=s.cyc!=null?Math.floor(s.cyc*n)%n:Math.floor(t/1000*fps)%n;step=col===0||col===Math.floor(n/2);return{row,col,step}}
- if(s.moving){row=SPR.walk[s.face];n=12;fps=15;col=s.cyc!=null?Math.floor(s.cyc*n)%n:Math.floor(t/1000*fps)%n;step=col===0||col===6;return{row,col,step}}
- if(s.face==='down'||s.anim==='alert'){row=8;col=Math.floor(t/1000*6)%8;return{row,col,step}}
- return{row:8,col:SPR.stand[s.face],step}}
+  if((s.face==='left'||s.face==='right')&&s.runT<.22){row=s.face==='right'?10:11;col=Math.min(6,Math.floor(s.runT*32));return{row,col,step:col===3}}
+  row=SPR.run[s.face];col=s.cyc!=null?Math.floor(s.cyc*16)%16:Math.floor(t/1000*24)%16;return{row,col,step:col===2||col===10}}
+ if(s.moving){row=SPR.walk[s.face];col=s.cyc!=null?Math.floor(s.cyc*16)%16:Math.floor(t/1000*18)%16;return{row,col,step:col===2||col===10}}
+ // parado: respiração lenta (ciclo de ~3,2 s)
+ row=SPR.idle[s.face]||8;col=Math.floor(t/200)%16;return{row,col,step:false}}
+/* piscar: troca a folha (olhos abertos / meio / fechados) por classe; os olhos aparecem de frente e de lado */
+const BLINK={next:performance.now()+2500,seq:null};
+function blinkClass(face,t){if(face==='up')return'';
+ if(!BLINK.seq&&t>=BLINK.next){const dbl=Math.random()<.18;BLINK.seq={t0:t,steps:dbl?[1,2,1,0,1,2,1]:[1,2,2,1]};BLINK.next=t+2600+Math.random()*3400}
+ if(!BLINK.seq)return'';const i=Math.floor((t-BLINK.seq.t0)/45);if(i>=BLINK.seq.steps.length){BLINK.seq=null;return''}
+ const v=BLINK.seq.steps[i];return v?'b'+v:''}
+function setBlink(el,face,t){const c=blinkClass(face,t);if(el._bl!==c){el.classList.remove('b1','b2');if(c)el.classList.add(c);el._bl=c}}
 /* ====================== SALAS COM MOVIMENTO LIVRE (fábrica) ====================== */
 let CUR_NPC='pes';
 const NPCS={
@@ -49,7 +58,7 @@ function draw(t){
  const run=L.moving&&L.shift;if(run){if(!L.runS)L.runS=t}else L.runS=0;
  const F=sprFrame({moving:L.moving,run,face:L.face,anim:L.anim,animT:L.animT,runT:run?(t-L.runS)/1000:0,cyc:L.cyc},t),fr=F.col,row=F.row,off=0,flip=false;
  if(L.moving&&F.step&&fr!==lastFr)sStep();lastFr=fr;
- const bp=`-${(fr+off)*FW}px -${row*FH}px`,tf=`translate3d(${L.x-AX}px,${L.y-AY}px,0)${flip?' scaleX(-1)':''}`;
+ setBlink($p,L.face,t);const bp=`-${(fr+off)*FW}px -${row*FH}px`,tf=`translate3d(${L.x-AX}px,${L.y-AY}px,0)${flip?' scaleX(-1)':''}`;
  if(bp!==D0.bp){$p.style.backgroundPosition=bp;D0.bp=bp}
  if(tf!==D0.tf){$p.style.transform=tf;$sh.style.transform=`translate3d(${L.x-FW*.25}px,${L.y-8}px,0)`;D0.tf=tf}
  if(c.zsort&&!D0.z){$p.style.zIndex=150;$sh.style.zIndex=99;D0.z=150}

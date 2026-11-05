@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.22',d:'05/11/2026',t:'Agente com vida',i:[
+  'O agente pisca os olhos de vez em quando (às vezes duas vezes seguidas), parado ou andando.',
+  'Respiração parado em todas as direções: o peito sobe e desce devagar.',
+  'Passo completo de frente e de costas, com as duas pernas alternando, e o corpo sobe e desce no ritmo dos passos.',
+  'Correndo de lado, o corpo inclina para a frente; a arrancada ficou mais curta e emenda direto na corrida.',
+  'Ciclos com 16 quadros, acompanhando a distância andada, sem pé patinando.']},
  {v:'0.21',d:'05/11/2026',t:'Agente novo',i:[
   'Sprite novo do agente em todas as direções: parado e andando de frente, de costas e de lado.',
   'Recorte limpo: sem fundo quadriculado, sem borda clara e sem frestas entre as pernas.',

@@ -699,6 +699,11 @@ body.mobile.ov-open #mstick{display:none!important}
 
 /* sprite do agente: url direta (valor grande demais para variável CSS) */
 #pl,#lpl,#epl,#gpl,#apl{background-image:url(@@A:agent_sheet.webp@@)!important;background-repeat:no-repeat}
+#pl.b1,#lpl.b1,#epl.b1,#gpl.b1,#apl.b1{background-image:url(@@A:agent_sheet_b1.webp@@)!important}
+#pl.b2,#lpl.b2,#epl.b2,#gpl.b2,#apl.b2{background-image:url(@@A:agent_sheet_b2.webp@@)!important}
+/* deixa as 3 folhas já decodificadas (sem piscar em branco na primeira troca) */
+body::after{content:"";position:absolute;width:1px;height:1px;left:-9px;top:-9px;opacity:.01;pointer-events:none;
+ background:url(@@A:agent_sheet_b1.webp@@) 0 0/1px 1px no-repeat,url(@@A:agent_sheet_b2.webp@@) 0 0/1px 1px no-repeat}
 #ewalk .wk{background-image:url(@@A:agent_sheet_gray.webp@@)!important;background-repeat:no-repeat}
 
 /* ---- Setor de Administração ---- */
