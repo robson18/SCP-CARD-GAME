@@ -1,6 +1,10 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.19',d:'05/11/2026',t:'Fonte nova',i:[
+  'Nova fonte em todo o jogo: Chakra Petch nos textos (moderna, de painel técnico, com negrito de verdade) e Saira Stencil nos títulos, com cara de etiqueta de contenção.',
+  'Letras nítidas em qualquer tamanho de tela.',
+  'Fontes de The Chakra Petch Project e The Saira Stencil Project, licença SIL OFL 1.1.']},
  {v:'0.18',d:'05/11/2026',t:'Texto nítido e Keter especiais',i:[
   'Textos mais nítidos em todo o jogo: sem negrito borrado na fonte e filtro CRT mais leve, sem riscar as letras.',
   'As cartas Keter voltaram a ter a habilidade especial original, com o ícone antigo, mais uma palavra-chave Keter.',

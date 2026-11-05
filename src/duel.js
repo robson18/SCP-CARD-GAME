@@ -12,7 +12,7 @@ window.CARD_COL=COL;
 const KWBOX=@@KWBOX@@;
 const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
 const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
-function kwFit(L,bw,bh,fs0){let fs=fs0;for(;fs>4;fs-=.25){let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.43*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.25<=bh)break}return fs}
+function kwFit(L,bw,bh,fs0){let fs=fs0;const longest=Math.max(...L.join(' ').split(' ').map(w=>w.length));for(;fs>4;fs-=.25){if(longest*.45*fs>bw)continue;let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.43*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.25<=bh)break}return fs}
 // cartas grandes: nome + resumo; se a letra ficar pequena demais, só o nome das habilidades
 function kwBox(def,w){const d=DEF[def],b0=KWBOX[def];if(!b0||!d.desc)return'';
  // habilidade exclusiva (Keter): mantém o ícone original da arte e escreve só à direita dele
