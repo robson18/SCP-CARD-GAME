@@ -7,8 +7,8 @@ rnd=random.Random(SEED)
 ST="""(()=>{const d=SC.duel._dbg();if(!d.S)return null;const S=d.S;return{scene,act:S.active,phase:S.phase,win:S.winner,turn:S.turn,busy:d.D.busy,mode:d.D.mode,
  res:document.querySelector('#dResult').classList.contains('on'),pc:S.sides.p.pc,rr:S.sides.p.rr,
  hand:S.sides.p.hand.length,handDom:document.querySelectorAll('#handL .dcard').length,
- f:S.sides.p.field.map(u=>u?u.uid+':'+u.hp+':'+u.atk:''),fd:[...document.querySelectorAll('#fldP .dcard')].map(e=>e.dataset.uid+':'+e.querySelector('.st.h b').textContent+':'+e.querySelector('.st.a b').textContent),
- e:S.sides.e.field.map(u=>u?u.uid+':'+u.hp+':'+u.atk:''),ed:[...document.querySelectorAll('#fldE .dcard')].map(e=>e.dataset.uid+':'+e.querySelector('.st.h b').textContent+':'+e.querySelector('.st.a b').textContent),
+ f:S.sides.p.field.map(u=>u?u.uid+':'+u.hp+':'+CombatEngine.atkOf(u):''),fd:[...document.querySelectorAll('#fldP .dcard')].map(e=>e.dataset.uid+':'+e.querySelector('.st.h b').textContent+':'+e.querySelector('.st.a b').textContent),
+ e:S.sides.e.field.map(u=>u?u.uid+':'+u.hp+':'+CombatEngine.atkOf(u):''),ed:[...document.querySelectorAll('#fldE .dcard')].map(e=>e.dataset.uid+':'+e.querySelector('.st.h b').textContent+':'+e.querySelector('.st.a b').textContent),
  pvE:document.querySelector('#pvE').textContent,pvP:document.querySelector('#pvP').textContent,hpE:S.sides.e.hp,hpP:S.sides.p.hp,
  pcTxt:document.querySelector('#pcBox i').textContent,pcMax:S.sides.p.pcMax,rrTxt:document.querySelector('#rrP b').textContent}})()"""
 async def main():
