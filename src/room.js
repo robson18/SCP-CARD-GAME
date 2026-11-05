@@ -64,7 +64,13 @@ function draw(t){
  if(c.zsort&&!D0.z){$p.style.zIndex=150;$sh.style.zIndex=99;D0.z=150}
  if(!D0.w){$sh.style.width=(FW*.5)+'px';D0.w=1}}
 const D0={};
-let lastCam='';function cam(snap){const want=Math.max(0,Math.min(CAMMAX,L.y*S-VH*.58));camY=snap?want:camY+(want-camY)*.14;if(Math.abs(camY-want)<.05)camY=want;const t=`translate(0px,${-camY.toFixed(1)}px) scale(${S})`;if(t!==lastCam){$w.style.transform=t;lastCam=t}}
+let lastCam='',camX=0;function cam(snap){
+ // em pé: a sala ocupa a altura toda e a câmera segue o agente para os lados
+ const P=!!window.PORTRAIT,PH=window.PH||1672,S2=P?PH/c.H:S,vw=P?941:1672,vh=P?PH:941;
+ const wy=Math.max(0,Math.min(c.H*S2-vh,L.y*S2-vh*.58)),wx=P?Math.max(0,Math.min(c.W*S2-vw,L.x*S2-vw/2)):0;
+ camY=snap?wy:camY+(wy-camY)*.14;camX=snap?wx:camX+(wx-camX)*.14;if(Math.abs(camY-wy)<.05)camY=wy;if(Math.abs(camX-wx)<.05)camX=wx;
+ const t=`translate(${-camX.toFixed(1)}px,${-camY.toFixed(1)}px) scale(${S2})`;if(t!==lastCam){$w.style.transform=t;lastCam=t}}
+addEventListener('layout',()=>cam(true));
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
  if(scene===c.key){
   if(L.anim)L.animT+=dt;

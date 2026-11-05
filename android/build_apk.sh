@@ -12,9 +12,9 @@ cat > capacitor.config.json <<JSON
  "android":{"appendUserAgent":"SCPCardGameApp","backgroundColor":"#050506"}}
 JSON
 npx cap add android
-# só na horizontal, e tela cheia
+# gira com o celular (em pé ou deitado) e tela cheia
 M=android/app/src/main/AndroidManifest.xml
-sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape"|' $M
+sed -i 's|<activity|<activity android:screenOrientation="fullUser"|' $M
 cp "$ROOT/android/MainActivity.java" android/app/src/main/java/com/robson18/scpcardgame/MainActivity.java
 # ícone do jogo
 for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}

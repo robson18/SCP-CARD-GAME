@@ -44,7 +44,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)ret
  if(!drag.on&&d>14){drag.on=true;clearTimeout(lp);if(lpEl){lpEl.dispatchEvent(new MouseEvent('mouseleave'));lpEl=null}
   if(!drag.c.classList.contains('selc'))drag.c.click();   // seleciona a carta (mostra os espaços livres)
   const g=drag.c.cloneNode(true);g.classList.add('mdrag');g.classList.remove('selc','draw','glide');document.body.appendChild(g);drag.ghost=g;drag.c.style.opacity='.25';buzz(8)}
- if(drag.on){const k=$('#stage').getBoundingClientRect().width/1672,w=150*k;drag.ghost.style.width=150+'px';drag.ghost.style.transform=`translate(${e.clientX-w/2}px,${e.clientY-w*1.1}px) scale(${k*1.05}) rotate(${Math.max(-8,Math.min(8,(e.clientX-drag.x0)/40))}deg)`;
+ if(drag.on){const k=$('#stage').getBoundingClientRect().width/(window.PORTRAIT?941:1672),cw=parseFloat(drag.c.style.getPropertyValue('--w'))||150,w=cw*k;drag.ghost.style.setProperty('--w',cw+'px');drag.ghost.style.transform=`translate(${e.clientX-w/2}px,${e.clientY-w*1.1}px) scale(${k*1.05}) rotate(${Math.max(-8,Math.min(8,(e.clientX-drag.x0)/40))}deg)`;
   const hit=slotAt(e.clientX,e.clientY);document.querySelectorAll('#slotsP .slotHit').forEach(s=>s.classList.toggle('hov',s===hit))}},true);
 function slotAt(x,y){let best=null;document.querySelectorAll('#slotsP .slotHit.ok').forEach(s=>{const r=s.getBoundingClientRect();if(x>=r.left-10&&x<=r.right+10&&y>=r.top-30&&y<=r.bottom+30)best=s});return best}
 function endDrag(e){if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;if(!d.on)return;

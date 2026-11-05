@@ -1,6 +1,13 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.25',d:'05/11/2026',t:'Celular em pé',i:[
+  'O jogo agora funciona com o celular em pé: a tela se rearruma sozinha quando você gira o aparelho.',
+  'Duelo em pé, no estilo dos jogos de cartas de celular: retrato do oponente no topo, mesa no meio, sua mão grande embaixo e botões ENCERRAR TURNO e EMERGÊNCIA largos.',
+  'Mapa e salas em pé: a cena ocupa a tela toda e a câmera acompanha o agente para os lados.',
+  'Conversas em pé: personagem ao fundo e caixa de texto larga embaixo.',
+  'O aplicativo Android gira junto com o celular (em pé ou deitado).',
+  'Inventário, loja e álbum ainda aparecem no formato deitado, encaixados na largura.']},
  {v:'0.24',d:'05/11/2026',t:'Versão mobile e aplicativo Android',i:[
   'Novo botão VERSÃO MOBILE no menu inicial; em celular e tablet ela já liga sozinha na primeira vez.',
   'Duelo no celular: arraste a carta da mão até um espaço livre para jogar, ou toque na carta para ver ela grande.',

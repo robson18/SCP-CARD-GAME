@@ -517,7 +517,10 @@ addEventListener('keydown',e=>{audio();
 addEventListener('keyup',e=>{if(scene==='map')SC.map.keyup(e)});
 addEventListener('blur',()=>SC.map.blur());
 addEventListener('pointerdown',()=>audio(),{once:true});
-function fit(){const s=Math.min(innerWidth/1672,innerHeight/941);$('#stage').style.transform='scale('+s+')'}
+// celular em pé: palco 941×1672 (modo retrato); deitado ou no computador: 1672×941
+function fit(){const P=document.body.classList.contains('mobile')&&innerHeight>innerWidth*1.05;const was=!!window.PORTRAIT;window.PORTRAIT=P;document.body.classList.toggle('portrait',P);
+ const W=P?941:1672,H=P?Math.round(Math.max(1500,Math.min(2300,941*innerHeight/innerWidth))):941,st=$('#stage');window.PH=P?H:941;document.documentElement.style.setProperty('--ph',H+'px');st.style.width=W+'px';st.style.height=H+'px';const s=Math.min(innerWidth/W,innerHeight/H);st.style.transform='scale('+s+')';
+ dispatchEvent(new Event('layout'))}
 addEventListener('resize',fit);fit();applyFx();
 
 </script>

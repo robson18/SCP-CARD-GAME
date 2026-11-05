@@ -46,5 +46,6 @@ function enter(pre){const N=CUR_NPC,Ln=LINES[N],lk=LOOK[N];SAVE.met=SAVE.met||{}
  mode=pre==='win'?'win':pre==='lose'?'lose':met?'back':'intro';SCRIPT=mode==='win'?(N==='adm'&&PERKS().scry?Ln.WIN2:Ln.WIN):mode==='lose'?Ln.LOSE:mode==='back'?Ln.BACK:(N==='pes'?Ln.INTRO.concat(Ln.TUTL):Ln.INTRO);
  if(N!=='pes'&&!SAVE.met[N]){SAVE.met[N]=1;persist()}
  $('#chTut').textContent=N==='pes'?'REVER O TUTORIAL':'SAIR';$('#chDuel').textContent=mode==='lose'?'REVANCHE':'DUELAR';ph='text';$('#dlgChoice').classList.remove('on');$('#dlgBox').classList.remove('hide');$('#dlgSvg').classList.add('off');$('#dlgMatLbl').style.display='none';show(0)}
+window.NPC_LOOK=LOOK;
 return{enter,leave(){clearInterval(tm)},key}
 })();

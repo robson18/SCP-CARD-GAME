@@ -2,7 +2,27 @@
 SC.duel=(function(){
 const E=CombatEngine,DEF=E.DEFS;
 const SLOT={e:[[425,167,174,182],[611,167,166,182],[798,167,168,182],[980,167,176,182],[1166,167,182,182]],p:[[398,535,184,199],[593,535,177,199],[790,535,175,199],[977,535,186,199],[1169,535,196,199]]};
-const NS=SLOT.p.length;E.RULES.SLOTS=NS;
+const NS=SLOT.p.length;
+{const o=document.createElement('div');o.id='oppTop';o.innerHTML='<i></i><b></b>';$('#sceneDuel').appendChild(o)}
+const WRAP=(function(){const w=document.createElement('div');w.id='dWrap';const sc=$('#sceneDuel');sc.insertBefore(w,sc.firstChild);
+ ['#boardImg','#dfx','#cols','#slotsP','#fldE','#fldP'].forEach(q=>{const e=$(q);if(e)w.appendChild(e)});return w})();
+const CX=()=>window.PORTRAIT?470:836;
+// celular em pé: mesa recortada (colunas) encaixada na largura; barras do inimigo e do jogador, mão e botões em volta
+function layoutP(){const root=document.documentElement.style;
+ if(!window.PORTRAIT){WRAP.style.transform='';WRAP.style.clipPath='';return}
+ const PH=window.PH||1672,free=PH-1330,oy=Math.round(free>360?free-170:Math.max(16,free/2)),k=941/975;
+ // botões presos embaixo; a mão usa o espaço que sobra entre a barra do jogador e os botões (cartas maiores em celulares compridos)
+ const by=Math.max(oy+1160,PH-175),top=oy+890,room=by-24-top,cw=Math.round(Math.max(172,Math.min(196,room/1.318*.92))),hy=Math.round(top+Math.max(0,(room-cw*1.318)/2)+14);
+ root.setProperty('--oy',oy+'px');root.setProperty('--hy',hy+'px');root.setProperty('--hcw',cw+'px');root.setProperty('--by',by+'px');root.setProperty('--th',(by-12-(oy+870))+'px');
+ WRAP.style.transform=`translate(${(-385*k).toFixed(1)}px,${(oy+150-120*k).toFixed(1)}px) scale(${k.toFixed(4)})`;
+ // espaço sobrando no topo: retrato do oponente, como nos jogos de cartas de celular
+ const op=$('#oppTop'),lk=window.NPC_LOOK&&NPC_LOOK[CUR_NPC];op.style.display=oy>230&&lk?'block':'none';
+ if(lk){op.style.top=Math.max(20,oy-300)+'px';op.querySelector('i').style.cssText=`background:${lk.img} 0 0/${lk.size} no-repeat`;op.querySelector('b').textContent=(NPCS[CUR_NPC]&&NPCS[CUR_NPC].name)||''}WRAP.style.clipPath='inset(118px 312px 168px 385px)';
+ if(typeof D!=='undefined'&&D&&D.view)render()}
+addEventListener('layout',layoutP);
+// mão: área e tamanho das cartas (deitado: bandeja do tabuleiro; em pé: largura toda)
+const cssN=v=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v))||0;
+const HAND=()=>window.PORTRAIT?{x:14,w:913,y:cssN('--hy')||930,cw:cssN('--hcw')||172}:{x:226,w:902,y:738,cw:150};E.RULES.SLOTS=NS;
 const BOARD={pes:'@@A:board5_lab.webp@@',eng:'@@A:board5_eng.webp@@'};
 const CW={e:138,p:150};
 const COL={'127':'#3df07a','007':'#aab8bc','106':'#ff4a44','074':'#aab8bc','043':'#3df07a','049':'#aab8bc','682':'#9aa0a6','3008':'#a49ab8','096':'#9aa0a6','001':'#e5ac30',T074:'#b58cff',
@@ -45,10 +65,10 @@ function cardEl(c,w,cls){ // c = {def, atk?, hp?, maxHp?, sick?, statuses?}
 const slotPos=(side,i,w)=>{const[x,y,sw,sh]=SLOT[side][i];return[x+(sw-w)/2,y+(sh-w*1.318)/2]};
 const unitEl=uid=>document.querySelector(`#fldE .dcard[data-uid="${uid}"],#fldP .dcard[data-uid="${uid}"]`);
 function center(el){if(!el)return[836,470];const w=parseFloat(el.style.getPropertyValue('--w'));return[parseFloat(el.style.left)+w/2,parseFloat(el.style.top)+w*.66]}
-function pop(x,y,t,col,sz){const d=document.createElement('div');d.className='dpop';d.style.left=x+'px';d.style.top=y+'px';d.style.color=col||'#fff';if(sz)d.style.fontSize=sz+'px';d.textContent=t;$('#sceneDuel').appendChild(d);setTimeout(()=>d.remove(),1150)}
-const popAt=(uid,t,col,sz)=>{const[x,y]=center(unitEl(uid));pop(x,y,t,col,sz)};
+function pop(x,y,t,col,sz){const d=document.createElement('div');d.className='dpop';d.style.left=x+'px';d.style.top=y+'px';d.style.color=col||'#fff';if(sz)d.style.fontSize=sz+'px';d.textContent=t;(arguments[5]||$('#sceneDuel')).appendChild(d);setTimeout(()=>d.remove(),1150)}
+const popAt=(uid,t,col,sz)=>{const[x,y]=center(unitEl(uid));pop(x,y,t,col,sz,WRAP)};
 // faíscas do impacto (canvas leve, só durante o golpe)
-function impact(x,y){const c=document.createElement('canvas');c.width=160;c.height=160;c.className='impact';c.style.left=(x-80)+'px';c.style.top=(y-80)+'px';$('#sceneDuel').appendChild(c);
+function impact(x,y){const c=document.createElement('canvas');c.width=160;c.height=160;c.className='impact';c.style.left=(x-80)+'px';c.style.top=(y-80)+'px';WRAP.appendChild(c);
  const g=c.getContext('2d'),P=[];for(let i=0;i<18;i++){const a=Math.random()*6.283,v=120+Math.random()*260;P.push({x:80,y:80,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.22+Math.random()*.25})}
  let t0=performance.now();(function f(now){const t=(now-t0)/1000;g.clearRect(0,0,160,160);
   g.globalAlpha=Math.max(0,1-t*5);g.fillStyle='#fff6d0';g.beginPath();g.arc(80,80,10+t*120,0,6.283);g.fill();
@@ -83,24 +103,25 @@ let PREV=new Map(),FIRST=true;
 function render(){const V=D.view;if(!V)return;
  // memória curta: a carta some da mão um evento antes de aparecer na mesa, então guarda a última posição por 2 s
  const now=performance.now();for(const[k,v]of PREV)if(now-v.at>2000)PREV.delete(k);
- document.querySelectorAll('#fldE .dcard,#fldP .dcard,#handL .dcard').forEach(e=>{if(e.dataset.uid&&!e.classList.contains('die'))PREV.set(e.dataset.uid,{l:parseFloat(e.style.left),t:parseFloat(e.style.top),w:parseFloat(e.style.getPropertyValue('--w')),hand:e.classList.contains('hd'),at:now})});
+ document.querySelectorAll('#fldE .dcard,#fldP .dcard,#handL .dcard').forEach(e=>{if(e.dataset.uid&&!e.classList.contains('die')){const r=e.getBoundingClientRect(),w=parseFloat(e.style.getPropertyValue('--w'));PREV.set(e.dataset.uid,{rl:r.left,rt:r.top,rw:r.width,l:parseFloat(e.style.left),t:parseFloat(e.style.top),w,at:now})}});
  ['#fldE','#fldP','#handL'].forEach(s=>$(s).innerHTML='');
  for(const side of['e','p'])V.sides[side].field.forEach((u,i)=>{if(!u)return;const w=CW[side],el=cardEl(u,w,u.sick&&side==='p'?'sick':'');const[l,t]=slotPos(side,i,w);el.style.left=l+'px';el.style.top=t+'px';
   if(side==='p'&&live()&&!u.sick&&!E.isBlocked(S,E.findUnit(S,u.uid)?.unit||u))el.classList.add('can');
   if(D.tgt&&D.tgt.includes(u.uid))el.classList.add(D.picked&&D.picked.includes(u.uid)?'selc':'tg');
   el.addEventListener('mouseenter',()=>preview(u));el.addEventListener('mouseleave',()=>preview(null));
   el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el);glide(el,u.uid,l,t,w,side==='e'?'inE':'inP')});
- const hand=V.sides.p.hand,n=hand.length,step=n>1?Math.min(172,(902-190)/(n-1)):0,total=(n-1)*step+150,x0=226+(902-total)/2,pcNow=V.sides.p.pc;
- hand.forEach((c,i)=>{const el=cardEl(c,150,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top='738px';
+ const HD=HAND(),hand=V.sides.p.hand,n=hand.length,step=n>1?Math.min(HD.cw+22,(HD.w-HD.cw-40)/(n-1)):0,total=(n-1)*step+HD.cw,x0=HD.x+(HD.w-total)/2,pcNow=V.sides.p.pc;
+ hand.forEach((c,i)=>{const el=cardEl(c,HD.cw,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top=HD.y+'px';
   const ok=live()&&(d.special||pcNow>=d.cost&&V.sides.p.field.some(x=>!x));if(!ok)el.classList.add('nope');if(d.special)el.classList.add('gold');if(!d.special&&pcNow<d.cost)el.querySelector('.cost').classList.add('lo');
   if(D.sel===c.uid)el.classList.add('selc');
   el.addEventListener('mouseenter',()=>{preview(c);setGhost(d.risk)});el.addEventListener('mouseleave',()=>{preview(null);setGhost(0)});
-  el.addEventListener('click',e=>{e.stopPropagation();onHand(c)});$('#handL').appendChild(el);glide(el,c.uid,x0+i*step,738,150,'draw')});
+  el.addEventListener('click',e=>{e.stopPropagation();onHand(c)});$('#handL').appendChild(el);glide(el,c.uid,x0+i*step,HD.y,HD.cw,'draw')});
  FIRST=false;ui();requestAnimationFrame(()=>{const mob=window.Mobile&&Mobile.on();if(mob&&D.sel){const c=D.view.sides.p.hand.find(x=>x.uid===D.sel);if(c){preview(c);return}}if($('#prev').classList.contains('on')&&(mob||!document.querySelector('.dcard:hover')))preview(null)})}
 function glide(el,uid,l,t,w,enter){const o=PREV.get(String(uid));
  if(!o){if(!FIRST||enter!=='draw'){el.classList.add(enter);el.addEventListener('animationend',()=>el.classList.remove(enter),{once:true})}return}
- if(Math.abs(o.l-l)<.5&&Math.abs(o.t-t)<.5&&Math.abs(o.w-w)<.5)return;
- const k=o.w/w;el.style.transition='none';el.style.transformOrigin='0 0';el.style.transform=`translate(${o.l-l}px,${o.t-t}px) scale(${k})`;
+ el.style.transition='none';const r=el.getBoundingClientRect();if(!r.width)return;const u=r.width/w;   // px de tela por unidade do contêiner
+ if(Math.abs(o.rl-r.left)<1&&Math.abs(o.rt-r.top)<1&&Math.abs(o.rw-r.width)<1){el.style.transition='';return}
+ const k=o.rw/r.width;el.style.transformOrigin='0 0';el.style.transform=`translate(${(o.rl-r.left)/u}px,${(o.rt-r.top)/u}px) scale(${k})`;
  el.classList.add('glide');void el.offsetWidth;el.style.transition='';el.style.transform='';
  setTimeout(()=>{el.classList.remove('glide');el.style.transformOrigin=''},420)}
 let ghost=0;function setGhost(n){ghost=n;if(D&&D.view)ui()}
@@ -127,8 +148,8 @@ function clearMode(){D.mode=null;D.sel=null;D.tgt=null;D.pend=null;D.picked=null
 function onHand(c){if(!live())return;const d=DEF[c.def];
  if(d.special){use001Ask(c);return}
  if(T&&!(T.step.wait==='play'&&c.def===T.step.def)){tutDeny();return}
- if(S.sides.p.pc<d.cost){pop(836,720,'PC INSUFICIENTE','#ff8a6a',54);sDeny();return}
- if(!S.sides.p.field.some(x=>!x)){pop(836,720,'SEM ESPAÇO','#ff8a6a',54);sDeny();return}
+ if(S.sides.p.pc<d.cost){pop(CX(),720,'PC INSUFICIENTE','#ff8a6a',54);sDeny();return}
+ if(!S.sides.p.field.some(x=>!x)){pop(CX(),720,'SEM ESPAÇO','#ff8a6a',54);sDeny();return}
  if(D.sel===c.uid){clearMode();return}
  D.mode='play';D.sel=c.uid;D.tgt=null;const after=S.sides.p.rr+d.risk;
  D.hint=d.risk?`Escolha uma coluna livre — risco: +${d.risk} RR (${S.sides.p.rr} → ${Math.min(10,after)})${after>=10?'  ⚠ RUPTURA!':''}`:'Escolha uma coluna livre no seu lado do tabuleiro';sClick();render()}
@@ -154,7 +175,7 @@ async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();con
  if(!S.winner&&S.active==='e')await runAI(TG);
  if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);scryAsk();return true}
 async function runAI(TG){while(!S.winner&&S.active==='e'&&TG===G){await sleep(260);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
-function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(1500,500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
+function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(window.PORTRAIT?700:1500,window.PORTRAIT?+getComputedStyle(document.documentElement).getPropertyValue('--by').replace('px','')||1200:500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
 function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
 
 /* ---------- Autorização de Arquivo (bônus da Rebeca): escolher 1 das 2 cartas do topo ---------- */
@@ -228,10 +249,10 @@ async function playEvents(evs,T){
   case 'TURN_STARTED':setView();await banner(ev.side==='p'?'SEU TURNO':'TURNO INIMIGO',`PC máx. ${ev.pcMax}`,820);break;
   case 'CARD_DRAWN':setView();tone(520,.05,'triangle',.05);await sleep(me?260:140);break;
   case 'DRAW_BLOCKED':setView();pop(me?836:836,me?720:300,'MÃO CHEIA','#ffb14a',50);await sleep(450);break;
-  case 'DRAW_EMPTY':setView();pop(836,me?700:300,'BARALHO VAZIO','#ffb14a',50);await sleep(500);break;
+  case 'DRAW_EMPTY':setView();pop(CX(),me?700:300,'BARALHO VAZIO','#ffb14a',50);await sleep(500);break;
   case 'OVERTIME':{setView();if(!D.otShown){D.otShown=1;await banner('COLAPSO DA CONTENÇÃO','A partida se arrastou: dano crescente a cada turno',1300)}break}
   case 'BONUS_PC':setView();break;
-  case 'FATIGUE':setView();pop(836,me?700:300,'FADIGA −'+ev.amount,'#ff5a56',58);await sleep(600);break;
+  case 'FATIGUE':setView();pop(CX(),me?700:300,'FADIGA −'+ev.amount,'#ff5a56',58);await sleep(600);break;
   case 'PC_SPENT':setView();if(me){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
   case 'CARD_PLAYED':setView();tone(220,.12,'triangle',.08,330);await sleep(420);break;
   case 'RISK_CHANGED':{setView();const r=$(me?'#rrP':'#rrE');r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');const g=ev.delta>0;
@@ -268,7 +289,7 @@ async function playEvents(evs,T){
   case 'COPY_ENDED':setView();break;
   case 'BREACH_TRIGGERED':{setView();const s=$('#sceneDuel');s.classList.add('breach');UI.flash();shake();tone(90,.8,'sawtooth',.12,40);
    {const bd=ev.def&&DEF[ev.def];await banner('RUPTURA DE CONTENÇÃO',bd&&bd.breach?bd.breach.name+' — '+bd.name+' fora de controle':'Falha operacional',1500)}s.classList.remove('breach');break}
-  case 'BREACH_GENERIC':setView();pop(836,me?700:300,'−2 PC','#ff5a56',56);await sleep(500);break;
+  case 'BREACH_GENERIC':setView();pop(CX(),me?700:300,'−2 PC','#ff5a56',56);await sleep(500);break;
   case 'TURN_ENDED':setView();break;
   case 'MATCH_FINISHED':setView();finish(ev.winner==='p');break;
   default:setView()}}
@@ -302,7 +323,7 @@ const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,l
    for(let i=tubes.P.length-1;i>=0;i--){const p=tubes.P[i];p.t+=dt;p.y-=p.v*dt;if(p.y<28){tubes.P.splice(i,1);continue}g.globalAlpha=.75;g.fillStyle='#bfe8ff';g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}}
  function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(tick)}
  setInterval(()=>{if(scene==='duel')start()},500);place('pes');return{place,start}})();
-function newGame(tut){setBoard();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
+function newGame(tut){setBoard();layoutP();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
  const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,scry:PERKS().scry?{p:true}:undefined,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op&&op.bonus?{p:op.bonus}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
  $('#dResult').classList.remove('on');preview(null);D.view=E.snap(S);ui0();render();
  const evs=E.start(S);(async()=>{await banner(first==='p'?'VOCÊ COMEÇA':'OPONENTE COMEÇA',`Você começa com ${S.sides.p.hp} PV · `+(first==='p'?'você joga o 1º turno com 1 PC':'quem joga em segundo ganha +2 PV'),1100);if(TG!==G)return;
@@ -350,7 +371,7 @@ function tutNext(){if(!T||T.step.wait)return;sClick();if(T.step.last){tutEnd();r
 function tutAfter(a){if(!T||!T.step.wait)return;const st=T.step;
  const ok=(st.wait==='play'&&a.type==='PLAY'&&a.def===st.def)||(st.wait==='end'&&a.type==='END_TURN')||(st.wait==='protocol'&&a.type==='PROTOCOL');
  if(ok){T.i++;tutShow()}}
-function tutDeny(){sDeny();pop(836,470,'SIGA A PESQUISADORA','#ffd36a',48)}
+function tutDeny(){sDeny();pop(CX(),470,'SIGA A PESQUISADORA','#ffd36a',48)}
 function tutEnd(){T=null;S.profiles.e='defensive';try{SAVE.tutDone=true;persist()}catch(e){}$('#coach').classList.add('hid');$('#tutRing').style.display='none';clearInterval(typeTm);render()}
 function tutOpp(){const e=S.sides.e;if(e.turns===1&&!e.field[2]){const c=e.hand.find(x=>x.def==='127');if(c&&E.canPlay(S,'e',c.uid,2).ok)return{type:'PLAY',side:'e',uid:c.uid,slot:2}}return{type:'END_TURN',side:'e'}}
 function newTutorial(){setBoard();G++;const TG=G;
@@ -379,11 +400,11 @@ $('#btnEnd').addEventListener('click',()=>{audio();clearForecast();if(S)endTurn(
 function clearForecast(){document.querySelectorAll('.fcast').forEach(x=>x.remove())}
 function forecast(){clearForecast();if(!live())return;const pv=E.previewCombat(S,'p'),agg={};
  for(const a of pv.attacks){if(a.target==null)continue;const k=a.target;agg[k]=agg[k]||{d:0,kill:false,prot:false};agg[k].d+=a.dmg;agg[k].kill=a.kills;agg[k].prot=agg[k].prot||a.prot}
- for(const uid in agg){const g=agg[uid],el=unitEl(+uid);if(!el)continue;const[x,y]=center(el),d=document.createElement('div');d.className='fcast';d.textContent=(g.kill?'☠ ':'')+'−'+g.d+(g.prot?' (fica 1)':'');d.style.left=x+'px';d.style.top=y+'px';$('#sceneDuel').appendChild(d)}
- for(const a of pv.attacks){if(a.target!=null)continue;const d=document.createElement('div');d.className='fcast face';d.textContent='−'+a.dmg+' PV';d.style.left=(SLOT.e[a.slot][0]+SLOT.e[a.slot][2]/2)+'px';d.style.top=(SLOT.e[a.slot][1]+SLOT.e[a.slot][3]/2)+'px';$('#sceneDuel').appendChild(d)}}
+ for(const uid in agg){const g=agg[uid],el=unitEl(+uid);if(!el)continue;const[x,y]=center(el),d=document.createElement('div');d.className='fcast';d.textContent=(g.kill?'☠ ':'')+'−'+g.d+(g.prot?' (fica 1)':'');d.style.left=x+'px';d.style.top=y+'px';WRAP.appendChild(d)}
+ for(const a of pv.attacks){if(a.target!=null)continue;const d=document.createElement('div');d.className='fcast face';d.textContent='−'+a.dmg+' PV';d.style.left=(SLOT.e[a.slot][0]+SLOT.e[a.slot][2]/2)+'px';d.style.top=(SLOT.e[a.slot][1]+SLOT.e[a.slot][3]/2)+'px';WRAP.appendChild(d)}}
 $('#btnEnd').addEventListener('mouseenter',forecast);$('#btnEnd').addEventListener('mouseleave',clearForecast);
 $('#sceneDuel').addEventListener('contextmenu',e=>{e.preventDefault();if(S&&(D.mode||D.sel))clearMode()});
-function speedToggle(){SPD=SPD===1?2:1;try{localStorage.setItem('scp-duel-speed',SPD)}catch(e){}pop(836,470,'VELOCIDADE '+SPD+'×','#ffd36a',52)}
+function speedToggle(){SPD=SPD===1?2:1;try{localStorage.setItem('scp-duel-speed',SPD)}catch(e){}pop(CX(),470,'VELOCIDADE '+SPD+'×','#ffd36a',52)}
 $('#sceneDuel').addEventListener('click',e=>{if(S&&(D.mode||D.sel)&&!e.target.closest('.dcard,.slotHit,.hot'))clearMode()});
 function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// DUELO DE TESTE</div><p class="dim" style="text-align:center">ENTER encerra o turno · Q contenção de emergência · F velocidade 1×/2×<br>ESC ou botão direito cancela a seleção</p><div class="act col"><button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="dq">DESISTIR E SAIR</button></div>`,'dpause');
  $('#x').onclick=()=>UI.close(true);$('#dq').onclick=()=>{UI.close();G++;T=null;go(NPC_().room,'back')}}
