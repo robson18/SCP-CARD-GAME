@@ -1,11 +1,16 @@
 const E=require('../src/engine.js'),assert=require('assert');
-E.RULES.SECOND_HP=0; // testes antigos supõem PV iguais; a regra do 2º jogador tem teste próprio no fim
+E.RULES.SECOND_HP=0;E.RULES.SECOND_EXTRA_CARDS=0; // testes antigos supõem PV iguais; a regra do 2º jogador tem teste próprio no fim
 let pass=0;const T=(n,f)=>{try{f();pass++;console.log('✔',n)}catch(e){console.log('✘',n,'\n  ',e.message);process.exitCode=1}};
 const fresh=(o)=>{const S=E.create(Object.assign({seed:5,decks:{p:Array(20).fill('127'),e:Array(20).fill('127')}},o||{}));E.start(S);S.sides.p.hand.length=0;S.sides.e.hand.length=0;return S};
 const give=(S,side,def)=>{const c={uid:++S.uid,def};S.sides[side].hand.push(c);return c.uid};
 const put=(S,side,slot,def,sick=false)=>{const u={uid:++S.uid,def,atk:E.DEFS[def].atk,hp:E.DEFS[def].hp,maxHp:E.DEFS[def].hp,sick,owner:side,statuses:[],bonus:{}};S.sides[side].field[slot]=u;return u};
 const D=(S,a)=>E.dispatch(S,a);
 const endBoth=S=>{D(S,{type:'END_TURN'});D(S,{type:'END_TURN'})};
+// ---- testes das habilidades antigas (v0.16): rodam com os dados antigos das cartas, para garantir que o código legado continua funcionando ----
+const LEG=require('./legacy_defs.json'),NOWD={},NOWT=Object.assign({},E.TARGETED);
+for(const k in LEG.defs){const d=E.DEFS[k];NOWD[k]={cls:d.cls,cost:d.cost,atk:d.atk,hp:d.hp,risk:d.risk,kw:d.kw};Object.assign(d,LEG.defs[k])}
+for(const k in E.TARGETED)delete E.TARGETED[k];for(const k of LEG.targeted)E.TARGETED[k]=1;
+function restoreNew(){for(const k in NOWD)Object.assign(E.DEFS[k],NOWD[k]);for(const k in E.TARGETED)delete E.TARGETED[k];Object.assign(E.TARGETED,NOWT)}
 
 T('PC: 2 no turno 1, +1 por turno, teto 5',()=>{const S=fresh();assert.equal(S.sides.p.pcMax,2);const seq=[];for(let i=0;i<9;i++){endBoth(S);seq.push(S.sides.p.pcMax)}assert.deepEqual(seq,[3,4,5,5,5,5,5,5,5])});
 T('1. jogar carta com PC suficientes',()=>{const S=fresh();S.sides.p.pc=2;const u=give(S,'p','127');const r=D(S,{type:'PLAY',uid:u,slot:0});assert(r.ok);assert.equal(S.sides.p.pc,0);assert.equal(S.sides.p.field[0].def,'127');assert(r.events.some(e=>e.type==='CARD_PLAYED')&&r.events.some(e=>e.type==='PC_SPENT'))});
@@ -142,4 +147,47 @@ T('Autorização de Arquivo: escolhe 1 das 2 do topo; a outra vai para o fundo',
  assert(E.dispatch(S,{type:'SCRY',uid:902}).ok);assert.equal(S.phase,'plan');assert(S.sides.p.hand.some(c=>c.uid===902));assert.deepEqual(S.sides.p.deck.map(c=>c.uid),[903,901])});
 T('Autorização: só na compra do turno; com 1 carta no baralho compra normal; oponente nunca recebe',()=>{const S=E.create({seed:9,scry:{p:true},first:'e'});E.start(S);S.sides.p.deck=[{uid:950,def:'127'}];E.dispatch(S,{type:'END_TURN'});
  assert.equal(S.phase,'plan');assert(S.sides.p.hand.some(c=>c.uid===950));E.dispatch(S,{type:'END_TURN'});assert(!S.scryOffer||S.scryOffer.side==='p')});
+
+// =================== BIBLIOTECA NOVA: 12 palavras-chave por classe ===================
+restoreNew();
+const kw=(def,k)=>E.DEFS[def].kw.find(e=>e.k===k);
+T('classes: cada carta usa só palavras-chave da própria classe (borda verde/cinza/vermelha)',()=>{
+ const BORDA={'043':'safe','054':'safe','088':'safe','127':'safe','138':'safe','060':'keter','106':'keter'};
+ for(const k in E.DEFS){const d=E.DEFS[k];if(d.token||d.special)continue;assert.equal(d.cls,BORDA[k]||'euclid',k);for(const e of d.kw)assert(E.CLASS_KW[d.cls].includes(e.k),k+' '+e.k)}});
+T('texto: cada palavra-chave tem um único texto, só o número muda',()=>{const seen={};for(const k in E.DEFS){const d=E.DEFS[k];if(!d.kw||d.special)continue;d.kw.forEach((e,i)=>{const t=d.lines[i].replace(/\d+/g,'X');if(seen[e.k])assert.equal(seen[e.k],t);seen[e.k]=t})}});
+T('Regeneração X: recupera X no fim do próprio turno, até o máximo',()=>{const S=fresh();const u=put(S,'p',0,'088');u.hp=2;S.sides.e.hp=999;D(S,{type:'END_TURN'});assert.equal(u.hp,2+kw('088','regeneracao').n);u.hp=u.maxHp;D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(u.hp,u.maxHp)});
+T('Proteção X: reduz cada dano em X, nunca negativo',()=>{const P=kw('054','protecao').n;const S=fresh();const g=put(S,'e',0,'054');g.hp=g.maxHp=20;const a=put(S,'p',0,'127');a.atk=3;D(S,{type:'END_TURN'});assert.equal(g.hp,20-(3-P));
+ const S2=fresh();const g2=put(S2,'e',0,'054');const w=put(S2,'p',0,'158');w.atk=P;D(S2,{type:'END_TURN'});assert.equal(g2.hp,g2.maxHp)});
+T('Cura X: ao entrar, cura o aliado mais ferido, sem passar do máximo',()=>{const S=fresh();S.sides.p.pc=9;const a=put(S,'p',0,'138');a.hp=7;const b=put(S,'p',1,'088');b.hp=3;D(S,{type:'PLAY',uid:give(S,'p','127'),slot:2});assert.equal(b.hp,5);assert.equal(a.hp,7);
+ const S2=fresh();S2.sides.p.pc=9;const c=put(S2,'p',0,'138');c.hp=c.maxHp-1;D(S2,{type:'PLAY',uid:give(S2,'p','127'),slot:2});assert.equal(c.hp,c.maxHp)});
+T('Reforço X: +X Vida e Vida máx. ao aliado mais forte; sem aliado não faz nada',()=>{const S=fresh();S.sides.p.pc=9;const a=put(S,'p',0,'008'),b=put(S,'p',1,'088');D(S,{type:'PLAY',uid:give(S,'p','043'),slot:2});assert.equal(b.maxHp,9);assert.equal(b.hp,9);assert.equal(a.maxHp,4);
+ const S2=fresh();S2.sides.p.pc=9;const r=D(S2,{type:'PLAY',uid:give(S2,'p','043'),slot:2});assert(r.ok);assert.equal(S2.sides.p.field[2].maxHp,5)});
+T('Veneno X: aplica ao causar dano; 1 de dano por acúmulo no início do turno do dono; perde 1; máximo 5',()=>{const S=fresh();const v=put(S,'p',0,'049');v.atk=3;const V=kw('049','veneno').n;const t=put(S,'e',0,'054');t.hp=t.maxHp=99;D(S,{type:'END_TURN'});const P=kw('054','protecao').n;
+ assert.equal(t.statuses.find(x=>x.type==='poison').n,V-1,'aplicados, 1 já consumido no início do turno do dono');assert.equal(t.hp,99-(3-P)-(V-P),'golpe e veneno, cada um reduzido pela Proteção');
+ t.atk=0;v.hp=v.maxHp=99;let mx=0;for(let i=0;i<8;i++){endBoth(S);const st=t.statuses.find(x=>x.type==='poison');mx=Math.max(mx,st?st.n:0)}assert(mx<=5&&mx>=3,'acumula até o limite: '+mx)});
+T('Veneno: não aplica se o alvo morreu e não envenena o jogador',()=>{const S=fresh();put(S,'p',0,'049');const t=put(S,'e',0,'127');t.hp=2;D(S,{type:'END_TURN'});assert.equal(S.sides.e.field[0],null);const S2=fresh();const v2=put(S2,'p',0,'049');D(S2,{type:'END_TURN'});assert.equal(S2.sides.e.hp,20-v2.atk)});
+T('Enfraquecer X: alvo perde X de ATQ (mínimo 0) até o início do próximo turno de quem jogou',()=>{const W=kw('119','enfraquecer').n;const S=fresh();S.sides.p.pc=9;const t=put(S,'e',0,'082');t.atk=6;const r=D(S,{type:'PLAY',uid:give(S,'p','119'),slot:3,target:t.uid});assert(r.ok);
+ assert.equal(E.atkOf(t),6-W);assert.equal(E.snap(S).sides.e.field[0].atk,6-W);D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(S.sides.p.hp,20-(6-W),'oponente ataca com ATQ reduzido');assert.equal(E.atkOf(t),6,'expira no início do turno de quem jogou');
+ const S2=fresh();S2.sides.p.pc=9;const z=put(S2,'e',0,'158');z.atk=1;D(S2,{type:'PLAY',uid:give(S2,'p','119'),slot:3,target:z.uid});assert.equal(E.atkOf(z),0)});
+T('Enfraquecer/Silenciar pedem alvo inimigo; alvo inválido é recusado',()=>{const S=fresh();S.sides.p.pc=9;put(S,'p',0,'127');const r=D(S,{type:'PLAY',uid:give(S,'p','119'),slot:3,target:S.sides.p.field[0].uid});assert.equal(r.reason,'BAD_TARGET');assert(E.TARGETED['119']&&E.TARGETED['072']&&!E.TARGETED['106'])});
+T('Drenar X: cura a si mesma ao causar dano de combate (em unidade ou no jogador)',()=>{const R=kw('007','drenar').n;const S=fresh();const d=put(S,'p',0,'007');d.hp=1;D(S,{type:'END_TURN'});assert.equal(d.hp,1+R);
+ const t=put(S,'e',1,'138');t.hp=99;t.atk=0;const d2=put(S,'p',1,'007');d2.hp=d2.maxHp-1;D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(d2.hp,d2.maxHp,'não passa do máximo')});
+T('Silenciar: tira as habilidades até o início do próximo turno de quem jogou',()=>{const S=fresh();S.sides.p.pc=9;const g=put(S,'e',0,'054');D(S,{type:'PLAY',uid:give(S,'p','072'),slot:3,target:g.uid});assert(E.silenced(g));
+ put(S,'p',0,'127');D(S,{type:'END_TURN'});assert.equal(g.hp,2,'sem Proteção');assert(E.silenced(g));D(S,{type:'END_TURN'});assert(!E.silenced(g))});
+T('Fúria X: +X ATQ com metade da Vida ou menos',()=>{const F=kw('060','furia_x').n;const S=fresh();const f=put(S,'p',0,'060');f.atk=5;f.hp=f.maxHp=7;assert.equal(E.atkOf(f),5);f.hp=4;assert.equal(E.atkOf(f),5);f.hp=3;assert.equal(E.atkOf(f),5+F);D(S,{type:'END_TURN'});assert.equal(S.sides.e.hp,20-5-F)});
+T('Devastar X: dano nas colunas ao lado do alvo (também atacando o jogador)',()=>{const S=fresh();put(S,'p',2,'060');const a=put(S,'e',1,'008'),b=put(S,'e',2,'138'),c=put(S,'e',3,'008'),d=put(S,'e',0,'008');D(S,{type:'END_TURN'});
+ assert.equal(a.hp,3);assert.equal(c.hp,3);assert.equal(d.hp,4);const S2=fresh();const f2=put(S2,'p',2,'060');const x=put(S2,'e',1,'008');D(S2,{type:'END_TURN'});assert.equal(x.hp,3);assert.equal(S2.sides.e.hp,20-f2.atk)});
+T('Retaliação X: atacante sofre X se o alvo sobreviver; sem recursão; não reage a Devastar',()=>{const X=kw('106','retaliacao').n;const S=fresh();const a=put(S,'p',0,'082');const r=put(S,'e',0,'106');r.hp=99;D(S,{type:'END_TURN'});assert.equal(a.hp,a.maxHp-X);
+ const S2=fresh();const a2=put(S2,'p',0,'082');a2.atk=50;put(S2,'e',0,'106');D(S2,{type:'END_TURN'});assert.equal(a2.hp,a2.maxHp,'alvo morreu: sem retaliação');
+ const S3=fresh();const x=put(S3,'p',0,'106');x.hp=x.maxHp=99;x.atk=4;const y=put(S3,'e',0,'106');y.hp=y.maxHp=99;D(S3,{type:'END_TURN'});assert.equal(x.hp,99-X,'uma retaliação, sem resposta à resposta');assert.equal(y.hp,95,'4 de ataque, sem Execução (alvo cheio)');
+ const S4=fresh();const dv=put(S4,'p',1,'060');const z=put(S4,'e',0,'106');z.hp=99;D(S4,{type:'END_TURN'});assert.equal(dv.hp,dv.maxHp)});
+T('Execução X: +X de dano contra inimigo ferido',()=>{const X=kw('106','execucao').n,P=kw('138','protecao').n;const S=fresh();const e=put(S,'p',0,'106');e.atk=4;const t=put(S,'e',0,'138');t.maxHp=99;t.hp=50;D(S,{type:'END_TURN'});assert.equal(t.hp,50-(4+X-P));
+ const S2=fresh();const e2=put(S2,'p',0,'106');e2.atk=4;const u=put(S2,'e',0,'138');u.maxHp=u.hp=99;D(S2,{type:'END_TURN'});assert.equal(u.hp,99-(4-P))});
+T('prévia do combate bate com o resultado (Proteção, Execução, Devastar, Fúria, Enfraquecer)',()=>{for(let seed=1;seed<=300;seed++){const S=E.create({seed});E.start(S);let g=0;
+ while(!S.winner&&g++<200){if(S.phase==='plan'){const pv=E.previewCombat(S,S.active),foe=S.sides[E.other(S.active)],h0=foe.hp;const a=E.aiChoose(S,S.active);if(a.type==='END_TURN'){const r=E.dispatch(S,a);
+  const face=r.events.filter(e=>e.type==='PLAYER_DAMAGED'&&e.reason==='attack').reduce((s,e)=>s+e.amount,0);if(!S.winner||face<pv.face)assert(face===pv.face||S.winner,'seed '+seed+' face '+face+' != '+pv.face)}else E.dispatch(S,a)}else E.dispatch(S,E.aiChoose(S,S.active))}}});
+T('cartas novas: IA nunca executa ação inválida (200 partidas)',()=>{let bad=0,fin=0;for(const pr of['defensive','aggressive','unstable'])for(let seed=1;seed<=70;seed++){const S=E.create({seed,profiles:{p:pr,e:pr==='aggressive'?'defensive':pr==='defensive'?'unstable':'aggressive'}});E.start(S);let g=0;
+ while(!S.winner&&g++<400){const a=E.aiChoose(S,S.active);const legal=E.legalActions(S,S.active);if(!legal.some(l=>JSON.stringify(l)===JSON.stringify(a)))bad++;const r=E.dispatch(S,a);if(!r.ok)bad++}
+ if(S.winner)fin++}assert.equal(bad,0);assert(fin>=190,'terminam: '+fin)});
+T('cartas novas: equilíbrio: quem começa vence entre 36% e 64% (IA simples; com o robô esperto dá ~50%)',()=>{let f=0,N=600;for(let g=0;g<N;g++){const pr=['defensive','aggressive','unstable'];const S=E.create({seed:123000+g,first:g%2?'p':'e',profiles:{p:pr[g%3],e:pr[(g+1)%3]}});E.start(S);while(!S.winner)E.dispatch(S,E.aiChoose(S,S.active));if(S.winner===S.first)f++}const r=f/N;console.log('   1º vence',(r*100).toFixed(1)+'%');assert(r>.36&&r<.64)});
 console.log(pass+' testes ok');

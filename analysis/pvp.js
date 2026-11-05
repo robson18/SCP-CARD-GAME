@@ -20,7 +20,7 @@ if(PART==='cards'){const N=Math.round(8000*K),inc={},pl={},cop={};let first=0;co
  out.cards={N,first:first/N,median:len[N>>1],rows:C.map(d=>({id:d,wrDeck:inc[d].w/inc[d].n,wrPlayed:pl[d].w/pl[d].n,playRate:pl[d].n/inc[d].n,cop:cop[d].map(x=>x.n?x.w/x.n:null),n:inc[d].n}))}}
 if(PART==='ablate'){ // cada carta: lado A com a habilidade, lado B com a mesma carta sem habilidade (mesmos atributos), mesmo baralho
  const N=Math.round(600*K),rows=[];
- for(const id of C){const vid='V'+id;E.DEFS[vid]=Object.assign({},E.DEFS[id],{id:vid,ability:null});let w=0;
+ for(const id of C){const vid='V'+id;E.DEFS[vid]=Object.assign({},E.DEFS[id],{id:vid,ability:null,kw:[]});let w=0;
   for(let g=0;g<N;g++){const r=mul(g*13+7+id.length);const base=rdeck(r,C.filter(x=>x!==id),[id,id,id]);const dv=base.map(x=>x===id?vid:x);
    const pSide=g%2?'p':'e';const dp=pSide==='p'?base:dv,de=pSide==='p'?dv:base;const {S}=play(dp,de,5e6+g,g%4<2?'p':'e');if(S.winner===pSide)w++}
   rows.push({id,abilityWin:w/N});delete E.DEFS[vid];log('ablate',id,(w/N).toFixed(3))}
@@ -41,11 +41,11 @@ if(PART==='meta'){ // evolução de baralhos: população de 24, 18 gerações, 
  out.meta={hist,freq:Object.fromEntries(C.map(c=>[c,(freq[c]||0)/(P*20)])),final,pop}}
 if(PART==='arch'){ // arquétipos montados à mão
  const A={
-  'Agressivo':['127','127','127','008','008','008','088','088','096','096','082','082','075','075','049','049','049','072','072','158'],
-  'Muralha':['054','054','054','3008','3008','3008','138','138','138','007','007','007','119','119','043','043','158','158','682','682'],
-  'Keter':['106','106','106','060','060','060','682','682','682','096','096','127','127','049','049','007','007','054','054','119'],
-  'Fichas':['074','074','074','088','088','088','008','008','008','3008','3008','043','043','127','127','007','007','049','049','158'],
-  'Controle':['158','158','072','072','072','119','119','119','106','106','049','049','049','054','054','3008','3008','127','127','682'],
+  'Safe':['127','127','127','043','043','043','054','054','054','088','088','088','138','138','138','007','007','072','072','119'],
+  'Veneno':['008','008','008','049','049','049','075','075','075','119','119','074','074','127','127','054','054','138','138','072'],
+  'Drenar':['007','007','007','082','082','082','096','096','682','682','682','127','127','054','054','008','008','072','072','138'],
+  'Controle':['158','158','158','072','072','072','119','119','119','074','074','074','3008','3008','054','054','138','138','127','127'],
+  'Keter':['106','106','106','060','060','060','682','682','096','096','127','127','008','008','049','049','007','007','054','054'],
   'Inicial':E.DECK_TEST.slice()};
  const names=Object.keys(A),N=Math.round(300*K),mat=[];
  for(let i=0;i<names.length;i++)for(let j=0;j<names.length;j++){if(i===j)continue;if(j<i){const m=mat.find(x=>x.a===names[j]&&x.b===names[i]);mat.push({a:names[i],b:names[j],wr:1-m.wr});continue}

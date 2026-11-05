@@ -1,6 +1,14 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.17',d:'05/11/2026',t:'Habilidades por classe',i:[
+  'Todas as habilidades foram refeitas. Cada classe tem 4 palavras-chave, e a classe de cada carta segue a cor da borda.',
+  'Safe (verde): Regeneração, Proteção, Cura e Reforço.',
+  'Euclid (cinza): Veneno, Enfraquecer, Drenar e Silenciar.',
+  'Keter (vermelho): Fúria, Devastar, Retaliação e Execução.',
+  'Custos e atributos de todas as cartas reajustados com milhares de partidas simuladas.',
+  'Quem joga em segundo agora também começa com 1 carta a mais na mão.',
+  'Novos marcadores no duelo: ☠ para Veneno e − para Ataque enfraquecido.']},
  {v:'0.16.1',d:'04/11/2026',t:'Fonte nova',i:[
   'Nova fonte em todo o jogo: Jersey 15 nos textos e Jersey 10 nos títulos, mais original e fácil de ler.',
   'Fontes de The Soft Type Project, licença SIL OFL 1.1.']},
