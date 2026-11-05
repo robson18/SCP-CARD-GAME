@@ -1,6 +1,13 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.23',d:'05/11/2026',t:'Duelo mais fluido e mesa viva',i:[
+  'As cartas deslizam da mão até a mesa e reorganizam a mão suavemente, sem sumir e reaparecer.',
+  'Cartas compradas chegam voando do baralho; cartas inimigas descem na mesa.',
+  'Ataques com preparo, investida e volta; o alvo pisca e é empurrado, com faíscas no impacto.',
+  'Números de dano, faixas de turno, tremor e destruição com movimento suave.',
+  'Mesa com vida: luminária acesa que às vezes falha, monitor com varredura, sirene vermelha girando, luzes do painel piscando, vapor das canecas, poeira na luz e bolhas nos tubos de ensaio.',
+  'Os efeitos da mesa seguem a opção Efeitos das configurações.']},
  {v:'0.22.1',d:'05/11/2026',t:'Correção da respiração',i:[
   'A respiração não abre mais uma linha cortando o agente no meio do corpo.']},
  {v:'0.22',d:'05/11/2026',t:'Agente com vida',i:[

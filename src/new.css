@@ -48,7 +48,8 @@
 .pv.tg{cursor:crosshair;animation:pvTg .45s infinite alternate}
 @keyframes pvTg{from{box-shadow:inset 0 0 0 2px #e4474e,0 0 6px #ff5050}to{box-shadow:inset 0 0 0 2px #ffd0d0,0 0 26px 6px #ff3030}}
 .pv.bump{animation:pvB .35s}
-@keyframes pvB{30%{transform:scale(1.28);background:#ff5a5a}}
+@keyframes pvB{0%{transform:none}25%{transform:scale(1.3);background:#ff6a6a}60%{transform:scale(.96)}100%{transform:none}}
+.pv.bump{animation-timing-function:cubic-bezier(.2,.8,.3,1)}
 #pcBox{left:1157px;top:810px;width:180px;height:54px;z-index:5;box-sizing:border-box;background:linear-gradient(#0c2a15,#071a0d);border:3px solid #1d5a30;box-shadow:inset 0 0 14px rgba(0,255,120,.2);display:flex;align-items:center;justify-content:center;gap:16px;font-family:'VT323',monospace;line-height:1}
 #pcBox b{color:#3df07a;font-size:46px;font-weight:normal}
 #pcBox i{color:#fff;font-style:normal;font-size:52px}
@@ -59,7 +60,8 @@
 @keyframes okP{from{opacity:.55}to{opacity:1}}
 #fldE,#fldP,#slotsE,#slotsP,#handL{left:0;top:0;width:0;height:0}
 
-.dcard{position:absolute;z-index:3;width:var(--w);height:calc(var(--w)*1.318);font-size:calc(var(--w)*.185);cursor:pointer;transform-origin:50% 100%;transition:transform .12s ease-out,left .2s,top .2s}
+.dcard{position:absolute;z-index:3;width:var(--w);height:calc(var(--w)*1.318);font-size:calc(var(--w)*.185);cursor:pointer;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.2,.8,.25,1)}
+.dcard.glide{transition:transform .38s cubic-bezier(.2,.8,.25,1);z-index:35}
 .dcard .art{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
 .art.s127{background-image:var(--a127)}.art.s007{background-image:var(--a007)}.art.s106{background-image:var(--a106)}
 .dcard .st{position:absolute;bottom:1.1%;height:11%;width:35%;box-sizing:border-box;background:#0d0a09;border:calc(var(--w)*.014) solid var(--c);border-radius:calc(var(--w)*.03);display:flex;align-items:center;justify-content:center;gap:.14em;font-family:'VT323',monospace;line-height:1;color:#f3dcc0}
@@ -77,10 +79,24 @@
 .dcard.selc::after{border:4px solid #fff;box-shadow:0 0 16px #fff}
 .dcard.tg::after{border:4px dashed #ff5050;box-shadow:0 0 18px #f33;animation:tgP .5s infinite alternate}
 @keyframes tgP{from{opacity:.5}to{opacity:1}}
-.dcard.die{animation:die .5s steps(8) forwards;pointer-events:none}
-@keyframes die{0%{filter:brightness(2)}40%{filter:brightness(3) contrast(3);transform:scale(1.04)}100%{filter:brightness(0);opacity:0;transform:scale(.6) rotate(8deg)}}
+.dcard.die{animation:die .5s cubic-bezier(.4,0,.7,.2) forwards;pointer-events:none}
+@keyframes die{0%{filter:brightness(1)}18%{filter:brightness(2.6);transform:scale(1.06)}100%{filter:brightness(.2) blur(1px);opacity:0;transform:scale(.7) translateY(18px) rotate(7deg)}}
+/* entradas: carta jogada cai na mesa; inimiga desce do lado de lá; carta comprada vem do baralho (à direita da mão) */
+.dcard.inP{animation:inP .42s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes inP{0%{opacity:0;transform:translateY(-34px) scale(1.18)}55%{opacity:1}100%{transform:none}}
+.dcard.inE{animation:inE .42s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes inE{0%{opacity:0;transform:translateY(-60px) scale(.85)}60%{opacity:1}100%{transform:none}}
+.dcard.draw{animation:drawIn .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes drawIn{0%{opacity:0;transform:translate(360px,40px) rotate(14deg) scale(.8)}100%{opacity:1;transform:none}}
+/* golpe: quem recebe pisca branco e é empurrado na direção do ataque */
+.dcard.hit{animation:hitK .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes hitK{0%{transform:none}25%{transform:translate(var(--kx),var(--ky)) rotate(2deg)}100%{transform:none}}
+.dcard.hit .art{animation:hitF .3s ease-out}
+@keyframes hitF{0%,30%{filter:brightness(2.4) saturate(.4) drop-shadow(0 4px 6px rgba(0,0,0,.65))}100%{filter:brightness(1) drop-shadow(0 4px 6px rgba(0,0,0,.65))}}
+.dcard.atk .art{filter:brightness(1.15) drop-shadow(0 12px 14px rgba(0,0,0,.75))}
+canvas.impact{position:absolute;z-index:65;pointer-events:none;width:160px;height:160px}
 .dcard.hd{--w:150px}
-.dcard.hd:hover{transform:translateY(-72px) scale(1.12);z-index:50}
+.dcard.hd:hover{transform:translateY(-72px) scale(1.12);z-index:50;transition:transform .2s cubic-bezier(.2,.8,.25,1)}
 .dcard.hd.selc{transform:translateY(-48px);z-index:49}
 .dcard.hd.nope .art{filter:brightness(.55) drop-shadow(0 4px 6px rgba(0,0,0,.65))}
 
@@ -100,11 +116,12 @@
 #dHint{left:300px;top:96px;width:1072px;text-align:center;font-size:34px;z-index:30;pointer-events:none;color:#ffe6a8;text-shadow:0 0 8px #000,2px 2px 0 #000;display:none}
 #dHint span{background:rgba(5,9,10,.82);border:2px solid #7a6030;border-radius:6px;padding:2px 18px 4px}
 #dBanner{left:0;top:384px;width:1672px;text-align:center;display:none;z-index:45;pointer-events:none}
-#dBanner b{display:inline-block;background:rgba(0,0,0,.86);border-top:4px solid #ff3a36;border-bottom:4px solid #ff3a36;padding:6px 60px 10px;font:normal 64px 'VT323',monospace;letter-spacing:5px;color:#fff;animation:ban .35s steps(5)}
+#dBanner b{display:inline-block;background:rgba(0,0,0,.86);border-top:4px solid #ff3a36;border-bottom:4px solid #ff3a36;padding:6px 60px 10px;font:normal 64px 'VT323',monospace;letter-spacing:5px;color:#fff;animation:banIn .4s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes banIn{0%{opacity:0;transform:scaleX(.2) scaleY(.6);letter-spacing:30px}100%{opacity:1;transform:none}}
 #dBanner small{display:block;margin-top:2px;font-size:30px;color:#cfd8d8;text-shadow:2px 2px 0 #000}
-.dpop{position:absolute;z-index:70;font-family:'VT323',monospace;font-size:66px;line-height:1;text-shadow:3px 3px 0 #000;animation:dup 1.1s steps(11) forwards;pointer-events:none;white-space:nowrap}
-@keyframes dup{from{transform:translate(-50%,-50%)}to{transform:translate(-50%,-190%);opacity:0}}
-#sceneDuel.shake{animation:dshake .3s steps(6)}
+.dpop{position:absolute;z-index:70;font-family:'VT323',monospace;font-size:66px;line-height:1;text-shadow:3px 3px 0 #000;animation:dup 1.1s forwards;pointer-events:none;white-space:nowrap}
+@keyframes dup{0%{transform:translate(-50%,-30%) scale(.4);opacity:0;animation-timing-function:cubic-bezier(.2,.9,.3,1.4)}18%{transform:translate(-50%,-60%) scale(1.15);opacity:1;animation-timing-function:ease-out}30%{transform:translate(-50%,-70%) scale(1)}70%{opacity:1}100%{transform:translate(-50%,-170%) scale(.95);opacity:0}}
+#sceneDuel.shake{animation:dshake .32s cubic-bezier(.3,.6,.4,1)}
 @keyframes dshake{0%,100%{transform:translate(0,0)}20%{transform:translate(8px,-5px)}40%{transform:translate(-8px,4px)}60%{transform:translate(5px,3px)}80%{transform:translate(-4px,-3px)}}
 #dResult{left:0;top:0;width:1672px;height:941px;z-index:60;background:rgba(0,0,0,.82);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #dResult.on{display:flex}
@@ -819,3 +836,41 @@ body::after{content:"";position:absolute;width:1px;height:1px;left:-9px;top:-9px
 /* ---- texto nítido: sem negrito falso na fonte pixel, filtro CRT mais leve e janelas de texto acima dele ---- */
 body,#stage{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision}
 #prev,#prevInfo{z-index:52}
+
+/* ====== mesa do duelo com vida (objetos pintados na arte ganham luz e movimento) ====== */
+#dfx{left:0;top:0;width:1672px;height:941px;z-index:1;pointer-events:none}
+#dfx>*{position:absolute;pointer-events:none}
+/* luminária: luz quente que respira e às vezes treme */
+#dfx .lampG{left:120px;top:60px;width:300px;height:240px;background:radial-gradient(ellipse at 22% 22%,rgba(255,190,90,.30),rgba(255,160,60,.10) 45%,transparent 70%);animation:lampB 5.5s ease-in-out infinite}
+#dfx .lampC{left:150px;top:85px;width:60px;height:40px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,240,190,.75),rgba(255,200,110,.25) 55%,transparent 75%);animation:lampF 9s linear infinite}
+@keyframes lampB{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes lampF{0%,88%,93%,100%{opacity:1}89%{opacity:.35}90%{opacity:.9}91.5%{opacity:.45}}
+/* monitor: brilho verde, faixa de varredura subindo e linhas de vídeo */
+#dfx .scr{left:244px;top:40px;width:150px;height:98px;overflow:hidden;border-radius:6px;background:radial-gradient(ellipse at 50% 55%,rgba(80,255,140,.16),transparent 70%);animation:scrP 3.2s ease-in-out infinite}
+#dfx .scr .band{position:absolute;left:0;right:0;height:22px;top:-22px;background:linear-gradient(transparent,rgba(120,255,170,.22),transparent);animation:scrB 4.2s linear infinite}
+#dfx .scr .lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);animation:scrL .5s steps(3) infinite}
+@keyframes scrP{0%,100%{opacity:.8}50%{opacity:1}}
+@keyframes scrB{0%{transform:translateY(0)}70%,100%{transform:translateY(150px)}}
+@keyframes scrL{to{background-position:0 3px}}
+/* sirene vermelha: facho girando + brilho pulsando */
+#dfx .beacon{left:1245px;top:-100px;width:280px;height:280px;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(circle,#000 18%,rgba(0,0,0,.6) 40%,transparent 70%);mask:radial-gradient(circle,#000 18%,rgba(0,0,0,.6) 40%,transparent 70%)}
+#dfx .beacon .rot{position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 30deg,rgba(255,40,30,.55) 60deg,transparent 95deg,transparent 210deg,rgba(255,40,30,.55) 240deg,transparent 275deg);animation:bRot 2.4s linear infinite}
+#dfx .bglow{left:1345px;top:5px;width:80px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,100,.7),rgba(255,40,30,.25) 50%,transparent 72%);animation:bGl 1.2s ease-in-out infinite}
+@keyframes bRot{to{transform:rotate(360deg)}}
+@keyframes bGl{0%,100%{opacity:.45}50%{opacity:1}}
+/* leds do painel */
+#dfx .led{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%}
+#dfx .l1{left:456px;top:107px;background:radial-gradient(circle,rgba(170,255,140,.95),rgba(80,255,80,.3) 55%,transparent 72%);animation:ledA 2.6s ease-in-out infinite}
+#dfx .l2{left:523px;top:92px;background:radial-gradient(circle,rgba(255,210,120,.95),rgba(255,150,40,.3) 55%,transparent 72%);animation:ledB 1.1s ease-in-out infinite}
+#dfx .l3{left:473px;top:35px;background:radial-gradient(circle,rgba(255,220,120,.9),rgba(255,170,40,.3) 55%,transparent 72%);animation:ledA 3.7s ease-in-out infinite .8s}
+#dfx .l4{left:503px;top:28px;width:8px;height:8px;margin:-4px 0 0 -4px;background:radial-gradient(circle,rgba(255,90,70,.95),transparent 72%);animation:ledC 4.5s steps(1) infinite}
+@keyframes ledA{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes ledB{0%,45%{opacity:1}50%,95%{opacity:.15}}
+@keyframes ledC{0%,40%{opacity:1}41%,44%{opacity:0}45%,48%{opacity:1}49%,52%{opacity:0}53%,100%{opacity:1}}
+/* emblema do centro da mesa: brilho lento */
+#dfx .emb{left:748px;top:350px;width:200px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,130,.10),transparent 65%);animation:lampB 7s ease-in-out infinite}
+/* tubos de ensaio (Pesquisa): brilho azul */
+#dfx .tubesG{left:1480px;top:150px;width:130px;height:110px;background:radial-gradient(ellipse at 50% 60%,rgba(90,180,255,.25),transparent 70%);animation:lampB 3.8s ease-in-out infinite;display:none}
+#dfx.pes .tubesG{display:block}
+#dfx canvas{position:absolute;pointer-events:none}
+body.nofx #dfx{display:none}
