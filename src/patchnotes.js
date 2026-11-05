@@ -1,6 +1,8 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.22.1',d:'05/11/2026',t:'Correção da respiração',i:[
+  'A respiração não abre mais uma linha cortando o agente no meio do corpo.']},
  {v:'0.22',d:'05/11/2026',t:'Agente com vida',i:[
   'O agente pisca os olhos de vez em quando (às vezes duas vezes seguidas), parado ou andando.',
   'Respiração parado em todas as direções: o peito sobe e desce devagar.',

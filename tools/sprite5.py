@@ -72,11 +72,11 @@ def shift(img,dx=0,dy=0):
     o[ys,xs]=img[yd,xd];return o
 def mirror_legs(img,y0=112):
     o=img.copy();leg=img[y0:,::-1].copy();o[y0:]=0;o[y0:]=leg;return o   # eixo do corpo está no centro da célula
-def upper(img,dy,waist=100):   # mexe só da cintura para cima (respiração)
-    o=img.copy();top=img[:waist].copy();o[:waist]=0;o[:waist]=shift(top,0,dy)[:waist]
-    # costura: a linha da cintura recebe o que estava acima
-    if dy>0:
-        m=top[waist-dy:waist][...,3]>0;seg=o[waist:waist+dy];seg[m]=top[waist-dy:waist][m]
+def upper(img,dy,waist=100):   # respiração: sobe só da cintura para cima, sem abrir fresta
+    # a parte de cima sobe 1 px e a linha da cintura é repetida (estica 1 px), então nada fica vazio
+    o=img.copy()
+    if dy<0:
+        o[0:waist-1]=img[1:waist];o[waist-1]=img[waist-1]
     return o
 def lean(img,amt,face):
     # corrida de lado: inclina o corpo para a frente (cabeça mais à frente que os pés)
