@@ -14,14 +14,14 @@ const DEFS={
   kw:[{k:'cura',n:2}]},
  '007':{id:'007',name:'SCP-007',nick:'O Planeta Abdominal',cls:'euclid',cost:3,atk:3,hp:6,risk:1,
   kw:[{k:'drenar',n:3}]},
- '106':{id:'106',name:'SCP-106',nick:'O Velho',cls:'keter',cost:3,atk:4,hp:5,risk:2,
-  kw:[{k:'execucao',n:3},{k:'retaliacao',n:2}],
+ '106':{id:'106',name:'SCP-106',nick:'O Velho',cls:'keter',cost:5,atk:3,hp:5,risk:3,
+  kw:[{k:'entra_banir',n:2},{k:'execucao',n:2}],
   breach:{id:'hunt',dmg:2,name:'Caçada Descontrolada',text:'Se escolhido numa ruptura: 2 de dano direto ao controlador e não ataca no próximo turno.'}},
  '074':{id:'074',name:'SCP-074',nick:'O Tatuzinho Quântico',cls:'euclid',cost:2,atk:3,hp:4,risk:1,
   kw:[{k:'enfraquecer',n:2}]},
  '043':{id:'043',name:'SCP-043',nick:'O Álbum Branco',cls:'safe',cost:3,atk:4,hp:5,risk:0,
   kw:[{k:'reforco',n:2}]},
- '049':{id:'049',name:'SCP-049',nick:'O Médico da Peste',cls:'euclid',cost:3,atk:4,hp:5,risk:2,
+ '049':{id:'049',name:'SCP-049',nick:'O Médico da Peste',cls:'euclid',cost:3,atk:4,hp:4,risk:2,
   kw:[{k:'veneno',n:3}]},
  '682':{id:'682',name:'SCP-682',nick:'O Lagarto Imortal',cls:'euclid',cost:5,atk:5,hp:9,risk:4,
   kw:[{k:'drenar',n:3}],
@@ -49,7 +49,7 @@ const DEFS={
  '054':{id:'054',name:'SCP-054',nick:'A Ninfa de Água',cls:'safe',cost:3,atk:3,hp:5,risk:0,
   kw:[{k:'protecao',n:1}]},
  '060':{id:'060',name:'SCP-060',nick:'O Incêndio Vivo',cls:'keter',cost:5,atk:4,hp:7,risk:2,
-  kw:[{k:'devastar',n:1},{k:'furia_x',n:2}],
+  kw:[{k:'incendiar',n:1},{k:'furia_x',n:2}],
   breach:{id:'wildfire',name:'Incêndio Descontrolado',dmg:2,text:'Se escolhido numa ruptura: 2 de dano direto ao controlador e não ataca no próximo turno.'}},
  '008':{id:'008',name:'SCP-008',nick:'A Praga Zumbi',cls:'euclid',cost:2,atk:3,hp:4,risk:1,
   kw:[{k:'veneno',n:1}]},
@@ -96,6 +96,8 @@ Object.assign(GLOSS,{
  'Devastar':'Ao atacar, causa X de dano às unidades inimigas nas colunas ao lado do alvo.',
  'Retaliação':'Ao sofrer dano de ataque e sobreviver, causa X de dano ao atacante.',
  'Execução':'Causa +X de dano ao atacar uma unidade inimiga que já está ferida.'});
+// exclusivas: habilidade própria da carta (por enquanto, as Keter mantêm a habilidade original)
+const EXCLUSIVE={entra_banir:'Corrosão Dimensional',incendiar:'Chamas Persistentes'};
 const CLASS_KW={safe:['regeneracao','protecao','cura','reforco'],euclid:['veneno','enfraquecer','drenar','silenciar'],keter:['furia_x','devastar','retaliacao','execucao']};
 const KWNEW={
  regeneracao:{txt:e=>`Regeneração ${e.n}`,terms:['Regeneração']},
@@ -153,11 +155,13 @@ const KWD={
  devastar:['Devastar',n=>`Ao atacar, causa ${n} de dano aos inimigos nas colunas ao lado do alvo.`],
  retaliacao:['Retaliação',n=>`Ao sobreviver a um ataque, causa ${n} de dano ao atacante.`],
  execucao:['Execução',n=>`Causa +${n} de dano em inimigos já feridos.`],
+ entra_banir:['Corrosão Dimensional',n=>`Ao entrar, manda um inimigo à frente ou ao lado para o Bolso por ${n} turnos seus; depois ele volta.`],
+ incendiar:['Chamas Persistentes',n=>`Ao atacar, causa ${n} de dano a todas as outras cartas inimigas.`],
  fim:['Fim da Contenção',()=>`Você vence a partida na hora. Só pode ser usada uma vez por Operação.`]};
 const breachDesc=b=>({n:'Ruptura',t:`Numa ruptura de contenção, causa ${b.dmg} de dano a você e fica um turno sem atacar.`});
 // texto pronto de cada carta (compatível com a interface: d.ability.name / d.ability.text)
 for(const k in DEFS){const d=DEFS[k];if(!d.kw){d.ability=null;continue}
- d.desc=d.kw.map(e=>KWD[e.k]?{n:KWD[e.k][0],t:KWD[e.k][1](e.n)}:{n:KW[e.k].txt(e),t:''});if(d.breach)d.desc.push(breachDesc(d.breach));
+ d.desc=d.kw.map(e=>KWD[e.k]?{n:KWD[e.k][0],t:KWD[e.k][1](e.n)}:{n:KW[e.k].txt(e),t:''});if(d.breach)d.breachDesc=breachDesc(d.breach);d.exclusive=d.kw.some(e=>EXCLUSIVE[e.k]);
  d.lines=d.desc.map(x=>x.t?x.n+': '+x.t:x.n);d.short=d.desc.map(x=>x.n);d.terms=d.desc.map(x=>x.n);
  d.ability={id:d.kw[0].k,name:d.short.join(' · '),text:d.desc.map(x=>x.t).join(' ')}}
 // raridade = cor da moldura da arte (c comum/prata, u incomum/violeta, r rara/verde, e épica/vermelha, l lendária/dourada)
@@ -450,6 +454,8 @@ function kwPlayValue(S,side,def,a,opp,profile){const me=S.sides[side],foe=S.side
   else if(e.k==='devastar')v+=n*foe.field.filter(Boolean).length*.9;
   else if(e.k==='retaliacao')v+=n*1.2;
   else if(e.k==='execucao')v+=n*(foe.field.some(x=>x&&x.hp<x.maxHp)?1.2:.5);
+  else if(e.k==='entra_banir'){if(a.target!=null){const t=findUnit(S,a.target).unit;v+=t.atk*2+t.hp+4}else v-=5}
+  else if(e.k==='incendiar')v+=n*foe.field.filter(Boolean).length*1.6;
   else if(e.k==='enfraquecer'||e.k==='silenciar'){if(a.target!=null)v+=targetValue(S,side,def,a.target)*(e.k==='silenciar'?.35:.6);else v-=3}}
  return v}
 function aiScore(S,side,a,profile){
@@ -474,5 +480,5 @@ function aiChoose(S,side){if(S.phase==='scry'&&S.scryOffer&&S.active===side){con
  for(const a of acts){const sc=aiScore(S,side,a,profile);if(sc>bs){bs=sc;best=a}}
  return best&&bs>0?best:{type:'END_TURN',side}}
 
-return{CLASS_KW,atkOf,RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,GLOSS,KW,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
+return{EXCLUSIVE,CLASS_KW,atkOf,RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,GLOSS,KW,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
 });

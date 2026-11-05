@@ -14,13 +14,16 @@ const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).ma
 const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
 function kwFit(L,bw,bh,fs0){let fs=fs0;for(;fs>4;fs-=.25){let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.43*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.25<=bh)break}return fs}
 // cartas grandes: nome + resumo; se a letra ficar pequena demais, só o nome das habilidades
-function kwBox(def,w){const d=DEF[def],b=KWBOX[def];if(!b||!d.desc)return'';const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;
+function kwBox(def,w){const d=DEF[def],b0=KWBOX[def];if(!b0||!d.desc)return'';
+ // habilidade exclusiva (Keter): mantém o ícone original da arte e escreve só à direita dele
+ const b=d.exclusive?[b0[0],b0[5],b0[2],b0[6],b0[4]]:b0;const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;
  const full=d.desc.map(x=>x.t?x.n+': '+x.t:x.n);let fs=kwFit(full,bw,bh,w*.07),sm=w<200||fs<8,html;
  if(sm){fs=kwFit(d.short,bw,bh,w*.11);html=d.short.map(n=>`<p><b>${n}</b></p>`).join('')}
  else html=d.desc.map(x=>`<p><b>${x.n}${x.t?':':''}</b> ${x.t}</p>`).join('');
- return `<div class="kwb ${sm?'sm':'lg'}" style="left:${b[1]}%;top:${b[2]}%;width:${b[3]}%;height:${b[4]}%;--kb:${b[0]}"><div style="font-size:${fs.toFixed(2)}px">${html}</div></div>`}
+ fs=Math.max(5,Math.floor(fs)); // tamanho inteiro: letra mais nítida
+ return `<div class="kwb ${sm?'sm':'lg'}" style="left:${b[1]}%;top:${b[2]}%;width:${b[3]}%;height:${b[4]}%;--kb:${b[0]}"><div style="font-size:${fs}px">${html}</div></div>`}
 // habilidades com o resumo (prévia, inventário, álbum)
-function kwGloss(def){const d=DEF[def];if(!d.desc)return'';return `<div class="kwg">${d.desc.map(x=>`<div><b>${x.n}</b>${x.t?' — '+x.t:''}</div>`).join('')}</div>`}
+function kwGloss(def){const d=DEF[def];if(!d.desc)return'';return `<div class="kwg">${d.desc.concat(d.breachDesc?[d.breachDesc]:[]).map(x=>`<div><b>${x.n}</b>${x.t?' — '+x.t:''}</div>`).join('')}</div>`}
 window.kwBox=kwBox;window.kwGloss=kwGloss;window.kwMark=kwMark;
 const ART={T074:'s074 tok',T088:'s088 tok'};for(const k in DEF)if(!DEF[k].token)ART[k]='s'+k;window.CARD_ART=ART;
 const PROF={defensive:'DEFENSIVO',aggressive:'AGRESSIVO',unstable:'INSTÁVEL'};

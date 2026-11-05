@@ -1,7 +1,7 @@
 // Robô "esperto" para testes de multiplayer: para cada jogada possível, simula o resto do turno + o combate
 // e o início do turno inimigo, avalia o tabuleiro e escolhe a melhor. Não olha a mão do oponente.
 const E=require('../src/engine.js');
-const KV={regeneracao:1.2,protecao:2,veneno:.8,drenar:.6,furia_x:.4,devastar:1,retaliacao:1.2,execucao:.6,cura:0,reforco:0,enfraquecer:0,silenciar:0};
+const KV={incendiar:1.4,entra_banir:0,regeneracao:1.2,protecao:2,veneno:.8,drenar:.6,furia_x:.4,devastar:1,retaliacao:1.2,execucao:.6,cura:0,reforco:0,enfraquecer:0,silenciar:0};
 function clone(S){const o=Object.assign({},S,{rnd:null,rnd001:null,log:[],evBuf:null});const c=JSON.parse(JSON.stringify(o));c.rnd=()=>.5;c.rnd001=()=>1;c.fast=true;return c}
 function uval(u){const d=E.DEFS[u.def];let v=E.atkOf(u)*1.0+u.hp*.55;if(!E.silenced(u))for(const e of d.kw||[])v+=(KV[e.k]||0)*(e.n||1);
  const p=u.statuses.find(x=>x.type==='poison');if(p)v-=p.n*.6;if(u.sick)v-=.2;return v}

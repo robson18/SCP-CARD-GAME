@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.18',d:'05/11/2026',t:'Texto nítido e Keter especiais',i:[
+  'Textos mais nítidos em todo o jogo: sem negrito borrado na fonte e filtro CRT mais leve, sem riscar as letras.',
+  'As cartas Keter voltaram a ter a habilidade especial original, com o ícone antigo, mais uma palavra-chave Keter.',
+  'SCP-106: Corrosão Dimensional (manda um inimigo para o Bolso) + Execução.',
+  'SCP-060: Chamas Persistentes (ao atacar, fere todas as outras cartas inimigas) + Fúria.',
+  'A Ruptura saiu do texto da carta e aparece na explicação ao passar o mouse.']},
  {v:'0.17.1',d:'05/11/2026',t:'Texto das habilidades',i:[
   'Cada carta agora mostra o nome da habilidade com um resumo do que ela faz, já com os valores daquela carta.',
   'Saíram os ícones ao lado das habilidades e o número depois do nome (o valor aparece no resumo).',
