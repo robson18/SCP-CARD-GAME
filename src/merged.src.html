@@ -360,7 +360,7 @@ function hud(){const nx=nextDuel(),h=$('#duelhud');
 
 /* ====================== jogador ====================== */
 const K=.42,CW=112,CH=150,BASE=146,PW=CW*K,PH=CH*K;
-const P={e:null,s:0,at:'PLAZA',face:'down',moving:false,x:0,y:0,anim:null,animT:0};
+const P={e:null,s:0,at:'PLAZA',face:'down',moving:false,x:0,y:0,anim:null,animT:0};window.MAP_P=P;
 (function(){const c=adj.PLAZA[0];P.e=c.e;P.s=c.start?0:c.e.len;const p=posOn(P.e,P.s);P.x=p.x;P.y=p.y})();
 const keys={up:0,down:0,left:0,right:0,shift:0};
 let route=null,goal=null,openOnArrive=false,near=null,frameClock=0,lastFrame=-1;
@@ -488,6 +488,8 @@ function drawMini(){const W=246,H=140;mx.clearRect(0,0,W,H);mx.fillStyle='#07120
  DUELS.forEach(d=>dot(d.node,isDone(d.n)?'#4ccf6a':d.n===nx?(Math.floor(performance.now()/450)%2?'#ff3a36':'#8e1417'):'#6c7276',2));
  Object.keys(SHOPS).forEach(k=>dot(k,'#f2c84b',2));
  const[px,py]=tp(P.x,P.y);if(Math.floor(performance.now()/300)%2){mx.fillStyle='#fff';mx.fillRect(Math.round(px-3),Math.round(py-3),6,6)}mx.fillStyle='#f2c84b';mx.fillRect(Math.round(px-2),Math.round(py-2),4,4);
+ // celular em pé: retângulo da parte do mapa que está na tela
+ if(window.PORTRAIT&&window.MAP_VIEW){const[a]=tp(MAP_VIEW.x,0),[b2]=tp(MAP_VIEW.x+MAP_VIEW.w,0);mx.strokeStyle='rgba(242,200,75,.9)';mx.lineWidth=1.5;mx.strokeRect(Math.round(a)+.5,oy+.5,Math.round(b2-a),mh-1)}
  mx.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<H;y+=3)mx.fillRect(0,y,W,1)}
 mc.addEventListener('click',()=>{audio();if(!UI.cur){sClick();missions()}});
 

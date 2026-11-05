@@ -906,7 +906,7 @@ body.portrait #win{max-width:900px;box-sizing:border-box}
 /* salas: o mundo já é ampliado pela câmera; a moldura da cena vira retrato */
 body.portrait #labWorld,body.portrait #engWorld,body.portrait #logWorld,body.portrait #admWorld{will-change:transform}
 /* mapa: minimapa e informações no topo */
-body.portrait #mini{left:auto;right:16px;top:16px}
+body.portrait #mini{display:block!important;left:16px;top:52px;width:320px;height:182px;border:3px solid #3f9d5a;border-radius:6px;box-shadow:0 0 0 2px #000,0 6px 18px rgba(0,0,0,.7);opacity:.92}
 body.portrait #duelhud{left:16px;top:16px}
 body.portrait #toast{width:941px}
 /* conversas: caixa de texto embaixo, ocupando a largura */

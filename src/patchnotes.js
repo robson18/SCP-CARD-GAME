@@ -1,6 +1,9 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.25.1',d:'05/11/2026',t:'Mapa no celular',i:[
+  'Com o celular em pé, o mapa agora acompanha o agente para os lados (antes ficava parado no centro).',
+  'Minimapa no canto de cima, com o ponto do agente e um quadro mostrando a parte do mapa que está na tela.']},
  {v:'0.25',d:'05/11/2026',t:'Celular em pé',i:[
   'O jogo agora funciona com o celular em pé: a tela se rearruma sozinha quando você gira o aparelho.',
   'Duelo em pé, no estilo dos jogos de cartas de celular: retrato do oponente no topo, mesa no meio, sua mão grande embaixo e botões ENCERRAR TURNO e EMERGÊNCIA largos.',
