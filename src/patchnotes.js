@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.26',d:'06/11/2026',t:'SCP-001 novo e artes em alta resolução',i:[
+  'Nova arte da carta SCP-001, O Primeiro.',
+  'A libertação do SCP-001 agora é um vídeo, a 24 quadros por segundo com os quadros em dupla, com cara de animação desenhada.',
+  'Todas as artes passaram por aumento de resolução: salas, mapa, mesas, conversas, menu e cartas estão mais nítidos.',
+  'O custo em PC das cartas fica sempre azul; sem PC suficiente, a carta só fica escurecida.',
+  'Engenharia: o funcionário que caminha e o que empurra o carrinho agora andam pelo setor (com os sprites da própria sala).']},
  {v:'0.25.1',d:'05/11/2026',t:'Mapa no celular',i:[
   'Com o celular em pé, o mapa agora acompanha o agente para os lados (antes ficava parado no centro).',
   'Minimapa no canto de cima, com o ponto do agente e um quadro mostrando a parte do mapa que está na tela.']},

@@ -97,7 +97,7 @@ sub('<button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="cfg"
 sub(" $('#cfg').onclick=()=>UI.config(pause);"," $('#cfg').onclick=()=>UI.config(pause);\n $('#svn').onclick=()=>{persist();SaveSys.write(true);closeWin();toast('JOGO SALVO','Espaço '+SaveSys.active())};")
 sub("const HOT={z:inventory,c:cards,m:missions,p:pause};","const HOT={z:()=>Inv.open('inv'),c:()=>Inv.open('deck'),m:missions,p:pause};")
 # tokens
-mime={'ttf':'font/ttf','png':'image/png','webp':'image/webp'}
+mime={'ttf':'font/ttf','png':'image/png','webp':'image/webp','mp4':'video/mp4','webm':'video/webm'}
 def asset(m):
     n=m.group(1);ext=n.rsplit('.',1)[1]
     return 'data:%s;base64,%s'%(mime[ext],base64.b64encode(open(R+'assets/'+n,'rb').read()).decode())

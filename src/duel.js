@@ -34,7 +34,8 @@ const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).ma
 const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
 function kwFit(L,bw,bh,fs0){let fs=fs0;const longest=Math.max(...L.join(' ').split(' ').map(w=>w.length));for(;fs>4;fs-=.25){if(longest*.45*fs>bw)continue;let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.43*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.25<=bh)break}return fs}
 // cartas grandes: nome + resumo; se a letra ficar pequena demais, só o nome das habilidades
-function kwBox(def,w){const d=DEF[def],b0=KWBOX[def];if(!b0||!d.desc)return'';
+function kwBox(def,w){const d=DEF[def],b0=KWBOX[def];if(!b0||!d.desc||d.special)return'';   // carta especial (001): o texto e os ∞ já estão na arte
+
  // habilidade exclusiva (Keter): mantém o ícone original da arte e escreve só à direita dele
  const b=d.exclusive?[b0[0],b0[5],b0[2],b0[6],b0[4]]:b0;const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;
  const full=d.desc.map(x=>x.t?x.n+': '+x.t:x.n);let fs=kwFit(full,bw,bh,w*.07),sm=w<200||fs<8,html;
@@ -57,7 +58,7 @@ const zone=i=>i<=3?'z1':i<=6?'z2':i<=9?'z3':'z4';
 /* ---------- cartas ---------- */
 function cardEl(c,w,cls){ // c = {def, atk?, hp?, maxHp?, sick?, statuses?}
  const d=DEF[c.def],atk=c.atk==null?d.atk:c.atk,hp=c.hp==null?d.hp:c.hp,mh=c.maxHp==null?d.hp:c.maxHp,e=document.createElement('div');
- e.className='dcard '+(cls||'')+(c.infected?' infected':'')+(c.statuses&&c.statuses.some(s=>s.type==='silence')?' silenced':'');e.style.setProperty('--w',w+'px');e.style.setProperty('--c',COL[c.def]);if(c.uid)e.dataset.uid=c.uid;
+ e.className='dcard '+(d.special?'sp ':'')+(cls||'')+(c.infected?' infected':'')+(c.statuses&&c.statuses.some(s=>s.type==='silence')?' silenced':'');e.style.setProperty('--w',w+'px');e.style.setProperty('--c',COL[c.def]);if(c.uid)e.dataset.uid=c.uid;
  const art=ART[c.def]?`<div class="art ${ART[c.def]}"></div>`:`<div class="art nt"><div class="nh">${d.name}</div><div class="np"></div><div class="nx">${d.nick}</div></div>`;
  const bd=[];if(c.sick&&c.owner==='p')bd.push('<span>Zz</span>');if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))bd.push('<span class="bad">!</span>');if(c.statuses&&c.statuses.some(s=>s.type==='plague'))bd.push('<span class="pl">P</span>');if(c.copied)bd.push('<span class="cp">C</span>');if(c.statuses&&c.statuses.some(s=>s.type==='silence'))bd.push('<span class="si">MUDO</span>');if(c.infected)bd.push('<span class="inf">INF</span>');if(c.statuses&&c.statuses.some(s=>s.type==='fury'))bd.push('<span class="fu">FÚRIA</span>');{const pz=c.statuses&&c.statuses.find(s=>s.type==='poison');if(pz)bd.push(`<span class="pz">☠${pz.n}</span>`);const wk=c.statuses&&c.statuses.filter(s=>s.type==='weak').reduce((a,s)=>a+s.n,0);if(wk)bd.push(`<span class="wk">−${wk}</span>`)}
  e.innerHTML=`${art}${kwBox(c.def,w)}${d.token?`<div class="tokl">${c.def==='T088'?'REPTILIANO':'FICHA 074-1'}</div>`:d.special?'':`<div class="cost" title="Custo em PC">${d.cost}</div>`}<div class="st a"><b class="${atk>d.atk?'up':atk<d.atk?'dn':''}">${d.special?'∞':atk}</b></div><div class="st h"><b class="${hp<mh?'dn':mh>d.hp?'up':''}">${d.special?'∞':hp}</b></div><div class="bdg">${bd.join('')}</div>`;
@@ -194,7 +195,20 @@ async function use001(uid){if(!live()||S.scp001.used)return;
  await act({type:'USE_001',uid})}
 const IMG001=new Image();IMG001.src='@@A:s001_anim.webp@@';
 /* Libertação do Primeiro: 13 quadros com crossfade, zoom lento, raios, brasas, clarão total e tela final em texto */
-function anim001(){return new Promise(res=>{let done=false,raf=0;const tms=[];const at=(ms,f)=>tms.push(setTimeout(()=>{if(!done)f()},ms));
+/* libertação do SCP-001: vídeo (24 qps, quadros em dupla, cara de animação desenhada); se o vídeo falhar, usa a animação antiga */
+const VID001='@@A:scp001_liberation.mp4@@';let vid001Url=null;
+function vid001(){if(vid001Url)return vid001Url;try{const b=atob(VID001.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);vid001Url=URL.createObjectURL(new Blob([u],{type:VID001.slice(5,VID001.indexOf(';'))}))}catch(e){vid001Url=null}return vid001Url}
+function anim001(){return new Promise(res=>{const ok=document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"');const url=ok?vid001():null;if(!url){anim001old().then(res);return}
+ const ov=document.createElement('div');ov.id='a001v';
+ ov.innerHTML=`<video playsinline preload="auto"></video><div class="end"><div class="logo"></div><div class="t1"><i></i><b>OPERAÇÃO</b><i></i></div><div class="t2">ENCERRADA</div><div class="sub">O PRIMEIRO FOI LIBERTADO</div></div><div class="skip">toque para pular</div>`;
+ $('#sceneDuel').appendChild(ov);const v=ov.querySelector('video');v.src=url;v.volume=Math.max(0,Math.min(1,(SAVE.vol==null?60:SAVE.vol)/100));
+ let done=false,fin=false;const tm=setTimeout(()=>finale(),14000);
+ function finale(){if(fin)return;fin=true;ov.classList.add('final');setTimeout(end,2600)}
+ function end(){if(done)return;done=true;clearTimeout(tm);ov.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}ov.remove();res()},500)}
+ v.addEventListener('ended',finale);v.addEventListener('error',()=>{clearTimeout(tm);ov.remove();anim001old().then(res)});
+ setTimeout(()=>ov.addEventListener('click',()=>{if(!fin){v.pause();finale()}else end()}),900);
+ requestAnimationFrame(()=>ov.classList.add('on'));const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>finale())})})}
+function anim001old(){return new Promise(res=>{let done=false,raf=0;const tms=[];const at=(ms,f)=>tms.push(setTimeout(()=>{if(!done)f()},ms));
  const ov=document.createElement('div');ov.id='a001';
  ov.innerHTML=`<div class="amb"></div><div class="rays"></div><div class="cam"><div class="fr a"></div><div class="fr b"></div><div class="eye"></div></div>
   <canvas class="emb" width="836" height="470"></canvas><div class="wh"></div>
@@ -413,5 +427,5 @@ function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
  if(e.key==='Escape'){if(D.mode||D.sel){clearMode();return}pause();return}
  if(k==='enter'||k===' '){e.preventDefault();if(T&&!T.step.wait&&!D.busy){tutNext();return}if(D.mode==='pest'){pestConfirm();return}endTurn();return}
  if(k==='q')emergency()}
-return{enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render})}
+return{enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render,anim001})}
 })();

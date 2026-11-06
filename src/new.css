@@ -141,7 +141,7 @@ canvas.impact{position:absolute;z-index:65;pointer-events:none;width:160px;heigh
 #pkE{left:214px;top:374px}#pkP{left:236px;top:726px}
 .pk em{font-style:normal;color:#e0b8ff}.pk strong{font-weight:normal;color:#ffb14a}
 .dcard .cost{position:absolute;left:-4%;top:-3%;width:23%;height:17%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(#17608f,#0b3452);border:calc(var(--w)*.016) solid #9fdcff;border-radius:34%;font-family:'VT323',monospace;font-size:1.45em;line-height:1;color:#fff;text-shadow:1px 1px 0 #000;box-shadow:0 2px 4px rgba(0,0,0,.7);z-index:2}
-.dcard .cost.lo{background:linear-gradient(#8a1c1c,#4a0c0c);border-color:#ff8a7a}
+/* custo sempre azul (sem PC suficiente a carta só fica escurecida) */
 .dcard .bdg{position:absolute;right:3%;top:3%;display:flex;gap:3%;z-index:2;pointer-events:none}
 .dcard .bdg span{font-family:'PS2P',monospace;font-size:calc(var(--w)*.085);padding:.25em .4em;line-height:1;background:rgba(10,30,60,.92);border:2px solid #6fb7ff;color:#cfe8ff}
 .dcard .bdg span.bad{background:rgba(110,10,10,.95);border-color:#ff6a5a;color:#fff;animation:blink .7s infinite steps(1)}
@@ -957,3 +957,26 @@ body.portrait .dcard.hd.selc{transform:translateY(-40px) scale(1.06)}
 body.portrait #oppTop{position:absolute;left:50%;margin-left:-118px;width:236px;z-index:4}
 body.portrait #oppTop i{display:block;width:220px;height:330px;border:8px solid #4d5b5e;box-shadow:0 0 0 3px #000,0 10px 30px rgba(0,0,0,.8);background-color:#0a0710!important;transform:scale(.82);transform-origin:50% 0}
 body.portrait #oppTop b{position:absolute;left:50%;top:268px;transform:translateX(-50%);white-space:nowrap;padding:3px 18px 5px;background:#8e1417;border:3px solid #000;box-shadow:0 0 0 2px #ff5a56;font:14px 'PS2P',monospace;color:#fff;letter-spacing:2px}
+
+/* ---- libertação do SCP-001 em vídeo ---- */
+#a001v{position:absolute;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}
+#a001v.on{opacity:1}#a001v.out{opacity:0}
+#a001v video{height:100%;max-width:100%;aspect-ratio:1/1;object-fit:cover;image-rendering:pixelated;transition:filter 1.2s,opacity 1.2s}
+body.portrait #a001v video{width:100%;height:auto}
+#a001v.final video{filter:brightness(1.8) blur(2px);opacity:.25}
+#a001v .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .9s;pointer-events:none}
+#a001v.final .end{opacity:1}
+#a001v .end .t1{display:flex;align-items:center;gap:18px;font:22px 'PS2P',monospace;color:#ffe6a8}#a001v .end .t1 i{width:90px;height:3px;background:#e5ac30}
+#a001v .end .t2{font:normal 120px 'VT323',monospace;letter-spacing:10px;color:#e5ac30;text-shadow:0 0 30px rgba(229,172,48,.7)}
+#a001v .end .sub{font-size:34px;color:#fff;letter-spacing:4px}
+body.portrait #a001v .end .t2{font-size:84px}
+#a001v .skip{position:absolute;right:24px;bottom:18px;font-size:24px;color:rgba(255,255,255,.55)}
+
+#ewalk .ew{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;background-repeat:no-repeat;transform-origin:50% 50%}
+
+/* SCP-001: arte nova já traz o texto e os ∞ */
+.dcard.sp .st,.ccard[data-k="001"] .st{display:none}
+
+/* artes em 2×: o tamanho na tela continua o mesmo */
+#logImg,#admImg{left:0;top:0;width:1536px;height:1024px;display:block}
+.inShot img{width:1672px;height:941px}
