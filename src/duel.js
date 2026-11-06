@@ -196,18 +196,23 @@ async function use001(uid){if(!live()||S.scp001.used)return;
 const IMG001=new Image();IMG001.src='@@A:s001_anim.webp@@';
 /* Libertação do Primeiro: 13 quadros com crossfade, zoom lento, raios, brasas, clarão total e tela final em texto */
 /* libertação do SCP-001: vídeo (24 qps, quadros em dupla, cara de animação desenhada); se o vídeo falhar, usa a animação antiga */
-const VID001='@@A:scp001_liberation.mp4@@';let vid001Url=null;
-function vid001(){if(vid001Url)return vid001Url;try{const b=atob(VID001.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);vid001Url=URL.createObjectURL(new Blob([u],{type:VID001.slice(5,VID001.indexOf(';'))}))}catch(e){vid001Url=null}return vid001Url}
-function anim001(){return new Promise(res=>{const ok=document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001F, mp4a.40.2"');const url=ok?vid001():null;if(!url){anim001old().then(res);return}
+const VIDS001=[['@@A:scp001_liberation.webm@@','video/webm; codecs="vp9, opus"'],['@@A:scp001_liberation.mp4@@','video/mp4; codecs="avc1.64001F, mp4a.40.2"']];const vidUrls={};
+function vidUrl(k){if(vidUrls[k])return vidUrls[k];const d=VIDS001[k][0];try{const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);vidUrls[k]=URL.createObjectURL(new Blob([u],{type:d.slice(5,d.indexOf(';'))}))}catch(e){vidUrls[k]=null}return vidUrls[k]}
+function anim001(){return new Promise(res=>{const probe=document.createElement('video');const order=[0,1].filter(k=>probe.canPlayType(VIDS001[k][1]));
+ if(!order.length){anim001old().then(res);return}
  const ov=document.createElement('div');ov.id='a001v';
  ov.innerHTML=`<video playsinline preload="auto"></video><div class="end"><div class="logo"></div><div class="t1"><i></i><b>OPERAÇÃO</b><i></i></div><div class="t2">ENCERRADA</div><div class="sub">O PRIMEIRO FOI LIBERTADO</div></div><div class="skip">toque para pular</div>`;
- $('#sceneDuel').appendChild(ov);const v=ov.querySelector('video');v.src=url;v.volume=Math.max(0,Math.min(1,(SAVE.vol==null?60:SAVE.vol)/100));
- let done=false,fin=false;const tm=setTimeout(()=>finale(),14000);
- function finale(){if(fin)return;fin=true;ov.classList.add('final');setTimeout(end,2600)}
+ $('#sceneDuel').appendChild(ov);const v=ov.querySelector('video');v.volume=Math.max(0,Math.min(1,(SAVE.vol==null?60:SAVE.vol)/100));
+ let done=false,fin=false,started=false,tm=null,oi=0;
+ function finale(){if(fin)return;fin=true;clearTimeout(tm);ov.classList.add('final');setTimeout(end,2600)}
  function end(){if(done)return;done=true;clearTimeout(tm);ov.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}ov.remove();res()},500)}
- v.addEventListener('ended',finale);v.addEventListener('error',()=>{clearTimeout(tm);ov.remove();anim001old().then(res)});
+ function fail(){if(started||done)return;oi++;if(oi<order.length){tryPlay();return}clearTimeout(tm);done=true;ov.remove();anim001old().then(res)}
+ function tryPlay(){const url=vidUrl(order[oi]);if(!url){fail();return}v.src=url;v.load();clearTimeout(tm);tm=setTimeout(()=>{if(!started)fail()},4000);
+  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>fail())})}
+ v.addEventListener('playing',()=>{if(!started){started=true;clearTimeout(tm);tm=setTimeout(finale,(v.duration&&isFinite(v.duration)?v.duration*1000:10000)+1500)}});
+ v.addEventListener('ended',finale);v.addEventListener('error',fail);
  setTimeout(()=>ov.addEventListener('click',()=>{if(!fin){v.pause();finale()}else end()}),900);
- requestAnimationFrame(()=>ov.classList.add('on'));const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>finale())})})}
+ requestAnimationFrame(()=>ov.classList.add('on'));tryPlay()})}
 function anim001old(){return new Promise(res=>{let done=false,raf=0;const tms=[];const at=(ms,f)=>tms.push(setTimeout(()=>{if(!done)f()},ms));
  const ov=document.createElement('div');ov.id='a001';
  ov.innerHTML=`<div class="amb"></div><div class="rays"></div><div class="cam"><div class="fr a"></div><div class="fr b"></div><div class="eye"></div></div>

@@ -96,7 +96,12 @@
 .dcard.atk .art{filter:brightness(1.15) drop-shadow(0 12px 14px rgba(0,0,0,.75))}
 canvas.impact{position:absolute;z-index:65;pointer-events:none;width:160px;height:160px}
 .dcard.hd{--w:150px}
+.dcard.hd{will-change:transform;transition:transform .24s cubic-bezier(.2,.8,.25,1)}
 .dcard.hd:hover{transform:translateY(-72px) scale(1.12);z-index:50;transition:transform .2s cubic-bezier(.2,.8,.25,1)}
+/* a área de toque continua cobrindo o lugar original da carta enquanto ela sobe (sem tremer entrando e saindo do mouse) */
+.dcard.hd::before{content:"";position:absolute;left:0;right:0;top:100%;height:0}
+.dcard.hd:hover::before{height:80px}
+.dcard.hd.glide:hover{transition:transform .2s cubic-bezier(.2,.8,.25,1)}
 .dcard.hd.selc{transform:translateY(-48px);z-index:49}
 .dcard.hd.nope .art{filter:brightness(.55) drop-shadow(0 4px 6px rgba(0,0,0,.65))}
 

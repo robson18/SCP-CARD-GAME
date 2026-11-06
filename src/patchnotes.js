@@ -1,6 +1,9 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.26.1',d:'06/11/2026',t:'Correções',i:[
+  'O vídeo da libertação do SCP-001 agora roda também no aplicativo de Windows e no Android (versão WebM, com MP4 de reserva).',
+  'Passar o mouse pelas cartas da mão ficou fluido: a carta sobe suave e não treme mais quando o cursor está perto da borda de baixo.']},
  {v:'0.26',d:'06/11/2026',t:'SCP-001 novo e artes em alta resolução',i:[
   'Nova arte da carta SCP-001, O Primeiro.',
   'A libertação do SCP-001 agora é um vídeo, a 24 quadros por segundo com os quadros em dupla, com cara de animação desenhada.',
