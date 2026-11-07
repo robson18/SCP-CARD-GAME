@@ -1,6 +1,14 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.27',d:'07/11/2026',t:'Mesa nova da Pesquisa',i:[
+  'Novo campo de batalha na Pesquisa, com a pesquisadora sentada do outro lado da mesa.',
+  'Ela respira, pisca, olha para o tabuleiro e pensa durante a jogada dela.',
+  'Quando ela joga uma carta, a animação dela acompanha: a mão desce até a mesa e a carta aparece no espaço.',
+  'Reage ao duelo: fica irritada quando perde uma carta, satisfeita quando destrói uma sua, surpresa com cartas caras e comemora ou lamenta no fim.',
+  'Os baralhos aparecem na mesa e diminuem a cada carta comprada, com a contagem em cima.',
+  'Mesa viva: vapor do café, monitor ligado, luminária acesa, luzes da janela e do alarme, bolhas nos tubos.',
+  'Saiu o losango com o 0 no canto.']},
  {v:'0.26.1',d:'06/11/2026',t:'Correções',i:[
   'O vídeo da libertação do SCP-001 agora roda também no aplicativo de Windows e no Android (versão WebM, com MP4 de reserva).',
   'Passar o mouse pelas cartas da mão ficou fluido: a carta sobe suave e não treme mais quando o cursor está perto da borda de baixo.']},

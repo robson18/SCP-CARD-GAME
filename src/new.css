@@ -985,3 +985,44 @@ body.portrait #a001v .end .t2{font-size:84px}
 /* artes em 2×: o tamanho na tela continua o mesmo */
 #logImg,#admImg{left:0;top:0;width:1536px;height:1024px;display:block}
 .inShot img{width:1672px;height:941px}
+
+/* ====== mesa nova da Pesquisa (b6) ====== */
+#pesR{position:absolute;left:0;top:0;z-index:2;display:none;pointer-events:none;transform-origin:0 0;background:url(@@A:pes_duel.webp@@) 0 0 no-repeat;image-rendering:auto}
+body:not(.portrait) #sceneDuel.b6 #tray{display:none}
+body:not(.portrait) #sceneDuel.b6 #pvE{left:210px;top:56px;width:102px;height:50px;background:linear-gradient(#c8222a,#8e1417);border:0;box-shadow:none;font-size:50px;clip-path:polygon(14% 0,100% 0,88% 100%,0 100%)}
+body:not(.portrait) #sceneDuel.b6 #pvP{left:210px;top:862px;width:102px;height:52px;background:linear-gradient(#c8222a,#8e1417);border:0;box-shadow:none;font-size:50px;clip-path:polygon(14% 0,100% 0,88% 100%,0 100%)}
+body:not(.portrait) #sceneDuel.b6 #rrE{left:36px;top:116px;width:292px}
+body:not(.portrait) #sceneDuel.b6 #rrP{left:36px;top:770px;width:292px}
+body:not(.portrait) #sceneDuel.b6 #pcBox{left:344px;top:862px;width:150px;height:56px}
+body:not(.portrait) #sceneDuel.b6 .hot{background:linear-gradient(#3a2a1e,#1c140f);border:3px solid #c98a3a;border-radius:12px;box-shadow:0 0 0 3px #000,0 6px 14px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;text-align:center}
+body:not(.portrait) #sceneDuel.b6 #btnEmerg{left:1492px;top:772px;width:166px;height:70px;border-color:#ff5a56;background:linear-gradient(#7a1417,#4a0b0e)}
+body:not(.portrait) #sceneDuel.b6 #btnEmerg::before{content:'EMERGÊNCIA · 2 PC';font:11px/1.4 'PS2P',monospace;color:#fff;padding:0 6px}
+body:not(.portrait) #sceneDuel.b6 #btnEnd{left:1492px;top:852px;width:166px;height:80px}
+body:not(.portrait) #sceneDuel.b6 #btnEnd::before{content:'ENCERRAR TURNO';font:14px/1.4 'PS2P',monospace;color:#ffe6a8;padding:0 8px}
+body:not(.portrait) #sceneDuel.b6 .hot:hover{filter:brightness(1.2)}
+body:not(.portrait) #sceneDuel.b6 .hot .why{bottom:2px;font-size:20px}
+body:not(.portrait) #sceneDuel.b6 #prev{left:1318px;top:120px}
+body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important}
+/* baralhos: a pilha baixa conforme as cartas saem */
+.deck{position:absolute;display:none;overflow:hidden;pointer-events:none;z-index:2}
+.deck i{position:absolute;inset:0;background:center/100% 100% no-repeat;transform:translateY(calc((20 - var(--n,20)) * 2px));transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.deck b{position:absolute;width:60px;height:40px;margin:-20px 0 0 -30px;border-radius:20px;background:#0c0a0e;border:3px solid #e5ac30;color:#fff;font:normal 32px/34px 'VT323',monospace;text-align:center;box-shadow:0 0 0 2px #000;transform:translateY(calc((20 - var(--n,20)) * 2px));transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.deck.de{left:209px;top:281px;width:183px;height:163px}.deck.de i{background-image:url(@@A:deck_e.webp@@)}.deck.de b{left:73px;top:102px}
+.deck.dp{left:1281px;top:756px;width:199px;height:182px}.deck.dp i{background-image:url(@@A:deck_p.webp@@)}.deck.dp b{left:127px;top:114px}
+.deck.empty i,.deck.empty b{opacity:0}
+/* mesa viva */
+#dfx.b6 .lampG{left:1060px;top:170px;width:420px;height:300px;background:radial-gradient(ellipse at 62% 10%,rgba(255,190,90,.28),rgba(255,160,60,.08) 45%,transparent 70%)}
+#dfx.b6 .lampC{left:1265px;top:185px;width:80px;height:50px}
+#dfx.b6 .scr{left:1478px;top:96px;width:170px;height:170px;border-radius:4px}
+#dfx.b6 .beacon{display:none}
+#dfx.b6 .bglow{left:1162px;top:62px;width:66px;height:66px;background:radial-gradient(circle,rgba(255,90,70,.75),rgba(255,40,30,.25) 50%,transparent 72%);animation:bGl 1.6s ease-in-out infinite}
+#dfx.b6 .l1{left:627px;top:89px;background:radial-gradient(circle,rgba(255,170,60,.95),transparent 70%);animation:ledC 5.5s steps(1) infinite}
+#dfx.b6 .l2{left:645px;top:89px;background:radial-gradient(circle,rgba(255,170,60,.95),transparent 70%);animation:ledC 5.5s steps(1) infinite}
+#dfx.b6 .l3{left:650px;top:18px;width:110px;height:16px;margin:-8px 0 0 -55px;border-radius:8px;background:radial-gradient(ellipse,rgba(170,230,255,.7),transparent 70%);animation:lampF 7s linear infinite}
+#dfx.b6 .l4{left:1030px;top:18px;width:110px;height:16px;margin:-8px 0 0 -55px;border-radius:8px;background:radial-gradient(ellipse,rgba(170,230,255,.7),transparent 70%);animation:lampF 11s linear infinite}
+#dfx.b6 .emb{left:740px;top:500px;width:200px;height:150px}
+#dfx.b6 .tubesG{display:block;left:1455px;top:300px;width:130px;height:110px}
+#dfx.b6::after{content:"";position:absolute;left:1385px;top:448px;width:120px;height:62px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,60,60,.35),transparent 70%);animation:lampB 3s ease-in-out infinite}
+body.portrait #sceneDuel.b6 .deck{display:none!important}
+body.portrait #sceneDuel.b6 #oppTop{display:none!important}
+body.portrait #pesR{z-index:4}
