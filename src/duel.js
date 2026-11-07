@@ -45,7 +45,7 @@ const PES=(function(){const J=@@PESJSON@@,IDX={};J.names.forEach((n,i)=>IDX[n]=i
   const k=Math.floor(now/190)%14,i=k<8?k:14-k;frame('idle'+i)}
  requestAnimationFrame(tick);
  function deckSet(d,n){d.classList.toggle('empty',!n);d.style.setProperty('--n',Math.max(0,Math.min(20,n)));d.querySelector('b').textContent=n}
- return{on:()=>on&&!window.PORTRAIT||on&&window.PORTRAIT,
+ return{decksOn(v){for(const s in dk)dk[s].style.display=v?'block':'none'},on:()=>on,
   show(v){on=v;el.style.display=v?'block':'none';for(const s in dk)dk[s].style.display=v?'block':'none';if(v){place();nextBlink=performance.now()+2000;nextLook=performance.now()+6000;seq=null;hold=0;frame('idle0')}},
   layout(oy){if(!on)return;if(!window.PORTRAIT){place();return}
    const s=Math.min(1.9,Math.max(.6,(oy+10)/J.h)),x=470-J.cx*s,y=oy+20-J.by*s;el.style.cssText+=`;width:${HD.w}px;height:${HD.h}px;transform:translate(${x}px,${y}px) scale(${s/HD.k})`},
@@ -371,7 +371,7 @@ const OPP={adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','11
  eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){BC=BCFG[CUR_NPC]||BCFG.pes;SLOT.e=BC.slots.e;SLOT.p=BC.slots.p;CW.e=BC.cw.e;CW.p=BC.cw.p;setPlane();
  const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');
- const fx=$('#dfx');fx.className=BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes';DFX.place(fx.className);buildSlots();PES.show(BC.cls==='b6');layoutP()}
+ const fx=$('#dfx');fx.className=BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes';DFX.place(fx.className);buildSlots();PES.show(false);PES.decksOn(BC.cls==='b6');layoutP()}
 /* fumaça das canecas, poeira na luz da luminária e bolhas nos tubos (telas pequenas; só rodam no duelo) */
 const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,last=0;
  function cv(x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.left=x+'px';c.style.top=y+'px';root.appendChild(c);return{c,g:c.getContext('2d'),x,y,w,h,P:[]}}
