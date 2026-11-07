@@ -25,46 +25,122 @@ const NS=SLOT.p.length;
 const WRAP=(function(){const w=document.createElement('div');w.id='dWrap';const sc=$('#sceneDuel');sc.insertBefore(w,sc.firstChild);
  ['#boardImg','#dfx'].forEach(q=>{const e=$(q);if(e)w.appendChild(e)});w.appendChild(PLANE);['#cols','#slotsP','#fldE','#fldP'].forEach(q=>{const e=$(q);if(e)PLANE.appendChild(e)});return w})();
 const CX=()=>window.PORTRAIT?470:836;
-/* ---------- a pesquisadora à mesa (mesa nova da Pesquisa): respira, pisca, olha o tabuleiro, joga e compra cartas e reage ---------- */
-const PES=(function(){const J=@@PESJSON@@,IDX={};J.names.forEach((n,i)=>IDX[n]=i);
- const el=document.createElement('div');el.id='pesR';$('#sceneDuel').appendChild(el);
+/* ---------- a pesquisadora à mesa (mesa nova da Pesquisa) ----------
+   Boneco em camadas recortado da arte original (sem redesenhar quadros, então fica nítido e sem tremer):
+   corpo, cabeça e mãos com o leque de cartas. Respira deformando as linhas (o ombro sobe, os braços ficam na mesa),
+   pisca, olha para o tabuleiro, se inclina para jogar, puxa uma carta do leque e a carta voa até o espaço da mesa. */
+let WT={k:1,x:0,y:0},LAND=0;const W2S=(x,y)=>[WT.x+x*WT.k,WT.y+y*WT.k];   // tabuleiro -> cena (em pé a mesa é escalada)
+const PES=(function(){const J=@@PESJSON@@,[RX,RY,RW,RH]=J.roi,RC=J.rects,PIV=[320,J.tbl-RY];
+ const img=new Image();img.src='@@A:pes_rig.webp@@';
+ const cv=document.createElement('canvas');cv.id='pesC';cv.width=RW;cv.height=RH;const g=cv.getContext('2d');
+ const mk=()=>{const c=document.createElement('canvas');c.width=RW;c.height=RH;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]};
+ const[fig,fg]=mk(),[tmp,tg]=mk();
+ const back=document.createElement('canvas');back.width=RC.back[2];back.height=RC.back[3];
+ img.onload=()=>{back.getContext('2d').drawImage(img,...RC.back,0,0,back.width,back.height);key=''};
  const dk={};for(const s of['e','p']){const d=document.createElement('div');d.className='deck d'+s;d.innerHTML='<i></i><b>20</b>';WRAP.appendChild(d);dk[s]=d}
- const S0=2.4,X=842,Y=388;let on=false,busy=0,seq=null,t0=0,nextBlink=0,nextLook=0,idleT=0,lastF=-1,react=null,hold=0;
- const REACT={pensativa:'react0',surpresa:'react1',desconfiada:'react2',irritada:'react3',satisfeita:'react4',derrota:'react5',vitoria:'react6'};
- const HD=J.hd;function frame(n){const i=IDX[n];if(i==null||i===lastF)return;lastF=i;el.style.backgroundPosition=`${-(i%HD.cols)*HD.w}px ${-Math.floor(i/HD.cols)*HD.h}px`}
- function place(){if(window.PORTRAIT)return;el.style.cssText+=`;width:${HD.w}px;height:${HD.h}px;transform:translate(${Math.round(X-J.cx*HD.k)}px,${Math.round(Y-J.by*HD.k)}px)`}
- // sequência: lista de [quadro, ms]; resolve quando chega no quadro marcado (contato da mão na mesa)
- function run(list,mark){return new Promise(r=>{seq={list,i:0,t:performance.now(),mark,r};frame(list[0][0])})}
- function tick(now){requestAnimationFrame(tick);if(!on||scene!=='duel')return;
-  if(seq){const q=seq;while(q.i<q.list.length&&now-q.t>=q.list[q.i][1]){q.t+=q.list[q.i][1];q.i++;if(q.i===q.mark&&q.r){q.r();q.r=null}}
-   if(q.i>=q.list.length){if(q.r)q.r();seq=null}else{frame(q.list[q.i][0]);return}}
-  if(now<hold)return;
-  if(now>nextBlink){nextBlink=now+2600+Math.random()*3600;run([['blink1',50],['blink2',70],['blink1',50],['blink3',60]]);return}
-  if(now>nextLook){nextLook=now+9000+Math.random()*9000;run([['look0',110],['look1',110],['look2',900],['look3',110],['look4',110]]);return}
-  // respiração: ida e volta nos 8 quadros de repouso (~3 s por ciclo)
-  const k=Math.floor(now/190)%14,i=k<8?k:14-k;frame('idle'+i)}
- requestAnimationFrame(tick);
+ let on=false,key='',busy=false,expr=null,exprEnd=0,emote=null,blinkE=null;
+ const V={hx:0,hy:0,ax:0,ay:0,L:0};const TW={};   // valores animados (cabeça, mãos, inclinação)
+ const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,eo=t=>1-Math.pow(1-t,3);
+ const spd=()=>(typeof SPD!=='undefined'&&SPD)||1;
+ function to(p,v,ms,e){TW[p]={a:V[p],b:v,t0:performance.now(),d:Math.max(1,ms/spd()),e:e||ez}}
+ const wait=ms=>new Promise(r=>setTimeout(r,ms/spd()));
+ let held=null;   // carta saindo do leque: {x,y,r,w} no recorte (entre a cabeça e as mãos)
+ // olhos: piscar por cima da expressão
+ let nextBlink=0,nextLook=0,nextFid=0,lookEnd=0;
+ function eyeNow(now){if(expr&&now<exprEnd&&(expr.eye==='happy'||expr.eye==='closed'))return expr.eye;if(blinkE&&now<blinkE.end){const t=(now-blinkE.t0)/(blinkE.end-blinkE.t0);return t<.25||t>.75?'half':'closed'}
+  if(expr&&now<exprEnd&&expr.eye)return expr.eye;if(now<lookEnd)return'down';return null}
+ // respiração: desloca as linhas para cima, 100% na cabeça e 0% na borda da mesa
+ const BR0=215-RY,BR1=J.tbl-RY;const bw=y=>y<=BR0?1:y>=BR1?0:(BR1-y)/(BR1-BR0);
+ function breath(now){return 1-Math.cos(now/3800*2*Math.PI)}            // 0..2 px
+ // emoções em pixel art (3 px por ponto), presas à cabeça
+ const EMO={bang:{c:{y:'#ffd23a',k:'#1a0e08'},p:['..k......k..','.kyk....kyk.','.kyk...kyk..','..kyk..kyk..','..kyk.kyk...','...k...k....','............','.kkk........','kyyyk.......','.kkk........']},
+  anger:{c:{r:'#ff2a2a',k:'#2a0606'},p:['...k...k...','..krk.krk..','kkkrk.krkkk','krrrk.krrrk','kkkk...kkkk','...........','kkkk...kkkk','krrrk.krrrk','kkkrk.krkkk','..krk.krk..','...k...k...']},
+  dots:{c:{w:'#f4efe6',k:'#151015',g:'#9a93a0'},p:['..kkkkkkkkkkk..','.kwwwwwwwwwwwk.','kwwwwwwwwwwwwwk','kwwkkwwkkwwkkwk','kwwkkwwkkwwkkwk','kwwwwwwwwwwwwgk','.kwwwwwwwwwwgk.','..kkkkkwwkkkk..','......kwk......','.....kk........']},
+  drop:{c:{b:'#8fd8ff',w:'#e8f8ff',k:'#0b2030'},p:['...k...','..kbk..','..kbk..','.kbbbk.','kbwbbbk','kbwbbbk','kbbbbbk','.kbbbk.','..kkk..']},
+  spark:{c:{y:'#ffe066',w:'#fffbe0',k:'#3a2a00'},p:['....k....','...kyk...','...kyk...','.kkywykk.','kyywwwyyk','.kkywykk.','...kyk...','...kyk...','....k....']}};
+ function drawEmo(e,now){const d=EMO[e.k];if(!d)return;const t=(now-e.t0)/1000,u=4,pop=Math.min(1,t*6),bob=Math.round(Math.sin(t*7)*1.5);
+  if(pop<1&&Math.floor(t*30)%2)return;const[ox,oy]=e.at||[J.emote[0]-RX,J.emote[1]-RY];
+  d.p.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;g.fillStyle=d.c[ch];g.fillRect(ox+i*u+Math.round(V.hx),oy+j*u+bob+Math.round(V.hy),u,u)}})}
+ function rect(n,dx,dy){const r=RC[n];fg.drawImage(img,r[0],r[1],r[2],r[3],dx,dy,r[2],r[3])}
+ function compose(eye,hx,hy,ax,ay){fg.clearRect(0,0,RW,RH);rect('body',0,0);rect('head',hx,hy);
+  if(eye)rect('eye_'+eye,J.eyes[0]-RX+hx,J.eyes[1]-RY+hy);
+  if(held){fg.save();fg.imageSmoothingEnabled=true;fg.translate(held.x,held.y);fg.rotate(held.r);const s=held.w/back.width;fg.drawImage(back,-back.width*s/2,-back.height*s/2,back.width*s,back.height*s);fg.restore()}
+  rect('hands',ax,ay)}
+ // ponto do recorte -> ponto do tabuleiro, com a respiração e a inclinação aplicadas
+ let A=0;function rig2board(x,y){const yy=y-A*bw(y),s=1+.035*V.L;return[RX+PIV[0]+(x-PIV[0])*s,RY+PIV[1]+(yy-PIV[1])*s+3*V.L]}
+ function frame(now){if(!on||scene!=='duel'||!img.complete)return;
+  for(const p in TW){const w=TW[p],t=Math.min(1,(now-w.t0)/w.d);V[p]=w.a+(w.b-w.a)*w.e(t);if(t>=1)delete TW[p]}
+  if(!busy){
+   if(now>nextBlink){nextBlink=now+2200+Math.random()*3400;const d=Math.random()<.15;blinkE={t0:now,end:now+170};if(d)setTimeout(()=>{blinkE={t0:performance.now(),end:performance.now()+160}},260)}
+   if(now>nextLook&&!(expr&&now<exprEnd)){nextLook=now+7000+Math.random()*7000;lookEnd=now+900+Math.random()*700;to('hy',1,220);setTimeout(()=>{if(!busy&&!(expr&&performance.now()<exprEnd))to('hy',0,260)},(lookEnd-now))}
+   if(now>nextFid){nextFid=now+9000+Math.random()*9000;to('ay',1,180);setTimeout(()=>{if(!busy)to('ay',0,260)},420)}}
+  A=Math.round(breath(now)*4)/4;const eye=eyeNow(now),hx=Math.round(V.hx),hy=Math.round(V.hy),ax=Math.round(V.ax),ay=Math.round(V.ay),L=V.L;
+  if(emote&&now>emote.end)emote=null;
+  const k=[eye,hx,hy,ax,ay,A,L.toFixed(3),held&&[held.x,held.y,held.r].map(v=>v.toFixed(1)).join(),emote&&emote.k+Math.floor((now-emote.t0)/33)].join('|');if(k===key)return;key=k;
+  compose(eye,hx,hy,ax,ay);
+  tg.clearRect(0,0,RW,RH);for(let y=0;y<RH;y++){const sy=Math.min(RH-1,y+Math.round(A*bw(y)));tg.drawImage(fig,0,sy,RW,1,0,y,RW,1)}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,RW,RH);g.imageSmoothingEnabled=false;
+  if(window.PORTRAIT)g.drawImage(img,...RC.base,0,0,RW,RH);
+  if(L>.001){const s=1+.035*L;g.setTransform(s,0,0,s,PIV[0]*(1-s),PIV[1]*(1-s)+3*L)}
+  g.drawImage(tmp,0,0);g.setTransform(1,0,0,1,0,0);if(emote)drawEmo(emote,now)}
+ (function loop(now){requestAnimationFrame(loop);frame(now)})(performance.now());
+ // carta voando: quadrilátero na cena, desenhado com matrix3d (mesma técnica do plano da mesa)
+ function flyer(){const c=document.createElement('canvas');c.width=back.width;c.height=back.height;c.getContext('2d').drawImage(back,0,0);c.className='pesFly';$('#sceneDuel').appendChild(c);return c}
+ function setQ(el,q){const m=homog(el.width,el.height,q);el.style.transform=`matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,${m[8]})`}
+ function heldQuad(){const s=held.w/back.width,hw=back.width*s/2,hh=back.height*s/2,c=Math.cos(held.r),n=Math.sin(held.r);
+  return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>W2S(...rig2board(held.x+x*c-y*n,held.y+x*n+y*c)))}
+ function slotQuad(i){const[x,y,w,h]=SLOT.e[i],cw=CW.e,ch=cw*1.318,l=x+(w-cw)/2,t=y+(h-ch)/2;return[[l,t],[l+cw,t],[l+cw,t+ch],[l,t+ch]].map(p=>W2S(...P2W(...p)))}
+ function deckQuad(){const d=dk.e,x=d.offsetLeft,y=d.offsetTop;return[[x+40,y+18],[x+150,y+22],[x+156,y+92],[x+30,y+88]].map(p=>W2S(...p))}
+ function fly(el,q0,q1,ms,lift){return new Promise(res=>{const t0=performance.now(),d=ms/spd();
+  (function f(now){const t=Math.min(1,(now-t0)/d),e=ez(t),up=Math.sin(Math.PI*t)*lift;
+   setQ(el,q0.map((p,i)=>[p[0]+(q1[i][0]-p[0])*e,p[1]+(q1[i][1]-p[1])*e-up]));if(t<1)requestAnimationFrame(f);else res()})(t0)})}
+ const FAN=[J.fan[0]-RX,J.fan[1]-RY];
  function deckSet(d,n){d.classList.toggle('empty',!n);d.style.setProperty('--n',Math.max(0,Math.min(20,n)));d.querySelector('b').textContent=n}
+ function setExpr(e,ms){expr=e;exprEnd=e?performance.now()+(ms||1e9):0}
  return{decksOn(v){for(const s in dk)dk[s].style.display=v?'block':'none'},on:()=>on,
-  show(v){on=v;el.style.display=v?'block':'none';for(const s in dk)dk[s].style.display=v?'block':'none';if(v){place();nextBlink=performance.now()+2000;nextLook=performance.now()+6000;seq=null;hold=0;frame('idle0')}},
-  layout(oy){if(!on)return;if(!window.PORTRAIT){place();return}
-   const s=Math.min(1.9,Math.max(.6,(oy+10)/J.h)),x=470-J.cx*s,y=oy+20-J.by*s;el.style.cssText+=`;width:${HD.w}px;height:${HD.h}px;transform:translate(${x}px,${y}px) scale(${s/HD.k})`},
+  show(v){on=v;cv.style.display=v?'block':'none';if(v){const now=performance.now();nextBlink=now+1500;nextLook=now+5000;nextFid=now+8000;lookEnd=0;busy=false;held=null;emote=null;setExpr(null);for(const p in V){V[p]=0;delete TW[p]}key='';this.layout()}},
+  layout(){if(!on)return;if(!window.PORTRAIT){if(cv.parentNode!==WRAP)WRAP.insertBefore(cv,$('#boardImg').nextSibling);cv.style.transform=`translate(${RX}px,${RY}px)`}
+   else{const sc=$('#sceneDuel');if(cv.parentNode!==sc)sc.insertBefore(cv,WRAP);cv.style.transform=`translate(${WT.x+RX*WT.k}px,${WT.y+RY*WT.k}px) scale(${WT.k})`}key=''},
   decks(e,p){deckSet(dk.e,e);deckSet(dk.p,p)},
-  playCard(){if(!on)return Promise.resolve();return run([['play0',70],['play1',70],['play2',80],['play3',80],['play4',140],['play5',90],['play6',80],['play7',80],['play8',90]],5)},
-  draw(){if(on&&!seq)run([['extra2',260],['idle0',40]])},
-  think(){if(on&&!seq&&Math.random()<.5)run([['react0',700],['idle0',40]])},
-  react(k,long){if(!on||!REACT[k])return;const f=REACT[k];seq=null;run([[f,long?60000:1100]]);if(!long)hold=0}}})();
+  // jogar: olha o espaço, inclina, puxa uma carta do leque e ela voa até a mesa; resolve quando a carta toca a mesa
+  async playCard(slot){if(!on||!img.complete||slot==null)return;for(let i=0;busy&&i<40;i++)await wait(25);busy=true;lookEnd=0;setExpr({eye:'down'},2000);
+   to('hy',2,200);to('L',1,320);to('ay',2,320);to('hx',(slot-2)*.6,300);
+   held={x:FAN[0]+(slot-2)*6,y:FAN[1]+34,r:(slot-2)*.1,w:58};await wait(160);
+   const y0=held.y,t0=performance.now(),d=230/spd();await new Promise(r=>{(function f(now){const t=Math.min(1,(now-t0)/d);held.y=y0-46*eo(t);held.r=(slot-2)*.1*(1+t*.6);key='';if(t<1)requestAnimationFrame(f);else r()})(t0)});
+   const fl=flyer(),q0=heldQuad();setQ(fl,q0);held=null;key='';
+   to('L',.35,380);to('ay',0,380);
+   await fly(fl,q0,slotQuad(slot),360,70);
+   // a carta vira ao tocar a mesa
+   const q1=slotQuad(slot),mx=(q1[0][0]+q1[1][0])/2,mx2=(q1[3][0]+q1[2][0])/2;await fly(fl,q1,[[mx,q1[0][1]],[mx,q1[1][1]],[mx2,q1[2][1]],[mx2,q1[3][1]]],80,0);
+   fl.remove();LAND=1;
+   setTimeout(()=>{to('L',0,300);to('hy',0,300);to('hx',0,300);setExpr(null);busy=false},120/spd())},
+  // comprar: a carta sai do baralho dela e entra atrás do leque
+  async draw(){if(!on||busy||!img.complete||window.PORTRAIT)return;busy=true;
+   const fl=flyer();held={x:FAN[0],y:FAN[1]-14,r:0,w:58};const q1=heldQuad();held=null;
+   await fly(fl,deckQuad(),q1,300,50);fl.remove();held={x:FAN[0],y:FAN[1]-14,r:0,w:58};key='';to('ay',1,120);
+   const t0=performance.now(),d=200/spd();await new Promise(r=>{(function f(now){const t=Math.min(1,(now-t0)/d);held.y=FAN[1]-14+50*ez(t);key='';if(t<1)requestAnimationFrame(f);else r()})(t0)});
+   held=null;key='';to('ay',0,200);busy=false},
+  think(){if(!on||busy)return;lookEnd=performance.now()+1200;emote={k:'dots',t0:performance.now(),end:performance.now()+1300/spd()};to('hy',1,250);setTimeout(()=>{if(!busy)to('hy',0,300)},1200/spd())},
+  react(k,long){if(!on)return;const now=performance.now(),D=(long?1e9:1300)/spd(),E=(k,ms)=>emote={k,t0:now,end:now+(ms||D)};
+   switch(k){
+    case'pensativa':setExpr({eye:'down'},D);E('dots');break;
+    case'surpresa':setExpr(null);E('bang',900/spd());V.hy=-3;to('hy',0,420,eo);break;
+    case'desconfiada':setExpr({eye:'narrow'},D);to('hx',1,260);setTimeout(()=>to('hx',0,300),D);break;
+    case'irritada':setExpr({eye:'narrow'},D);E('anger');[-2,2,-2,2,-1,0].forEach((v,i)=>setTimeout(()=>to('hx',v,60),i*70/spd()));break;
+    case'satisfeita':setExpr({eye:'happy'},D);E('spark',900/spd());to('hy',2,180);setTimeout(()=>to('hy',0,260),200/spd());break;
+    case'derrota':setExpr({eye:'closed'},D);E('drop',D);to('hy',4,700);to('L',.5,700);break;
+    case'vitoria':setExpr({eye:'happy'},D);E('spark',D);to('hy',-2,400);break}}}})();
 // celular em pé: mesa recortada (colunas) encaixada na largura; barras do inimigo e do jogador, mão e botões em volta
 function layoutP(){const root=document.documentElement.style;
- if(!window.PORTRAIT){WRAP.style.transform='';WRAP.style.clipPath='';return}
+ if(!window.PORTRAIT){WRAP.style.transform='';WRAP.style.clipPath='';WT={k:1,x:0,y:0};PES.layout();return}
  const PH=window.PH||1672,free=PH-1330,oy=Math.round(free>360?free-170:Math.max(16,free/2)),[cx0,cy0,cx1,cy1]=BC.crop,k=941/(cx1-cx0);
  // botões presos embaixo; a mão usa o espaço que sobra entre a barra do jogador e os botões (cartas maiores em celulares compridos)
  const by=Math.max(oy+1160,PH-175),top=oy+890,room=by-24-top,cw=Math.round(Math.max(172,Math.min(196,room/1.318*.92))),hy=Math.round(top+Math.max(0,(room-cw*1.318)/2)+14);
  root.setProperty('--oy',oy+'px');root.setProperty('--hy',hy+'px');root.setProperty('--hcw',cw+'px');root.setProperty('--by',by+'px');root.setProperty('--th',(by-12-(oy+870))+'px');
- WRAP.style.transform=`translate(${(-cx0*k).toFixed(1)}px,${(oy+150-cy0*k).toFixed(1)}px) scale(${k.toFixed(4)})`;
+ WRAP.style.transform=`translate(${(-cx0*k).toFixed(1)}px,${(oy+150-cy0*k).toFixed(1)}px) scale(${k.toFixed(4)})`;WT={k,x:-cx0*k,y:oy+150-cy0*k};
  // espaço sobrando no topo: retrato do oponente, como nos jogos de cartas de celular
  const op=$('#oppTop'),lk=window.NPC_LOOK&&NPC_LOOK[CUR_NPC];op.style.display=oy>230&&lk?'block':'none';
- if(lk){op.style.top=Math.max(20,oy-300)+'px';op.querySelector('i').style.cssText=`background:${lk.img} 0 0/${lk.size} no-repeat`;op.querySelector('b').textContent=(NPCS[CUR_NPC]&&NPCS[CUR_NPC].name)||''}WRAP.style.clipPath=`inset(${cy0}px ${1672-cx1}px ${941-cy1}px ${cx0}px)`;PES.layout(oy);
+ if(lk){op.style.top=Math.max(20,oy-300)+'px';op.querySelector('i').style.cssText=`background:${lk.img} 0 0/${lk.size} no-repeat`;op.querySelector('b').textContent=(NPCS[CUR_NPC]&&NPCS[CUR_NPC].name)||''}WRAP.style.clipPath=`inset(${cy0}px ${1672-cx1}px ${941-cy1}px ${cx0}px)`;PES.layout();
  if(typeof D!=='undefined'&&D&&D.view)render()}
 addEventListener('layout',layoutP);
 // mão: área e tamanho das cartas (deitado: bandeja do tabuleiro; em pé: largura toda)
@@ -156,7 +232,7 @@ function render(){const V=D.view;if(!V)return;
   if(side==='p'&&live()&&!u.sick&&!E.isBlocked(S,E.findUnit(S,u.uid)?.unit||u))el.classList.add('can');
   if(D.tgt&&D.tgt.includes(u.uid))el.classList.add(D.picked&&D.picked.includes(u.uid)?'selc':'tg');
   el.addEventListener('mouseenter',()=>preview(u));el.addEventListener('mouseleave',()=>preview(null));
-  el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el);glide(el,u.uid,l,t,w,side==='e'?'inE':'inP')});
+  el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el);glide(el,u.uid,l,t,w,side==='e'?(LAND?'flipE':'inE'):'inP')});
  const HD=HAND(),hand=V.sides.p.hand,n=hand.length,step=n>1?Math.min(HD.cw+22,(HD.w-HD.cw-40)/(n-1)):0,total=(n-1)*step+HD.cw,x0=HD.x+(HD.w-total)/2,pcNow=V.sides.p.pc;
  hand.forEach((c,i)=>{const el=cardEl(c,HD.cw,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top=HD.y+'px';
   const ok=live()&&(d.special||pcNow>=d.cost&&V.sides.p.field.some(x=>!x));if(!ok)el.classList.add('nope');if(d.special)el.classList.add('gold');if(!d.special&&pcNow<d.cost)el.querySelector('.cost').classList.add('lo');
@@ -319,7 +395,7 @@ async function playEvents(evs,T){
   case 'BONUS_PC':setView();break;
   case 'FATIGUE':setView();pop(CX(),me?700:300,'FADIGA −'+ev.amount,'#ff5a56',58);await sleep(600);break;
   case 'PC_SPENT':setView();if(me){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
-  case 'CARD_PLAYED':if(!me&&PES.on()){await PES.playCard();}setView();tone(220,.12,'triangle',.08,330);if(me)PES.react(DEF[ev.def]&&DEF[ev.def].cost>=5?'surpresa':null);await sleep(me?420:260);break;
+  case 'CARD_PLAYED':if(!me&&PES.on()){await PES.playCard(ev.slot);}setView();LAND=0;tone(220,.12,'triangle',.08,330);if(me)PES.react(DEF[ev.def]&&DEF[ev.def].cost>=5?'surpresa':null);await sleep(me?420:260);break;
   case 'RISK_CHANGED':{setView();const r=$(me?'#rrP':'#rrE');r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');const g=ev.delta>0;
    pop(r.offsetLeft+r.offsetWidth+46,r.offsetTop+18,(g?'+':'')+ev.delta+' RR',g?'#ff7a4a':'#6dff8a',44);if(g)tone(240,.1,'square',.06,160);else tone(700,.1,'sine',.07);await sleep(ev.reason==='breach'?500:420);break}
   case 'PROTOCOL_USED':if(me)PES.react('desconfiada');setView();tone(560,.2,'sine',.08,880);await sleep(260);break;
@@ -371,7 +447,7 @@ const OPP={adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','11
  eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){BC=BCFG[CUR_NPC]||BCFG.pes;SLOT.e=BC.slots.e;SLOT.p=BC.slots.p;CW.e=BC.cw.e;CW.p=BC.cw.p;setPlane();
  const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');
- const fx=$('#dfx');fx.className=BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes';DFX.place(fx.className);buildSlots();PES.show(false);PES.decksOn(BC.cls==='b6');layoutP()}
+ const fx=$('#dfx');fx.className=BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes';DFX.place(fx.className);buildSlots();PES.show(BC.cls==='b6');PES.decksOn(BC.cls==='b6');layoutP()}
 /* fumaça das canecas, poeira na luz da luminária e bolhas nos tubos (telas pequenas; só rodam no duelo) */
 const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,last=0;
  function cv(x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.left=x+'px';c.style.top=y+'px';root.appendChild(c);return{c,g:c.getContext('2d'),x,y,w,h,P:[]}}
@@ -483,5 +559,5 @@ function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
  if(e.key==='Escape'){if(D.mode||D.sel){clearMode();return}pause();return}
  if(k==='enter'||k===' '){e.preventDefault();if(T&&!T.step.wait&&!D.busy){tutNext();return}if(D.mode==='pest'){pestConfirm();return}endTurn();return}
  if(k==='q')emergency()}
-return{enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render,anim001})}
+return{enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render,anim001,PES})}
 })();

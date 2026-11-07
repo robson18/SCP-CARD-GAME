@@ -1,6 +1,13 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.28',d:'07/11/2026',t:'Pesquisadora animada de novo',i:[
+  'A pesquisadora voltou para a mesa da Pesquisa, agora com a arte original nítida: nada de quadros borrados ou tremendo.',
+  'Ela respira com calma (os ombros sobem e descem e os braços ficam apoiados na mesa), pisca e de vez em quando olha para o tabuleiro.',
+  'Para jogar, ela olha o espaço escolhido, se inclina, puxa uma carta do leque e a carta voa até a mesa e vira ao tocar o tapete.',
+  'Quando compra, a carta sai do baralho dela e entra atrás do leque.',
+  'Reações com o rosto e balões: pensa durante a jogada dela, se assusta com cartas caras, desconfia da Contenção de Emergência, fica brava quando perde uma carta, fecha os olhos satisfeita quando destrói uma sua, comemora ou lamenta no fim.',
+  'Com o celular em pé, ela aparece sentada acima da mesa.']},
  {v:'0.27.2',d:'07/11/2026',t:'Mesa da Pesquisa',i:[
   'A pesquisadora saiu da mesa do duelo; a sala ao fundo fica vazia.']},
  {v:'0.27.1',d:'07/11/2026',t:'Mesa da Pesquisa corrigida',i:[
