@@ -987,7 +987,7 @@ body.portrait #a001v .end .t2{font-size:84px}
 .inShot img{width:1672px;height:941px}
 
 /* ====== mesa nova da Pesquisa (b6) ====== */
-#pesR{position:absolute;left:0;top:0;z-index:2;display:none;pointer-events:none;transform-origin:0 0;background:url(@@A:pes_duel.webp@@) 0 0 no-repeat;image-rendering:auto}
+#pesR{position:absolute;left:0;top:0;z-index:2;display:none;pointer-events:none;transform-origin:0 0;background:url(@@A:pes_duel_hd.webp@@) 0 0 no-repeat}
 body:not(.portrait) #sceneDuel.b6 #tray{display:none}
 body:not(.portrait) #sceneDuel.b6 #pvE{left:210px;top:56px;width:102px;height:50px;background:linear-gradient(#c8222a,#8e1417);border:0;box-shadow:none;font-size:50px;clip-path:polygon(14% 0,100% 0,88% 100%,0 100%)}
 body:not(.portrait) #sceneDuel.b6 #pvP{left:210px;top:862px;width:102px;height:52px;background:linear-gradient(#c8222a,#8e1417);border:0;box-shadow:none;font-size:50px;clip-path:polygon(14% 0,100% 0,88% 100%,0 100%)}
@@ -1026,3 +1026,11 @@ body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important
 body.portrait #sceneDuel.b6 .deck{display:none!important}
 body.portrait #sceneDuel.b6 #oppTop{display:none!important}
 body.portrait #pesR{z-index:4}
+
+#plane{position:absolute;left:0;top:0;transform-origin:0 0}
+#plane>*{position:absolute}
+#plane .slotFrame{z-index:1;box-sizing:border-box;border-radius:14px;border:4px solid;pointer-events:none}
+#plane .slotFrame.e{border-color:#e8352c;box-shadow:0 0 14px rgba(255,60,40,.55),inset 0 0 12px rgba(255,60,40,.25)}
+#plane .slotFrame.p{border-color:#4aa3ff;box-shadow:0 0 14px rgba(70,160,255,.55),inset 0 0 12px rgba(70,160,255,.25)}
+#plane .slotFrame::after{content:"";position:absolute;right:12px;bottom:10px;width:30px;height:12px;background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 8px);opacity:.8}
+#plane .slotFrame.e::after{color:#e8352c}#plane .slotFrame.p::after{color:#4aa3ff}

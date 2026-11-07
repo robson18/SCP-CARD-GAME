@@ -1,6 +1,10 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.27.1',d:'07/11/2026',t:'Mesa da Pesquisa corrigida',i:[
+  'A pesquisadora agora aparece nítida: as animações foram refeitas em alta resolução.',
+  'As cartas em jogo ficam deitadas no mesmo ângulo da mesa, acompanhando a perspectiva do tapete.',
+  'Os espaços da mesa agora têm exatamente o tamanho das cartas.']},
  {v:'0.27',d:'07/11/2026',t:'Mesa nova da Pesquisa',i:[
   'Novo campo de batalha na Pesquisa, com a pesquisadora sentada do outro lado da mesa.',
   'Ela respira, pisca, olha para o tabuleiro e pensa durante a jogada dela.',
