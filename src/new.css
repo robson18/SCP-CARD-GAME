@@ -987,7 +987,7 @@ body.portrait #a001v .end .t2{font-size:84px}
 .inShot img{width:1672px;height:941px}
 
 /* ====== mesa nova da Pesquisa (b6) ====== */
-#pesC{position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0}
+#pesC,.rigC{position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0}
 .pesFly{position:absolute;left:0;top:0;transform-origin:0 0;z-index:30;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}
 .dcard.flipE{animation:flipE .16s cubic-bezier(.2,.8,.3,1)}
 @keyframes flipE{0%{transform:scaleX(0)}100%{transform:none}}
@@ -1023,12 +1023,15 @@ body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important
 #dfx.b6 .l2{left:645px;top:89px;background:radial-gradient(circle,rgba(255,170,60,.95),transparent 70%);animation:ledC 5.5s steps(1) infinite}
 #dfx.b6 .l3{left:650px;top:18px;width:110px;height:16px;margin:-8px 0 0 -55px;border-radius:8px;background:radial-gradient(ellipse,rgba(170,230,255,.7),transparent 70%);animation:lampF 7s linear infinite}
 #dfx.b6 .l4{left:1030px;top:18px;width:110px;height:16px;margin:-8px 0 0 -55px;border-radius:8px;background:radial-gradient(ellipse,rgba(170,230,255,.7),transparent 70%);animation:lampF 11s linear infinite}
+#dfx.b7 .l1,#dfx.b7 .l2,#dfx.b7 .l3,#dfx.b7 .bglow,#dfx.b7 .tubesG{display:none!important}
+#dfx.b7::after{display:none}
+#dfx.b7 .l4{left:1130px;top:116px;width:120px;background:radial-gradient(ellipse,rgba(90,230,255,.75),transparent 70%)}
 #dfx.b6 .emb{left:740px;top:500px;width:200px;height:150px}
 #dfx.b6 .tubesG{display:block;left:1455px;top:300px;width:130px;height:110px}
 #dfx.b6::after{content:"";position:absolute;left:1385px;top:448px;width:120px;height:62px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,60,60,.35),transparent 70%);animation:lampB 3s ease-in-out infinite}
 body.portrait #sceneDuel.b6 .deck{display:none!important}
 body.portrait #sceneDuel.b6 #oppTop{display:none!important}
-body.portrait #pesC{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 22%);mask-composite:intersect}
+body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 22%);mask-composite:intersect}
 
 #plane{position:absolute;left:0;top:0;transform-origin:0 0}
 #plane>*{position:absolute}

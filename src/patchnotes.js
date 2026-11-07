@@ -1,6 +1,13 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.29',d:'07/11/2026',t:'Mesa nova da Engenharia',i:[
+  'O duelo da Engenharia ganhou a mesa nova, no mesmo formato da Pesquisa, com cara de oficina: parede com a placa SETOR DE ENGENHARIA e o robô na janela, gaveteiro de aço, manual da Engenharia, capacete, caixa de ferramentas, carretel de cobre, chave de fenda, planta azul e engrenagens.',
+  'O engenheiro agora fica sentado do outro lado da mesa, de braços cruzados, com a arte nítida da conversa.',
+  'Ele respira, pisca (os dois olhos, inclusive o da cicatriz) e de vez em quando olha para o tabuleiro.',
+  'As cartas da mão dele ficam viradas em leque na mesa, na frente dele, e a quantidade acompanha a mão de verdade.',
+  'Para jogar, ele se inclina, uma carta sobe do leque e voa até o espaço; quando compra, a carta sai do baralho e pousa no leque.',
+  'Reage como a pesquisadora: pensa na vez dele, se assusta com cartas caras, desconfia da Contenção de Emergência, fica bravo quando perde uma carta, satisfeito quando destrói uma sua e comemora ou lamenta no fim.']},
  {v:'0.28',d:'07/11/2026',t:'Pesquisadora animada de novo',i:[
   'A pesquisadora voltou para a mesa da Pesquisa, agora com a arte original nítida: nada de quadros borrados ou tremendo.',
   'Ela respira com calma (os ombros sobem e descem e os braços ficam apoiados na mesa), pisca e de vez em quando olha para o tabuleiro.',

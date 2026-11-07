@@ -102,6 +102,7 @@ def asset(m):
     n=m.group(1);ext=n.rsplit('.',1)[1]
     return 'data:%s;base64,%s'%(mime[ext],base64.b64encode(open(R+'assets/'+n,'rb').read()).decode())
 src=re.sub(r'@@A:([^@]+)@@',asset,src)
+src=src.replace('@@ENGJSON@@',json.dumps(json.load(open(R+'assets/eng_rig.json')),separators=(',',':')))
 src=src.replace('@@PESJSON@@',json.dumps(json.load(open(R+'assets/pes_rig.json')),separators=(',',':')))
 src=src.replace('@@KWBOX@@',json.dumps({k:v for k,v in json.load(open(R+'assets/kwbox.json')).items()},separators=(',',':')))
 src=src.replace('@@NAV@@',json.dumps(json.load(open(R+'assets/nav.json')),separators=(',',':')))
