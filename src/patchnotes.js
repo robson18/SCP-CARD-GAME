@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.30',d:'07/11/2026',t:'Engenharia com a arte nova',i:[
+  'A mesa da Engenharia agora usa a arte nova: oficina com a placa SETOR DE ENGENHARIA, galpão com o robô na janela, ferramentas na parede, luminária, capacete, maleta e multímetro.',
+  'O engenheiro foi recortado da arte nova e agora segura as cartas em leque, como a pesquisadora.',
+  'As animações dele ficaram iguais às da pesquisadora: respira, pisca, olha o tabuleiro, puxa a carta do leque e a carta voa até a mesa; a compra entra atrás do leque.',
+  'Mesa viva: fumaça no café, luminária acesa que às vezes falha, monitores com varredura, sirene vermelha piscando, luzes do teto, brasas subindo no galpão e faíscas de solda de vez em quando.',
+  'Os baralhos da mesa usam a arte nova e continuam diminuindo a cada compra.']},
  {v:'0.29',d:'07/11/2026',t:'Mesa nova da Engenharia',i:[
   'O duelo da Engenharia ganhou a mesa nova, no mesmo formato da Pesquisa, com cara de oficina: parede com a placa SETOR DE ENGENHARIA e o robô na janela, gaveteiro de aço, manual da Engenharia, capacete, caixa de ferramentas, carretel de cobre, chave de fenda, planta azul e engrenagens.',
   'O engenheiro agora fica sentado do outro lado da mesa, de braços cruzados, com a arte nítida da conversa.',

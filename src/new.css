@@ -1023,12 +1023,27 @@ body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important
 #dfx.b6 .l2{left:645px;top:89px;background:radial-gradient(circle,rgba(255,170,60,.95),transparent 70%);animation:ledC 5.5s steps(1) infinite}
 #dfx.b6 .l3{left:650px;top:18px;width:110px;height:16px;margin:-8px 0 0 -55px;border-radius:8px;background:radial-gradient(ellipse,rgba(170,230,255,.7),transparent 70%);animation:lampF 7s linear infinite}
 #dfx.b6 .l4{left:1030px;top:18px;width:110px;height:16px;margin:-8px 0 0 -55px;border-radius:8px;background:radial-gradient(ellipse,rgba(170,230,255,.7),transparent 70%);animation:lampF 11s linear infinite}
-#dfx.b7 .l1,#dfx.b7 .l2,#dfx.b7 .l3,#dfx.b7 .bglow,#dfx.b7 .tubesG{display:none!important}
-#dfx.b7::after{display:none}
-#dfx.b7 .l4{left:1130px;top:116px;width:120px;background:radial-gradient(ellipse,rgba(90,230,255,.75),transparent 70%)}
 #dfx.b6 .emb{left:740px;top:500px;width:200px;height:150px}
 #dfx.b6 .tubesG{display:block;left:1455px;top:300px;width:130px;height:110px}
 #dfx.b6::after{content:"";position:absolute;left:1385px;top:448px;width:120px;height:62px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,60,60,.35),transparent 70%);animation:lampB 3s ease-in-out infinite}
+/* ====== mesa nova da Engenharia (b7) ====== */
+#sceneDuel.b7 .deck.de i{background-image:url(@@A:deck_e7.webp@@)}#sceneDuel.b7 .deck.dp i{background-image:url(@@A:deck_p7.webp@@)}
+#dfx .x7{display:none}#dfx.b7 .x7{display:block}
+#dfx.b7 .beacon,#dfx.b7 .emb,#dfx.b7 .tubesG,#dfx.b7 .l2{display:none}
+#dfx.b7 .lampG{left:1120px;top:185px;width:440px;height:340px;background:radial-gradient(ellipse at 52% 12%,rgba(255,190,90,.30),rgba(255,160,60,.09) 45%,transparent 70%)}
+#dfx.b7 .lampC{left:1310px;top:204px;width:80px;height:50px}
+#dfx.b7 .scr{left:342px;top:221px;width:172px;height:68px;border-radius:3px;background:radial-gradient(ellipse at 50% 55%,rgba(80,255,140,.14),transparent 70%)}
+#dfx.b7 .scr2{left:1552px;top:72px;width:119px;height:212px;overflow:hidden;clip-path:polygon(4% 9%,100% 0,100% 100%,4% 97%);background:radial-gradient(ellipse at 50% 50%,rgba(90,170,255,.16),transparent 75%);animation:scrP 4.4s ease-in-out infinite}
+#dfx.b7 .scr2 .band{position:absolute;left:0;right:0;height:26px;top:-26px;background:linear-gradient(transparent,rgba(150,200,255,.2),transparent);animation:scrB2 5.6s linear infinite}
+@keyframes scrB2{0%{transform:translateY(0)}75%,100%{transform:translateY(270px)}}
+#dfx.b7 .bglow{left:297px;top:138px;width:60px;height:60px;background:radial-gradient(circle,rgba(255,90,70,.8),rgba(255,40,30,.25) 50%,transparent 72%);animation:bGl 1.3s ease-in-out infinite}
+#dfx.b7 .l3{left:568px;top:36px;width:220px;height:26px;margin:-13px 0 0 -110px;border-radius:13px;background:radial-gradient(ellipse,rgba(255,225,160,.55),transparent 70%);animation:lampF 7s linear infinite}
+#dfx.b7 .l4{left:1202px;top:34px;width:220px;height:26px;margin:-13px 0 0 -110px;border-radius:13px;background:radial-gradient(ellipse,rgba(255,225,160,.55),transparent 70%);animation:lampF 11s linear infinite}
+#dfx.b7 .l1{left:503px;top:311px;width:20px;height:16px;margin:-8px 0 0 -10px;background:radial-gradient(circle,rgba(255,190,90,.95),rgba(255,120,40,.3) 55%,transparent 72%);animation:ledA 2.2s ease-in-out infinite}
+#dfx.b7 .visor{left:1135px;top:94px;width:40px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(120,240,255,.75),rgba(60,200,255,.2) 50%,transparent 72%);animation:ledA 4.5s ease-in-out infinite}
+#dfx.b7 .bayG{left:1045px;top:62px;width:320px;height:260px;background:radial-gradient(ellipse at 30% 20%,rgba(120,210,255,.14),transparent 60%),radial-gradient(ellipse at 75% 85%,rgba(255,160,70,.12),transparent 55%);animation:bayG 6s ease-in-out infinite}
+@keyframes bayG{0%,100%{opacity:.55}50%{opacity:1}}
+#dfx.b7 .m1{left:1541px;top:477px;width:56px;height:28px;margin:-14px 0 0 -28px;border-radius:4px;background:radial-gradient(ellipse,rgba(170,255,200,.35),transparent 75%);animation:ledB 3.1s steps(1) infinite}
 body.portrait #sceneDuel.b6 .deck{display:none!important}
 body.portrait #sceneDuel.b6 #oppTop{display:none!important}
 body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 22%);mask-composite:intersect}

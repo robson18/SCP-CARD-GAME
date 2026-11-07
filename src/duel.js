@@ -7,7 +7,7 @@ const BCFG={
   slots:(()=>{const cw=170,ch=224,g=(1170-5*cw)/6,r=y=>[0,1,2,3,4].map(i=>[Math.round(g+i*(cw+g)),y,cw,ch]);return{e:r(36),p:r(340)}})(),
   cw:{e:170,p:170},face:{p:-110,e:720},frames:1,hand:{x:440,w:800,y:756,cw:140},crop:[318,392,1372,770]}};
 // Engenharia: mesma mesa da Pesquisa, com cenário de oficina (tools/eng_board.py)
-BCFG.eng=Object.assign({},BCFG.pes,{img:'@@A:board7_eng.webp@@',fx:'b6 b7'});
+BCFG.eng=Object.assign({},BCFG.pes,{img:'@@A:board7_eng.webp@@',fx:'b7'});
 /* plano da mesa: as cartas em jogo ficam num plano reto (W×H) projetado sobre o tapete pintado, no mesmo ângulo da mesa */
 const PLANE=(function(){const p=document.createElement('div');p.id='plane';return p})();
 let HM=[1,0,0,0,1,0,0,0,1];
@@ -120,7 +120,7 @@ function mkRig(J,src,id){const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.
   async playCard(slot){if(!on||!img.complete||slot==null)return;for(let i=0;busy&&i<40;i++)await wait(25);busy=true;lookEnd=0;setExpr({eye:'down'},2000);
    to('hy',2,200);to('L',1,320);to('ay',2,320);to('hx',(slot-2)*.6,300);
    if(FAN){held={x:FAN[0]+(slot-2)*6,y:FAN[1]+34,r:(slot-2)*.1,w:58};await wait(160);
-    const y0=held.y;await anim(230,t=>{held.y=y0-46*eo(t);held.r=(slot-2)*.1*(1+t*.6)})}
+    const y0=held.y,RISE=J.rise||46;await anim(230+(RISE-46)*2,t=>{held.y=y0-RISE*eo(t);held.r=(slot-2)*.1*(1+t*.6)})}
    else{const n=Math.max(1,handN-hide),c=pileCard(n-1,n);hide++;dropTo=handN-1;held=Object.assign({flat:true},c);await wait(140);
     const x0=c.x,y0=c.y,r0=c.r;await anim(260,t=>{const e=eo(t);held.y=y0-38*e;held.x=x0+(slot-2)*8*e;held.r=r0*(1-e)+(slot-2)*.08*e;held.sy=.42+.48*e;held.w=CW0+10*e})}
    const fl=flyer(),q0=heldQuad();setQ(fl,q0);held=null;key='';
@@ -467,14 +467,14 @@ const OPP={adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','11
  pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
  eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){BC=BCFG[CUR_NPC]||BCFG.pes;SLOT.e=BC.slots.e;SLOT.p=BC.slots.p;CW.e=BC.cw.e;CW.p=BC.cw.p;setPlane();
- const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');
+ const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');$('#sceneDuel').classList.toggle('b7',BC.fx==='b7');
  const fx=$('#dfx');fx.className=BC.fx||(BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes');DFX.place(fx.className);buildSlots();for(const k in RIGS)RIGS[k].show(false);PES=BC.cls==='b6'&&RIGS[CUR_NPC]||RIG_OFF;PES.show(true);DECKS.on(BC.cls==='b6');layoutP()}
 /* fumaça das canecas, poeira na luz da luminária e bolhas nos tubos (telas pequenas; só rodam no duelo) */
 const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,last=0;
  function cv(x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.left=x+'px';c.style.top=y+'px';root.appendChild(c);return{c,g:c.getContext('2d'),x,y,w,h,P:[]}}
- const SPOTS={pes:{steam:[[130,182],[82,530]],tubes:[1488,150],dust:[150,90,70,40]},eng:{steam:[[78,322]],tubes:false,dust:[150,90,70,40]},b6:{steam:[[134,302]],tubes:[1466,302],dust:[1060,190,230,30]},b7:{steam:[[134,302]],tubes:false,dust:[1060,190,230,30]}};let DC=[70,40];
- const steam=[cv(0,0,90,150),cv(0,0,90,150)],dust=cv(150,90,300,230),tubes=cv(1488,150,120,100);
- function place(m){if(/b7/.test(m))m='b7';mode=m;const S=SPOTS[m]||SPOTS.pes;steam.forEach((s,i)=>{const p=S.steam[i];s.c.style.display=p?'':'none';if(p){s.c.style.left=(p[0]-45)+'px';s.c.style.top=(p[1]-145)+'px';s.on=true}else s.on=false;s.P=[]});tubes.c.style.display=S.tubes?'':'none';if(S.tubes){tubes.c.style.left=S.tubes[0]+'px';tubes.c.style.top=S.tubes[1]+'px'}dust.c.style.left=S.dust[0]+'px';dust.c.style.top=S.dust[1]+'px';DC=[S.dust[2],S.dust[3]]}
+ const SPOTS={pes:{steam:[[130,182],[82,530]],tubes:[1488,150],dust:[150,90,70,40]},eng:{steam:[[78,322]],tubes:false,dust:[150,90,70,40]},b6:{steam:[[134,302]],tubes:[1466,302],dust:[1060,190,230,30]},b7:{steam:[[150,300]],tubes:false,dust:[1150,200,200,30]}};let DC=[70,40];
+ const steam=[cv(0,0,90,150),cv(0,0,90,150)],dust=cv(150,90,300,230),tubes=cv(1488,150,120,100),bay=cv(1045,62,320,260);let nextWeld=0;
+ function place(m){mode=m;bay.c.style.display=m==='b7'?'':'none';bay.P=[];const S=SPOTS[m]||SPOTS.pes;steam.forEach((s,i)=>{const p=S.steam[i];s.c.style.display=p?'':'none';if(p){s.c.style.left=(p[0]-45)+'px';s.c.style.top=(p[1]-145)+'px';s.on=true}else s.on=false;s.P=[]});tubes.c.style.display=S.tubes?'':'none';if(S.tubes){tubes.c.style.left=S.tubes[0]+'px';tubes.c.style.top=S.tubes[1]+'px'}dust.c.style.left=S.dust[0]+'px';dust.c.style.top=S.dust[1]+'px';DC=[S.dust[2],S.dust[3]]}
  function tick(now){if(scene!=='duel'||document.body.classList.contains('nofx')){run=false;return}requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000||.016);last=now;
   for(const s of steam){if(!s.on)continue;const g=s.g;g.clearRect(0,0,s.w,s.h);if(Math.random()<dt*9)s.P.push({x:45+(Math.random()-.5)*14,y:140,r:3+Math.random()*3,t:0,l:2+Math.random()*1,w:Math.random()*6.28});
    for(let i=s.P.length-1;i>=0;i--){const p=s.P[i];p.t+=dt;if(p.t>p.l){s.P.splice(i,1);continue}const k=p.t/p.l;p.y-=dt*(24-k*10);const x=p.x+Math.sin(p.w+p.t*2.2)*(4+k*9);
@@ -484,7 +484,15 @@ const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,l
     // só aparece dentro do cone de luz
     const dx=(p.x-DC[0])/230,dy=(p.y-DC[1])/190,inC=Math.max(0,1-Math.hypot(dx,dy));g.globalAlpha=Math.sin(p.t/p.l*Math.PI)*inC*.85;g.fillStyle='#ffe2a8';g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}
   if(mode==='pes'||mode==='b6'){const g=tubes.g;g.clearRect(0,0,tubes.w,tubes.h);if(Math.random()<dt*7){const xs=[15,42,69,97];tubes.P.push({x:xs[Math.floor(Math.random()*4)]+(Math.random()-.5)*3,y:88,t:0,v:10+Math.random()*10})}
-   for(let i=tubes.P.length-1;i>=0;i--){const p=tubes.P[i];p.t+=dt;p.y-=p.v*dt;if(p.y<28){tubes.P.splice(i,1);continue}g.globalAlpha=.75;g.fillStyle='#bfe8ff';g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}}
+   for(let i=tubes.P.length-1;i>=0;i--){const p=tubes.P[i];p.t+=dt;p.y-=p.v*dt;if(p.y<28){tubes.P.splice(i,1);continue}g.globalAlpha=.75;g.fillStyle='#bfe8ff';g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}
+  // Engenharia: brasas subindo no galpão do robô e faíscas de solda de vez em quando
+  if(mode==='b7'){const g=bay.g;g.clearRect(0,0,bay.w,bay.h);
+   if(bay.P.length<34&&Math.random()<dt*7)bay.P.push({x:10+Math.random()*300,y:150+Math.random()*100,vx:(Math.random()-.5)*5,vy:-6-Math.random()*8,t:0,l:3+Math.random()*3,e:1});
+   if(now>nextWeld){nextWeld=now+2500+Math.random()*4500;const n=8+Math.floor(Math.random()*10);for(let i=0;i<n;i++){const a=-Math.PI*(.1+Math.random()*.8);const v=30+Math.random()*70;bay.P.push({x:240,y:210,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.3+Math.random()*.45,s:1})}bay.P.push({x:240,y:210,t:0,l:.18,f:1})}
+   for(let i=bay.P.length-1;i>=0;i--){const p=bay.P[i];p.t+=dt;if(p.t>p.l){bay.P.splice(i,1);continue}const k=p.t/p.l;
+    if(p.f){g.globalAlpha=(1-k)*.9;const rg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,22);rg.addColorStop(0,'#fffbe8');rg.addColorStop(.3,'rgba(255,200,110,.7)');rg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=rg;g.fillRect(p.x-22,p.y-22,44,44);continue}
+    if(p.s){p.vy+=160*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=1-k;g.fillStyle=k<.35?'#fff6d0':'#ffae3a';g.fillRect(Math.round(p.x),Math.round(p.y),2,2);continue}
+    p.x+=(p.vx+Math.sin(p.t*1.7+i)*3)*dt;p.y+=p.vy*dt;g.globalAlpha=Math.sin(k*Math.PI)*.8;g.fillStyle=Math.sin(p.t*9+i)>0?'#ffb84a':'#ff8a2a';g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}}
  function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(tick)}
  setInterval(()=>{if(scene==='duel')start()},500);place('pes');return{place,start}})();
 function newGame(tut){setBoard();layoutP();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
