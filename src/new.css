@@ -1015,7 +1015,7 @@ body:not(.portrait) #sceneDuel.b6 #btnEnd{left:1492px;top:852px;width:166px;heig
 body:not(.portrait) #sceneDuel.b6 #btnEnd::before{content:'ENCERRAR TURNO';font:14px/1.4 'PS2P',monospace;color:#ffe6a8;padding:0 8px}
 body:not(.portrait) #sceneDuel.b6 .hot:hover{filter:brightness(1.2)}
 body:not(.portrait) #sceneDuel.b6 .hot .why{bottom:2px;font-size:20px}
-body:not(.portrait) #sceneDuel.b6 #prev{left:1330px;top:24px}body:not(.portrait) #sceneDuel.b6 #prevInfo{top:428px}
+body:not(.portrait) #sceneDuel.b6 #prev{left:1318px;top:120px}
 body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important}
 /* baralhos: a pilha baixa conforme as cartas saem */
 .deck{position:absolute;display:none;overflow:hidden;pointer-events:none;z-index:2}
@@ -1088,47 +1088,3 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 #plane .slotFrame.p{border-color:#4aa3ff;box-shadow:0 0 14px rgba(70,160,255,.55),inset 0 0 12px rgba(70,160,255,.25)}
 #plane .slotFrame::after{content:"";position:absolute;right:12px;bottom:10px;width:30px;height:12px;background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 8px);opacity:.8}
 #plane .slotFrame.e::after{color:#e8352c}#plane .slotFrame.p::after{color:#4aa3ff}
-
-/* ====== modo rodadas (estilo Gwent) ====== */
-.pwl,.gems{display:none;position:absolute;z-index:6;pointer-events:none}
-#sceneDuel.rnd .pwl,#sceneDuel.rnd .gems{display:block}
-.pwl{left:128px;width:80px;height:40px;background:linear-gradient(#1c1416,#100a0b);font:italic 600 21px/40px 'Chakra Petch',sans-serif;color:#e8d6be;text-align:center;letter-spacing:1px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
-.pwl.e{top:61px}.pwl.p{top:868px}
-.gems{left:340px;height:24px;display:none;padding:7px 2px 7px 12px;background:rgba(10,6,8,.85);border:2px solid #6a5a4c;border-radius:16px;box-shadow:0 0 0 2px #000}#gemE{top:60px}#gemP{top:818px}
-.gems i{display:inline-block;width:18px;height:18px;margin-right:12px;transform:rotate(45deg);border:3px solid #6a5a4c;background:#1a1214;box-shadow:0 0 0 2px #000;transition:background .3s,box-shadow .3s}
-.gems i.on{background:radial-gradient(circle at 35% 35%,#fff3c2,#f2b13a 45%,#a85a10);border-color:#ffe08a;box-shadow:0 0 0 2px #000,0 0 14px rgba(255,200,80,.9)}
-.gems.gwin i.on{animation:gemW .7s cubic-bezier(.2,.9,.3,1.4)}
-@keyframes gemW{0%{transform:rotate(45deg) scale(2.2);filter:brightness(2.5)}100%{transform:rotate(45deg) scale(1)}}
-.rtag{position:absolute;z-index:8;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .25s}
-.rtag.on{opacity:1}
-#passE,#passP{padding:4px 22px 6px;background:rgba(10,6,8,.85);border:3px solid #e5ac30;border-radius:8px;font:20px 'PS2P',monospace;color:#ffd36a;letter-spacing:3px;box-shadow:0 0 0 2px #000,0 0 16px rgba(229,172,48,.5)}
-#passE.pop,#passP.pop{animation:passPop .5s cubic-bezier(.2,.9,.3,1.4)}
-@keyframes passPop{0%{transform:translate(-50%,-50%) scale(2.2);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
-#turnTag{padding:3px 16px 4px;background:rgba(8,6,8,.82);border:2px solid #6b5e52;border-radius:14px;font:600 17px 'Chakra Petch',sans-serif;color:#cfc2b2;letter-spacing:2px}
-#turnTag.me{border-color:#6dff8a;color:#c8ffd2;box-shadow:0 0 12px rgba(109,255,138,.45)}
-#turnTag.pulse{animation:tPulse .45s ease-out}
-@keyframes tPulse{0%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
-.cprev{position:absolute;left:50%;top:-12px;transform:translate(-50%,-100%);z-index:9;padding:4px 12px;background:rgba(8,6,8,.92);border:2px solid #7dd6ff;border-radius:8px;font:600 26px/1.25 'Chakra Petch',sans-serif;color:#dfe8ea;text-align:center;white-space:nowrap;pointer-events:none}
-.cprev.clash{border-color:#ffb14a}.cprev b.up{color:#7dff8a}.cprev b.dn{color:#ff6a5a}
-#btnEnd.arm{animation:armP .35s ease-in-out infinite alternate;border-color:#ffd36a!important}
-@keyframes armP{to{filter:brightness(1.5)}}
-body:not(.portrait) #sceneDuel.rnd.b6 #btnEnd::before{content:'PASSAR';font:18px/1.4 'PS2P',monospace}
-body.portrait #sceneDuel.rnd #btnEnd::before{content:'PASSAR'}
-body.portrait #sceneDuel.rnd #pvE::before{content:'OPONENTE · PODER'}body.portrait #sceneDuel.rnd #pvP::before{content:'VOCÊ · PODER'}
-body.portrait .pwl{display:none!important}
-body.portrait #gemE{left:200px;top:calc(var(--oy) + 26px)}body.portrait #gemP{left:200px;top:calc(var(--oy) + 770px)}
-#mullBox{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:rgba(0,0,0,.78)}
-#mullBox.on{display:flex}
-#mullBox .sh{text-align:center}#mullBox .sh b{display:block;font:20px 'PS2P',monospace;color:#f2c84b;text-shadow:3px 3px 0 #000;margin-bottom:10px}
-#mullBox .sh span{font-size:28px;color:#d8e0e0}#mullBox .sh em{font-style:normal;color:#ffd36a;font-weight:700}#mullBox .sh i{color:#f2c84b;font-style:normal}
-#mullBox .scr{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:900px}
-#mullBox .dcard{cursor:pointer;transition:transform .15s,filter .15s}
-#mullBox .dcard:hover{transform:translateY(-10px) scale(1.04)}
-#mullBox .dcard.mk{filter:grayscale(.8) brightness(.55);transform:translateY(8px) rotate(-3deg)}
-#mullBox .dcard.mk::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 90px sans-serif;color:#ff5a56;text-shadow:0 0 12px #000;border:none;box-shadow:none;animation:none}
-body.portrait #mullBox .scr{max-width:900px}body.portrait #mullBox .dcard{--w:160px!important}
-
-/* duelo mais limpo no modo rodadas */
-body.portrait #sceneDuel.rnd #pkE,body.portrait #sceneDuel.rnd #pkP{display:none!important}
-#sceneDuel.rnd .rr{opacity:.85}
-#sceneDuel.rnd #handL .dcard.hd.nope{filter:saturate(.6)}

@@ -1,6 +1,6 @@
 # SCP Card Game
 
-Jogo de cartas da Fundação SCP em pixel art (português), com campanha no Site-19, duelos em rodadas (estilo Gwent) com 5 colunas,
+Jogo de cartas da Fundação SCP em pixel art (português), com campanha no Site-19, duelos em 5 colunas,
 coleção, pacotes, inventário e álbum.
 
 ## Como gerar o jogo
@@ -9,24 +9,11 @@ Requisitos: Python 3 e Node.js.
 
 ```bash
 python3 tools/build.py        # gera scp_card_game.html (arquivo único, com todas as imagens embutidas)
-node tools/engine.test.js     # 98 testes das regras do combate (modo clássico)
-node analysis/rounds.js 2000  # simula duelos no modo rodadas (o do jogo) e mostra o equilíbrio
-node analysis/rounds_vs.js    # IA contra estratégias simples de jogador
-node analysis/rounds_cards.js # força dos baralhos e de cada carta
+node tools/engine.test.js     # 76 testes das regras do combate
 node tools/fuzz.js 3000 mix   # partidas aleatórias checando as regras a cada ação
 ```
 
 Abra `scp_card_game.html` no navegador.
-
-## Regras do duelo (modo rodadas)
-
-- Melhor de 3 rodadas. Cada um joga **uma carta por vez** ou **passa**; quem passa não joga mais naquela rodada.
-- Quando os dois passam, vence a rodada quem tiver mais **PODER** (a soma da Vida das suas cartas na mesa). A mesa é limpa e a próxima rodada começa com quem venceu.
-- Carta que entra numa coluna com inimigo à frente faz um **choque**: as duas se batem com o Ataque, ao mesmo tempo. Não existe dano direto.
-- **PC** é a reserva do duelo inteiro: 14 na 1ª rodada (+1 para quem começa), +8 na 2ª e +6 na 3ª; o que sobra continua.
-- A mão também vale o duelo todo: 10 cartas no início (com troca de até 2), +2 na 2ª rodada e +1 na 3ª.
-- **RR** (risco) vale para o duelo todo; ao chegar a 10, a carta Keter foge da mesa e o RR volta a 5.
-- As constantes ficam em `RROUND` e a IA em `AIR`/`aiChooseR`, em `src/engine.js`. O modo clássico continua no motor para os testes.
 
 ## Estrutura
 

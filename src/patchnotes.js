@@ -1,25 +1,10 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
- {v:'0.32.1',d:'08/11/2026',t:'Habilidades sempre ativas e duelo mais limpo',i:[
-  'Todas as habilidades agora acontecem quando a carta entra, mesmo numa coluna vazia. Antes, Veneno, Drenar, Execução e Chamas Persistentes só funcionavam num choque.',
-  'Veneno (SCP-049, 075, 008): envenena o inimigo à frente ou, com a coluna vazia, o mais forte. Ele perde 1 de Vida na hora e a cada turno.',
-  'Drenar: tira Vida do inimigo à frente (ou do mais forte) e a carta fica com ela.',
-  'Execução (SCP-106): dano no inimigo mais ferido. Chamas Persistentes (SCP-060): dano em todos os inimigos.',
-  'Cura e Reforço sem aliados agora fortalecem a própria carta; Regeneração com a Vida cheia dá +1 de Vida; Silenciar dura até o fim da rodada.',
-  'Cartas e baralhos rebalanceados para as habilidades novas.',
-  'Duelo mais limpo: saiu a faixa de dica no topo, saíram os números de PC voando, a explicação ao lado da carta ampliada ficou curta (sem repetir o texto da carta) e os marcadores de rodada ganharam uma moldura própria.']},
- {v:'0.32',d:'08/11/2026',t:'Duelos em rodadas',i:[
-  'Os duelos foram refeitos no estilo do Gwent: melhor de 3 rodadas. Ganha a rodada quem tiver mais PODER na mesa quando os dois passarem.',
-  'PODER é a soma da Vida (o coração) das suas cartas na mesa. Não existe mais dano direto nem pontos de vida.',
-  'A cada vez você joga UMA carta ou PASSA. Quem passa não joga mais naquela rodada; passar na hora certa é a decisão mais importante.',
-  'Carta que entra numa coluna com inimigo à frente faz um CHOQUE: as duas se batem com o Ataque. Coluna vazia é poder garantido. Ao passar o mouse num espaço, o jogo mostra quanto poder você ganha e quanto o oponente perde.',
-  'O PC agora é a reserva do duelo inteiro: 14 na 1ª rodada, +8 na 2ª e +6 na 3ª, e o que sobra continua. A mão também: só se compra 2 cartas na 2ª rodada e 1 na 3ª.',
-  'No começo do duelo você pode trocar até 2 cartas da mão. A Autorização de Arquivo da Rebeca agora dá até 4 trocas.',
-  'A Ruptura (RR) vale para o duelo todo: ao chegar a 10, a carta Keter foge da mesa.',
-  'Cartas rebalanceadas para as regras novas com milhares de duelos simulados (várias ganharam Vida; o SCP-106 custa 4 e o Banir dura até o fim da rodada; Reforço dá Vida e Enfraquecer tira Vida máxima).',
-  'A IA aprendeu a jogar em rodadas: passa quando está na frente, entrega rodadas perdidas para economizar e vira com a carta mais barata quando você passa.',
-  'Tutorial da pesquisadora refeito para as regras novas.',
+ {v:'0.33',d:'08/11/2026',t:'Duelo clássico de volta',i:[
+  'O duelo em rodadas (estilo Gwent) saiu: voltaram os pontos de vida, o PC por turno, o ataque automático pelas colunas e o botão ENCERRAR TURNO.',
+  'As cartas voltaram aos valores de antes, e o tutorial da pesquisadora voltou ao original.',
+  'Continuam as mesas novas, os oponentes animados, a mão em leque e o arrastar para jogar.',
   'Corrigido: o SCP-049 pedia dois alvos ao ser jogado, embora não tenha mais a Pestilência.']},
  {v:'0.31',d:'08/11/2026',t:'Administração nova e duelo mais fluido',i:[
   'A mesa da Administração ganhou a arte nova: escritório com o estandarte do setor, janela para a sala dos funcionários, mapa-múndi no monitor, globo, luminária e arquivos.',
