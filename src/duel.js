@@ -23,8 +23,12 @@ function setPlane(){const pl=BC.plane;if(!pl){HM=[1,0,0,0,1,0,0,0,1];PLANE.style
 let BC=BCFG.pes;const SLOT={e:BC.slots.e,p:BC.slots.p};
 const NS=SLOT.p.length;
 {const o=document.createElement('div');o.id='oppTop';o.innerHTML='<i></i><b></b>';$('#sceneDuel').appendChild(o)}
+// modo rodadas: rótulo PODER sobre o "PV" pintado, marcadores de rodadas vencidas, aviso de PASSOU e de quem joga
+for(const s of['e','p']){const l=document.createElement('div');l.className='pwl '+s;l.textContent='PODER';$('#sceneDuel').appendChild(l);
+ const g=document.createElement('div');g.className='gems';g.id='gem'+s.toUpperCase();g.innerHTML='<i></i><i></i>';$('#sceneDuel').appendChild(g)}
 const WRAP=(function(){const w=document.createElement('div');w.id='dWrap';const sc=$('#sceneDuel');sc.insertBefore(w,sc.firstChild);
- ['#boardImg','#dfx'].forEach(q=>{const e=$(q);if(e)w.appendChild(e)});w.appendChild(PLANE);['#cols','#slotsP','#fldE','#fldP'].forEach(q=>{const e=$(q);if(e)PLANE.appendChild(e)});return w})();
+ ['#boardImg','#dfx'].forEach(q=>{const e=$(q);if(e)w.appendChild(e)});w.appendChild(PLANE);['#cols','#slotsP','#fldE','#fldP'].forEach(q=>{const e=$(q);if(e)PLANE.appendChild(e)});
+ for(const[id,x,y]of[['passE',836,394],['passP',836,770],['turnTag',836,572]]){const b=document.createElement('div');b.id=id;b.className='rtag';b.style.left=x+'px';b.style.top=y+'px';w.appendChild(b)}return w})();
 const CX=()=>window.PORTRAIT?470:836;
 /* ---------- oponentes à mesa (mesas novas da Pesquisa e da Engenharia) ----------
    Bonecos em camadas recortados da arte original (sem redesenhar quadros, então ficam nítidos e sem tremer):
@@ -272,12 +276,14 @@ function glide(el,uid,l,t,w,enter){const o=PREV.get(String(uid));
  setTimeout(()=>{el.classList.remove('glide');el.style.transformOrigin=''},420)}
 let ghost=0;function setGhost(n){ghost=n;if(D&&D.view)ui()}
 function ui(){const V=D.view,P=V.sides.p,Em=V.sides.e;
- $('#pvE').textContent=Em.hp;$('#pvP').textContent=P.hp;DECKS.set(Em.deckN,P.deckN);PES.hand(Em.hand.length);
- $('#pcBox').innerHTML=`<b>PC</b><i>${P.pc}/${P.pcMax}</i>`;
+ const R=V.mode==='rounds';$('#pvE').textContent=R?Em.power:Em.hp;$('#pvP').textContent=R?P.power:P.hp;$('#sceneDuel').classList.toggle('rnd',R);
+ if(R){for(const[s,x]of[['E',Em],['P',P]]){$('#gem'+s).querySelectorAll('i').forEach((g,k)=>g.classList.toggle('on',k<x.wins));$('#pass'+s).textContent=x.passed?'PASSOU':'';$('#pass'+s).classList.toggle('on',!!x.passed)}
+  const tt=$('#turnTag');tt.textContent=V.phase==='mulligan'?'TROCA DE CARTAS':`RODADA ${V.round} · `+(V.active==='p'?'SUA VEZ':'VEZ DO OPONENTE');tt.classList.toggle('me',V.active==='p');tt.classList.add('on')}DECKS.set(Em.deckN,P.deckN);PES.hand(Em.hand.length);
+ $('#pcBox').innerHTML=R?`<b>PC</b><i>${P.pc}</i>`:`<b>PC</b><i>${P.pc}/${P.pcMax}</i>`;
  const rE=$('#rrE'),rP=$('#rrP');rE.innerHTML=rrHTML(Em.rr,0);rP.innerHTML=rrHTML(P.rr,ghost);rE.classList.toggle('alert',Em.rr>=7);rP.classList.toggle('alert',P.rr>=7);
  const em=$('#btnEmerg');let w='';if(!live())w='AGUARDE';else{const c=E.canProtocol(S,'p');if(!c.ok)w={USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR ZERO'}[c.reason]||''}
  em.classList.toggle('dis',!!w);em.querySelector('.why').textContent=w;em.classList.toggle('act',D.mode==='em');
- const en=$('#btnEnd'),off=!live();en.classList.toggle('dis',off);en.querySelector('.why').textContent=(S&&!S.winner&&S.active==='e')?'INIMIGO...':'';
+ const en=$('#btnEnd'),off=!live();en.classList.toggle('dis',off);en.querySelector('.why').textContent=(S&&!S.winner&&S.active==='e')?'INIMIGO...':(S&&S.mode==='rounds'&&live()&&!canPlayAny())?'SEM JOGADAS':'';
  const info=(s,x)=>`MÃO ${x.hand.length} · BAR ${x.deckN} · DESC ${x.discardN}`;
  const pk=(x)=>x.pocket.length?`\n<em>◌ BOLSO ×${x.pocket.length}</em>`:'';
  $('#pkE').innerHTML=`PERFIL <strong>${PROF[S.profiles.e]}</strong>\n${info('e',Em)}${pk(Em)}${Em.fatigue?`\n<strong>FADIGA ${Em.fatigue}</strong>`:''}`;
@@ -298,11 +304,11 @@ function onHand(c){if(!live())return;const d=DEF[c.def];
  if(!S.sides.p.field.some(x=>!x)){pop(CX(),720,'SEM ESPAÇO','#ff8a6a',54);sDeny();return}
  if(D.sel===c.uid){clearMode();return}
  D.mode='play';D.sel=c.uid;D.tgt=null;const after=S.sides.p.rr+d.risk;
- D.hint=d.risk?`Escolha uma coluna livre — risco: +${d.risk} RR (${S.sides.p.rr} → ${Math.min(10,after)})${after>=10?'  ⚠ RUPTURA!':''}`:'Escolha uma coluna livre no seu lado do tabuleiro';sClick();render()}
+ D.hint=(d.risk?`Risco: +${d.risk} RR (${S.sides.p.rr} → ${Math.min(10,after)})${after>=10?'  ⚠ RUPTURA!':''} · `:'')+'Coluna vazia: poder garantido · com inimigo na frente: CHOQUE';sClick();render()}
 function onSlot(i){if(!live()||D.mode!=='play'||S.sides.p.field[i])return;
  if(T&&T.step.slot!==i){tutDeny();return}const uid=D.sel,c=S.sides.p.hand.find(x=>x.uid===uid);if(!c)return;
  if(E.TARGETED[c.def]){const ts=E.targetsFor(S,'p',c.def,i);if(ts.length){D.mode='target';D.pend={uid,slot:i};D.tgt=ts;D.hint=({'106':'CORROSÃO DIMENSIONAL: escolha o alvo para o Bolso','158':'EXTRAÇÃO DE ESSÊNCIA: escolha quem perde as habilidades','072':'APAGAR DA MEMÓRIA: escolha quem perde as habilidades nesta rodada','119':'ENVELHECIMENTO: escolha quem perde 2 ATQ e 2 VIDA'})[c.def]+' (ESC cancela)';sClick();render();return}}
- if(c.def==='049'){const ts=E.pestTargets(S,'p');if(ts.length){D.mode='pest';D.pend={uid,slot:i};D.tgt=ts;D.picked=[];D.hint='PESTILÊNCIA: escolha até 2 alvos (ENTER confirma, ESC cancela)';sClick();render();return}}
+ if((DEF[c.def].kw||[]).some(e=>e.k==='entra_peste')){const ts=E.pestTargets(S,'p');if(ts.length){D.mode='pest';D.pend={uid,slot:i};D.tgt=ts;D.picked=[];D.hint='PESTILÊNCIA: escolha até 2 alvos (ENTER confirma, ESC cancela)';sClick();render();return}}
  confirmPlay(uid,i,null)}
 function onUnit(u,side){if(!live()||side!=='e'||!D.tgt||!D.tgt.includes(u.uid))return;
  if(D.mode==='target'){confirmPlay(D.pend.uid,D.pend.slot,u.uid);return}
@@ -312,17 +318,31 @@ function pestConfirm(){if(D.mode==='pest'&&D.picked.length)confirmPlay(D.pend.ui
 function onUnitInfo(){}
 function confirmPlay(uid,slot,target,targets){const c=S.sides.p.hand.find(x=>x.uid===uid);if(!c)return;const d=DEF[c.def],after=S.sides.p.rr+d.risk;
  if(after>=E.RULES.RR_MAX){D.mode=null;D.sel=null;D.tgt=null;D.pend=null;D.picked=null;D.hint='';ghost=0;render()}
- if(after>=E.RULES.RR_MAX){UI.open(`<h2 class="glitch">RUPTURA IMINENTE</h2><div class="sub">// ${d.name} · +${d.risk} RR</div><p>Esta jogada leva o seu RR a <b style="color:#ff5a3a">10</b> e aciona uma <b style="color:#fff">ruptura de contenção</b>.</p><p class="dim">${(()=>{let b=null;for(const u of S.sides.p.field.concat([{def:c.def}]))if(u&&DEF[u.def].breach&&(!b||DEF[u.def].risk>DEF[b.def].risk))b=u;return b?'Unidade escolhida: '+DEF[b.def].name+' — '+DEF[b.def].breach.name+' ('+DEF[b.def].breach.dmg+' de dano direto a você e a unidade não ataca no próximo turno).':'Nenhuma unidade instável em campo: falha operacional (−2 PC).'})()} Depois da ruptura o RR volta para 5.</p><div class="act"><button class="abtn" id="cx">CANCELAR</button><button class="abtn alt" id="cy">ASSUMIR O RISCO</button></div>`,'breach');
+ if(after>=E.RULES.RR_MAX){UI.open(`<h2 class="glitch">RUPTURA IMINENTE</h2><div class="sub">// ${d.name} · +${d.risk} RR</div><p>Esta jogada leva o seu RR a <b style="color:#ff5a3a">10</b> e aciona uma <b style="color:#fff">ruptura de contenção</b>.</p><p class="dim">${(()=>{let b=null;for(const u of S.sides.p.field.concat([{def:c.def}]))if(u&&DEF[u.def].breach&&(!b||DEF[u.def].risk>DEF[b.def].risk))b=u;return b?(S.mode==='rounds'?'Carta escolhida: '+DEF[b.def].name+' — '+DEF[b.def].breach.name+': ela foge da contenção e sai da mesa (o poder dela some).':'Unidade escolhida: '+DEF[b.def].name+' — '+DEF[b.def].breach.name+' ('+DEF[b.def].breach.dmg+' de dano direto a você e a unidade não ataca no próximo turno).'):'Nenhuma unidade instável em campo: falha operacional (−2 PC).'})()} Depois da ruptura o RR volta para 5.</p><div class="act"><button class="abtn" id="cx">CANCELAR</button><button class="abtn alt" id="cy">ASSUMIR O RISCO</button></div>`,'breach');
   $('#cx').onclick=()=>{UI.close(true);clearMode()};$('#cy').onclick=()=>{UI.close();execPlay(uid,slot,target,targets)};return}
  execPlay(uid,slot,target,targets)}
 async function execPlay(uid,slot,target,targets){const c=S.sides.p.hand.find(x=>x.uid===uid);D.mode=null;D.sel=null;D.tgt=null;D.pend=null;D.picked=null;D.hint='';ghost=0;await act({type:'PLAY',uid,slot,target,targets,def:c&&c.def})}
 async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();const r=E.dispatch(S,a);if(!r.ok){D.busy=false;render();return false}
  await playEvents(r.events,TG);if(TG!==G)return;
  if(!S.winner&&S.active==='e')await runAI(TG);
- if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);scryAsk();return true}
+ if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);mullAsk();scryAsk();return true}
 async function runAI(TG){PES.think();while(!S.winner&&S.active==='e'&&TG===G){await sleep(210);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
 function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(window.PORTRAIT?700:1500,window.PORTRAIT?+getComputedStyle(document.documentElement).getPropertyValue('--by').replace('px','')||1200:500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
-function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
+let passArm=0;
+function canPlayAny(){const P=S.sides.p;return P.field.some(x=>!x)&&P.hand.some(c=>!DEF[c.def].special&&DEF[c.def].cost<=P.pc)}
+function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}
+ // passar não tem volta: pede um segundo clique se ainda há jogada possível
+ if(!T&&canPlayAny()&&performance.now()-passArm>2600){passArm=performance.now();const b=$('#btnEnd');b.classList.add('arm');setTimeout(()=>b.classList.remove('arm'),2600);pop(CX(),window.PORTRAIT?700:760,'CLIQUE DE NOVO PARA PASSAR','#ffd36a',40);sClick();return}
+ passArm=0;$('#btnEnd').classList.remove('arm');clearMode();act({type:'PASS'})}
+/* ---------- troca de cartas no início do duelo ---------- */
+function mullAsk(){if(!S||S.winner||S.phase!=='mulligan'||S.active!=='p'||D.busy)return;const n=S.sides.p.scry?E.RROUND.MULLIGAN_SCRY:E.RROUND.MULLIGAN,box=$('#mullBox'),row=box.querySelector('.scr'),mk=new Set();
+ box.querySelector('.sh span').innerHTML=`Escolha até <em>${n}</em> cartas para devolver ao baralho e comprar outras.`+(S.sides.p.scry?' <i>(Autorização de Arquivo: +2 trocas)</i>':'');row.innerHTML='';
+ const btn=box.querySelector('.ok'),upd=()=>{btn.textContent=mk.size?`TROCAR ${mk.size} ${mk.size>1?'CARTAS':'CARTA'}`:'MANTER A MÃO'};upd();
+ S.sides.p.hand.forEach(c=>{const el=cardEl({def:c.def},150,'scc');el.style.position='relative';el.style.left=el.style.top='auto';
+  el.addEventListener('mouseenter',()=>preview({def:c.def}));el.addEventListener('mouseleave',()=>preview(null));
+  el.addEventListener('click',e=>{e.stopPropagation();audio();if(mk.has(c.uid))mk.delete(c.uid);else if(mk.size<n)mk.add(c.uid);else{sDeny();return}el.classList.toggle('mk',mk.has(c.uid));sClick();upd()});row.appendChild(el)});
+ btn.onclick=async e=>{e.stopPropagation();audio();if(D.busy)return;box.classList.remove('on');preview(null);sClick();await act({type:'MULLIGAN',uids:[...mk]})};
+ box.classList.add('on')}
 
 /* ---------- Autorização de Arquivo (bônus da Rebeca): escolher 1 das 2 cartas do topo ---------- */
 function scryAsk(){if(!S||S.winner||S.phase!=='scry'||S.active!=='p'||!S.scryOffer)return;const box=$('#scryBox'),row=box.querySelector('.scr');row.innerHTML='';
@@ -410,7 +430,18 @@ async function playEvents(evs,T){
   const setView=()=>{D.view=ev.snap;render()};
   switch(ev.type){
   case 'MATCH_STARTED':setView();break;
-  case 'TURN_STARTED':setView();await banner(ev.side==='p'?'SEU TURNO':'TURNO INIMIGO',`PC máx. ${ev.pcMax}`,720);break;
+  case 'TURN_STARTED':setView();if(S.mode!=='rounds')await banner(ev.side==='p'?'SEU TURNO':'TURNO INIMIGO',`PC máx. ${ev.pcMax}`,720);else{const t=$('#turnTag');t.classList.remove('pulse');void t.offsetWidth;t.classList.add('pulse');if(me)tone(660,.07,'triangle',.05,880);await sleep(120)}break;
+  case 'MULLIGAN_STARTED':setView();break;
+  case 'MULLIGAN_DONE':setView();if(!me)pop(CX(),300,ev.n?`O OPONENTE TROCOU ${ev.n} ${ev.n>1?'CARTAS':'CARTA'}`:'O OPONENTE MANTEVE A MÃO','#cfd8d8',40);await sleep(me?200:700);break;
+  case 'ROUND_STARTED':setView();await banner('RODADA '+ev.round,ev.round===1?(ev.starter==='p'?'Você começa':'O oponente começa'):(ev.starter==='p'?'Você venceu a anterior e começa esta':'O oponente começa esta rodada'),1000);break;
+  case 'PC_GAINED':setView();if(me&&ev.amount){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'+'+ev.amount+' PC','#7dd6ff',46);tone(700,.1,'sine',.06,1000)}await sleep(me?300:0);break;
+  case 'PASSED':{setView();const b=$(me?'#passP':'#passE');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(!me)PES.react(ev.power>=S.sides.p.field.reduce((a,u)=>a+(u?u.hp:0),0)?'satisfeita':'pensativa');tone(me?300:240,.25,'triangle',.07,me?200:160);await sleep(ev.auto?500:650);break}
+  case 'ROUND_ENDED':{setView();const w=ev.winner,pw=`Poder ${ev.power.p} × ${ev.power.e}`;PES.react(w==='e'?'satisfeita':w==='p'?'irritada':'pensativa');
+   if(w==='p')sWin();else if(w==='e')sDeny();await sleep(350);
+   const g=$(w==='e'?'#gemE':'#gemP');if(w){g.classList.remove('gwin');void g.offsetWidth;g.classList.add('gwin')}
+   await banner(w==='p'?'RODADA SUA':w==='e'?'RODADA DO OPONENTE':'EMPATE',pw+(w?'':' · os dois marcam a rodada'),1500);
+   // a mesa é limpa para a próxima rodada
+   document.querySelectorAll('#fldE .dcard,#fldP .dcard').forEach(el=>el.classList.add('die'));await sleep(420);break}
   case 'CARD_DRAWN':if(!me)PES.draw();setView();tone(520,.05,'triangle',.05);await sleep(me?260:140);break;
   case 'DRAW_BLOCKED':setView();pop(me?836:836,me?720:300,'MÃO CHEIA','#ffb14a',50);await sleep(450);break;
   case 'DRAW_EMPTY':setView();pop(CX(),me?700:300,'BARALHO VAZIO','#ffb14a',50);await sleep(500);break;
@@ -460,7 +491,7 @@ async function playEvents(evs,T){
 }
 
 /* ---------- fim / início ---------- */
-function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;setTimeout(async()=>{win?sWin():sDeny();await banner(win?'VITÓRIA':'DERROTA',by001?'O Primeiro decidiu este duelo':win?'':'Seus PV chegaram a zero',1300);if(TG===G)go('dlg',win?'win':'lose')},by001?150:700);return}
+function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;setTimeout(async()=>{win?sWin():sDeny();await banner(win?'VITÓRIA':'DERROTA',by001?'O Primeiro decidiu este duelo':S&&S.mode==='rounds'?`Rodadas ${S.sides.p.wins} × ${S.sides.e.wins}`:win?'':'Seus PV chegaram a zero',1300);if(TG===G)go('dlg',win?'win':'lose')},by001?150:700);return}
  setTimeout(()=>{const r=$('#dResult'),st=S.sides;
  r.innerHTML=`<h1 class="${win?'':'lose'}">${win?'VITÓRIA':'DERROTA'}</h1><p>${win?'A pesquisadora cruza os braços e sorri. “Nada mal, novato.”':'A pesquisadora ajeita os óculos. “Treine mais e volte aqui.”'}<br><span style="color:#8a9a9c;font-size:28px">Turnos: ${Math.ceil(S.turn/2)} · PV ${st.p.hp} × ${st.e.hp} · RR ${st.p.rr} · duelo de teste (não altera a campanha)</span></p><div style="display:flex;gap:20px"><button class="abtn alt" id="dAgain">REVANCHE</button><button class="abtn" id="dExit">SAIR</button></div>`;
  r.classList.add('on');win?sWin():sDeny();$('#dAgain').onclick=()=>{r.classList.remove('on');sClick();newGame()};$('#dExit').onclick=()=>{sBack();r.classList.remove('on');go(NPC_().room,'back')}},900)}
@@ -498,34 +529,30 @@ const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,l
  function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(tick)}
  setInterval(()=>{if(scene==='duel')start()},500);place('pes');return{place,start}})();
 function newGame(tut){setBoard();layoutP();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
- const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,scry:PERKS().scry?{p:true}:undefined,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op&&op.bonus?{p:op.bonus}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
+ const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,scry:PERKS().scry?{p:true}:undefined,mode:'rounds',profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{})});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
  $('#dResult').classList.remove('on');preview(null);D.view=E.snap(S);ui0();render();
- const evs=E.start(S);(async()=>{await banner(first==='p'?'VOCÊ COMEÇA':'OPONENTE COMEÇA',`Você começa com ${S.sides.p.hp} PV · `+(first==='p'?'você joga o 1º turno com 1 PC':'quem joga em segundo ganha +2 PV'),1100);if(TG!==G)return;
-  await playEvents(evs,TG);if(TG!==G)return;if(!S.winner&&S.active==='e')await runAI(TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();scryAsk()})()}
+ const evs=E.start(S);(async()=>{await banner(first==='p'?'VOCÊ COMEÇA':'OPONENTE COMEÇA','Melhor de 3 rodadas · vence a rodada quem tiver mais poder',1200);if(TG!==G)return;
+  await playEvents(evs,TG);if(TG!==G)return;if(!S.winner&&S.active==='e')await runAI(TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();mullAsk();scryAsk()})()}
 function ui0(){$('#handL').innerHTML='';$('#fldE').innerHTML='';$('#fldP').innerHTML=''}
 
 
 /* ---------- TUTORIAL com a pesquisadora ---------- */
 const TSTEPS=[
- {x:1,t:'Antes de duelar de verdade, vou te mostrar como a gente faz aqui no Site-19. É rapidinho.'},
- {x:0,hi:'#pvP',t:'Esses são os seus <b>PONTOS DE VIDA</b>. Você começa com 20. Se chegar a zero, perdeu.'},
- {x:5,hi:'#pvE',t:'E esses são os meus. Seu objetivo é <b>zerar os meus PV</b>.'},
- {x:1,hi:'#pcBox',t:'<b>PC</b> são os Pontos de Contenção: a energia para usar SCPs. Começa em 2 e sobe 1 por turno, até 5.'},
- {x:3,hi:'#handL',t:'Essa é a sua mão. O <b>número azul</b> no canto é o custo em PC. Passe o mouse numa carta para ler o que ela faz.'},
- {x:5,wait:'play',def:'127',slot:1,t:'Vamos lá: clique no <b>SCP-127</b> (custa 2) e depois no <b>espaço destacado</b>.'},
- {x:1,hi:()=>pUnit(1),t:'Carta recém-jogada fica com <b>Zz</b>: ela só ataca a partir do próximo turno.'},
- {x:3,hi:()=>cols[1],t:'Cada carta ataca <b>só a coluna da frente</b>. Se a coluna inimiga estiver vazia, o dano vai direto nos meus PV.'},
- {x:5,wait:'end',hi:'#btnEnd',t:'Seu PC acabou. Clique em <b>ENCERRAR TURNO</b>. Aí é a minha vez.'},
- {x:6,hi:()=>eUnit(2),t:'Coloquei um SCP-127 na terceira coluna. Na frente dele não tem nada seu... no meu próximo turno ele te acerta.'},
- {x:5,wait:'play',def:'007',slot:2,t:'<b>Bloqueie!</b> Jogue o <b>SCP-007</b> (custa 3) na coluna da frente dele.'},
- {x:3,hi:'#rrP',t:'Viu o <b>RR</b> subir? É o Risco de Ruptura. SCPs instáveis aumentam o risco quando entram em campo.'},
- {x:6,hi:'#rrP',t:'Se o RR chegar a <b>10</b>, acontece uma <b>RUPTURA</b>: algo foge do controle, você leva dano e o RR volta para 5.'},
- {x:5,wait:'end',hi:'#btnEnd',t:'Dica: passe o mouse em ENCERRAR TURNO para ver o dano que cada carta vai causar. Agora <b>encerre o turno</b>.'},
- {x:1,hi:()=>pUnit(2),t:'Seu SCP-007 aguentou meu ataque. Ele tem <b>Drenar 3</b>: quando causar dano em combate, recupera 3 de vida. Cada classe tem as suas palavras-chave: <b>Safe</b> protege e cura, <b>Euclid</b> enfraquece e envenena, <b>Keter</b> ataca forte.'},
- {x:3,hi:'#btnEmerg',t:'Esse é o <b>Protocolo de Contenção de Emergência</b>: custa 2 PC e baixa o seu RR em 2. Uma vez por turno.'},
- {x:5,wait:'protocol',hi:'#btnEmerg',t:'Use agora para <b>zerar o risco</b>.'},
- {x:6,t:'Por último: SCPs <b>Keter</b>, como o 106, são agressivos e instáveis: aumentam muito o RR. Use com cuidado.'},
- {x:5,t:'Pronto! Agora é pra valer: o duelo continua daqui. <b>Me vence se for capaz.</b>',last:1}];
+ {x:1,t:'Antes de duelar de verdade, vou te mostrar como funciona um duelo aqui no Site-19. É rapidinho.'},
+ {x:0,hi:'#gemP',t:'O duelo tem até <b>3 rodadas</b>. Quem vencer <b>2 rodadas</b> vence o duelo. Esses marcadores acendem a cada rodada vencida.'},
+ {x:5,hi:'#pvP',t:'Este é o seu <b>PODER</b>: a soma da <b>Vida</b> (o coração) das suas cartas na mesa. O meu fica lá em cima. Quando nós dois passarmos, quem tiver mais poder vence a rodada.'},
+ {x:1,hi:'#pcBox',t:'<b>PC</b> é a sua reserva para o <b>duelo inteiro</b>: 14 agora, +8 na 2ª rodada e +6 na 3ª. O que sobrar passa para a próxima. Gastar tudo agora custa caro depois!'},
+ {x:3,hi:'#handL',t:'A mão também vale o duelo todo: você só compra 2 cartas na 2ª rodada e 1 na 3ª. O <b>número azul</b> é o custo em PC. Passe o mouse numa carta para ler o que ela faz.'},
+ {x:5,wait:'play',def:'127',slot:1,t:'A cada vez você joga <b>uma carta</b>. Jogue o <b>SCP-127</b> no espaço destacado (clique ou arraste).'},
+ {x:6,hi:()=>eUnit(2),t:'Minha vez: joguei um SCP-127 na terceira coluna. Estamos empatados no poder.'},
+ {x:5,wait:'play',def:'007',slot:2,t:'Agora jogue o <b>SCP-007</b> <b>na frente dele</b>. Carta que entra numa coluna ocupada faz um <b>CHOQUE</b>: as duas se batem com o Ataque (a espada).'},
+ {x:1,hi:()=>pUnit(2),t:'Viu? O meu 127 ficou com 1 de vida, e o seu 007 aguentou o golpe e ainda se recuperou com <b>Drenar</b>. O choque tira poder do inimigo; coluna vazia é poder garantido.'},
+ {x:3,hi:'#rrP',t:'O <b>RR</b> é o Risco de Ruptura. SCPs instáveis aumentam o risco ao entrar. Se chegar a <b>10</b>, uma carta Keter <b>foge da mesa</b> e o RR volta para 5. Ele vale para o duelo todo.'},
+ {x:6,hi:'#btnEmerg',t:'A <b>Contenção de Emergência</b> custa 2 PC e baixa o RR em 2. Guarde para quando o risco estiver alto.'},
+ {x:5,hi:'#passE',t:'Eu <b>passei</b>: não jogo mais nesta rodada. E você está na frente...'},
+ {x:5,wait:'end',hi:'#btnEnd',t:'Quando estiver na frente, <b>passe</b> e guarde PC e cartas para as próximas rodadas. Clique em <b>PASSAR</b>.'},
+ {x:1,hi:'#gemP',t:'Rodada sua! Uma dica de quem joga há anos: às vezes vale <b>perder uma rodada de propósito</b>, gastando pouco, para chegar mais forte nas outras.'},
+ {x:5,t:'Pronto! Agora é pra valer: a 2ª rodada começa já. <b>Me vence se for capaz.</b>',last:1}];
 const pUnit=i=>{const u=S.sides.p.field[i];return u&&unitEl(u.uid)},eUnit=i=>{const u=S.sides.e.field[i];return u&&unitEl(u.uid)};
 let typeTm=null;
 function tutShow(){if(!T)return;const st=T.step=TSTEPS[T.i];const pt=$('#coachPort');pt.style.backgroundPosition=`-${(st.x%6)*120}px -${Math.floor(st.x/6)*180}px`;
@@ -543,14 +570,14 @@ function tutRing(){const r=$('#tutRing');const el=T&&!D.busy&&tutTarget();if(!el
  const cy=(b.top-sc.top)/k;$('#coach').classList.toggle('top',cy>300&&cy<560&&!(st=>st&&st.wait==='play'&&!D.sel)(T.step))}
 function tutNext(){if(!T||T.step.wait)return;sClick();if(T.step.last){tutEnd();return}T.i++;tutShow()}
 function tutAfter(a){if(!T||!T.step.wait)return;const st=T.step;
- const ok=(st.wait==='play'&&a.type==='PLAY'&&a.def===st.def)||(st.wait==='end'&&a.type==='END_TURN')||(st.wait==='protocol'&&a.type==='PROTOCOL');
+ const ok=(st.wait==='play'&&a.type==='PLAY'&&a.def===st.def)||(st.wait==='end'&&(a.type==='END_TURN'||a.type==='PASS'))||(st.wait==='protocol'&&a.type==='PROTOCOL');
  if(ok){T.i++;tutShow()}}
 function tutDeny(){sDeny();pop(CX(),470,'SIGA A PESQUISADORA','#ffd36a',48)}
 function tutEnd(){T=null;S.profiles.e='defensive';try{SAVE.tutDone=true;persist()}catch(e){}$('#coach').classList.add('hid');$('#tutRing').style.display='none';clearInterval(typeTm);render()}
-function tutOpp(){const e=S.sides.e;if(e.turns===1&&!e.field[2]){const c=e.hand.find(x=>x.def==='127');if(c&&E.canPlay(S,'e',c.uid,2).ok)return{type:'PLAY',side:'e',uid:c.uid,slot:2}}return{type:'END_TURN',side:'e'}}
+function tutOpp(){const e=S.sides.e;if(e.turns===1&&!e.field[2]){const c=e.hand.find(x=>x.def==='127');if(c&&E.canPlay(S,'e',c.uid,2).ok)return{type:'PLAY',side:'e',uid:c.uid,slot:2}}return{type:'PASS',side:'e'}}
 function newTutorial(){setBoard();G++;const TG=G;
  const R0=E.RULES.FIRST_FIRST_PC;E.RULES.FIRST_FIRST_PC=0;
- S=E.create({seed:20261102,first:'p',profiles:{p:'player',e:'defensive'}});
+ S=E.create({seed:20261102,first:'p',mode:'rounds',noMulligan:true,profiles:{p:'player',e:'defensive'}});
  const mk=l=>l.map(d=>({uid:++S.uid,def:d}));
  S.sides.p.deck=mk(['127','007','043','049','106','127','007','127','043','049','074','127','007','106','043','049','127','074','049','043']);
  S.sides.e.deck=mk(['127','043','049','007','127','074','049','127','007','043','106','049','127','007','043','074','049','127','106','043']);
@@ -566,7 +593,7 @@ addEventListener('resize',()=>{if(T)tutRing()});
 /* ---------- ligação ---------- */
 function buildSlots(){const sp=$('#slotsP');sp.innerHTML='';$('#cols').innerHTML='';cols.length=0;
  for(let i=0;i<NS;i++){const s=document.createElement('div');s.className='slotHit';const[x,y,w,h]=SLOT.p[i];s.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-  s.addEventListener('click',()=>{audio();onSlot(i)});sp.appendChild(s)}
+  s.addEventListener('click',()=>{audio();onSlot(i)});s.addEventListener('mouseenter',()=>slotPrev(s,i));s.addEventListener('mouseleave',()=>{const q=s.querySelector('.cprev');if(q)q.remove()});sp.appendChild(s)}
  PLANE.querySelectorAll('.slotFrame').forEach(x=>x.remove());if(BC.frames)for(const sd of['e','p'])SLOT[sd].forEach(([x,y,w,h])=>{const f=document.createElement('div');f.className='slotFrame '+sd;f.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;PLANE.insertBefore(f,PLANE.firstChild)});
  for(let i=0;i<NS;i++){const c=document.createElement('div');c.className='colHi';const a=SLOT.e[i],b=SLOT.p[i],x0=Math.min(a[0],b[0])-8,x1=Math.max(a[0]+a[2],b[0]+b[2])+8;c.style.cssText=`left:${x0}px;top:${a[1]-8}px;width:${x1-x0}px;height:${b[1]+b[3]-a[1]+16}px`;$('#cols').appendChild(c);cols.push(c)}}
 buildSlots();
@@ -574,8 +601,11 @@ $('#btnEmerg').addEventListener('click',()=>{audio();if(S)emergency()});
 $('#btnEmerg').addEventListener('mouseenter',()=>{if(S&&live()){D.hint='Contenção de Emergência (2 PC, 1× por turno): reduz o seu RR em 2';render()}});
 $('#btnEmerg').addEventListener('mouseleave',()=>{if(S&&D.mode===null){D.hint='';render()}});
 $('#btnEnd').addEventListener('click',()=>{audio();clearForecast();if(S)endTurn()});
+function slotPrev(s,i){const q=s.querySelector('.cprev');if(q)q.remove();if(!live()||D.mode!=='play'||!D.sel||S.sides.p.field[i])return;const c=S.sides.p.hand.find(x=>x.uid===D.sel);if(!c)return;
+ const tg=E.TARGETED[c.def]?E.autoTarget(S,'p',c.def,i):undefined,pv=E.previewPlay(S,'p',{uid:c.uid,slot:i,target:tg});if(!pv)return;const opp=S.sides.e.field[i];
+ const b=document.createElement('div');b.className='cprev'+(opp?' clash':'');b.innerHTML=opp?`⚔ CHOQUE<br><b class="${pv.me>=0?'up':'dn'}">você ${pv.me>=0?'+':''}${pv.me}</b> · <b class="${pv.foe<=0?'up':'dn'}">ele ${pv.foe>0?'+':''}${pv.foe}</b>`:`<b class="up">+${pv.me} PODER</b>`;s.appendChild(b)}
 function clearForecast(){document.querySelectorAll('.fcast').forEach(x=>x.remove())}
-function forecast(){clearForecast();if(!live())return;const pv=E.previewCombat(S,'p'),agg={};
+function forecast(){clearForecast();if(!live()||S.mode==='rounds')return;const pv=E.previewCombat(S,'p'),agg={};
  for(const a of pv.attacks){if(a.target==null)continue;const k=a.target;agg[k]=agg[k]||{d:0,kill:false,prot:false};agg[k].d+=a.dmg;agg[k].kill=a.kills;agg[k].prot=agg[k].prot||a.prot}
  for(const uid in agg){const g=agg[uid],el=unitEl(+uid);if(!el)continue;const[x,y]=P2W(...center(el)),d=document.createElement('div');d.className='fcast';d.textContent=(g.kill?'☠ ':'')+'−'+g.d+(g.prot?' (fica 1)':'');d.style.left=x+'px';d.style.top=y+'px';WRAP.appendChild(d)}
  for(const a of pv.attacks){if(a.target!=null)continue;const d=document.createElement('div');d.className='fcast face';d.textContent='−'+a.dmg+' PV';{const[fx,fy]=P2W(SLOT.e[a.slot][0]+SLOT.e[a.slot][2]/2,SLOT.e[a.slot][1]+SLOT.e[a.slot][3]/2);d.style.left=fx+'px';d.style.top=fy+'px'}WRAP.appendChild(d)}}
@@ -583,7 +613,7 @@ $('#btnEnd').addEventListener('mouseenter',forecast);$('#btnEnd').addEventListen
 $('#sceneDuel').addEventListener('contextmenu',e=>{e.preventDefault();if(S&&(D.mode||D.sel))clearMode()});
 function speedToggle(){SPD=SPD===1?2:1;try{localStorage.setItem('scp-duel-speed',SPD)}catch(e){}pop(CX(),470,'VELOCIDADE '+SPD+'×','#ffd36a',52)}
 $('#sceneDuel').addEventListener('click',e=>{if(S&&(D.mode||D.sel)&&!e.target.closest('.dcard,.slotHit,.hot'))clearMode()});
-function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// DUELO DE TESTE</div><p class="dim" style="text-align:center">ENTER encerra o turno · Q contenção de emergência · F velocidade 1×/2×<br>ESC ou botão direito cancela a seleção</p><div class="act col"><button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="dq">DESISTIR E SAIR</button></div>`,'dpause');
+function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// DUELO DE TESTE</div><p class="dim" style="text-align:center">ENTER passa a rodada · Q contenção de emergência · F velocidade 1×/2×<br>ESC ou botão direito cancela a seleção</p><div class="act col"><button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="dq">DESISTIR E SAIR</button></div>`,'dpause');
  $('#x').onclick=()=>UI.close(true);$('#dq').onclick=()=>{UI.close();G++;T=null;go(NPC_().room,'back')}}
 function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
  if(k==='f'){speedToggle();return}

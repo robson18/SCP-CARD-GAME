@@ -1,6 +1,18 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.32',d:'08/11/2026',t:'Duelos em rodadas',i:[
+  'Os duelos foram refeitos no estilo do Gwent: melhor de 3 rodadas. Ganha a rodada quem tiver mais PODER na mesa quando os dois passarem.',
+  'PODER é a soma da Vida (o coração) das suas cartas na mesa. Não existe mais dano direto nem pontos de vida.',
+  'A cada vez você joga UMA carta ou PASSA. Quem passa não joga mais naquela rodada; passar na hora certa é a decisão mais importante.',
+  'Carta que entra numa coluna com inimigo à frente faz um CHOQUE: as duas se batem com o Ataque. Coluna vazia é poder garantido. Ao passar o mouse num espaço, o jogo mostra quanto poder você ganha e quanto o oponente perde.',
+  'O PC agora é a reserva do duelo inteiro: 14 na 1ª rodada, +8 na 2ª e +6 na 3ª, e o que sobra continua. A mão também: só se compra 2 cartas na 2ª rodada e 1 na 3ª.',
+  'No começo do duelo você pode trocar até 2 cartas da mão. A Autorização de Arquivo da Rebeca agora dá até 4 trocas.',
+  'A Ruptura (RR) vale para o duelo todo: ao chegar a 10, a carta Keter foge da mesa.',
+  'Cartas rebalanceadas para as regras novas com milhares de duelos simulados (várias ganharam Vida; o SCP-106 custa 4 e o Banir dura até o fim da rodada; Reforço dá Vida e Enfraquecer tira Vida máxima).',
+  'A IA aprendeu a jogar em rodadas: passa quando está na frente, entrega rodadas perdidas para economizar e vira com a carta mais barata quando você passa.',
+  'Tutorial da pesquisadora refeito para as regras novas.',
+  'Corrigido: o SCP-049 pedia dois alvos ao ser jogado, embora não tenha mais a Pestilência.']},
  {v:'0.31',d:'08/11/2026',t:'Administração nova e duelo mais fluido',i:[
   'A mesa da Administração ganhou a arte nova: escritório com o estandarte do setor, janela para a sala dos funcionários, mapa-múndi no monitor, globo, luminária e arquivos.',
   'A Rebeca agora fica sentada do outro lado da mesa com as cartas em leque, animada como a pesquisadora e o engenheiro: respira, pisca, olha o tabuleiro, puxa a carta e reage ao duelo.',
