@@ -1,6 +1,13 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.34',d:'08/11/2026',t:'Setor Safe',i:[
+  'Novo setor no mapa: o Setor Safe, com as celas do SCP-131, SCP-999, SCP-030 e SCP-529, cientistas trabalhando e seguranças.',
+  'O Dr. Vieira, chefe do setor, conversa com você e desafia para um duelo com um baralho cheio de cartas Safe (curam, protegem e seguram as colunas).',
+  'Os dois seguranças da porta de cima barram a passagem quando você chega perto: só entra com credencial.',
+  'Sala viva: o 999 balança, os 131 pulam, o gato respira, cientistas leem e digitam, seguranças respiram, luzes verdes piscam, brilho nos vidros das celas e poeira no ar.',
+  'Mesa de duelo do Setor Safe com o Dr. Vieira animado como os outros oponentes (respira, pisca, joga cartas do leque e reage), café com fumaça, luminária, 999 e 131 se mexendo nas janelas.',
+  'Artes em alta resolução: a sala, a conversa e a mesa do Setor Safe, e também as mesas e os oponentes animados da Pesquisa, da Engenharia e da Administração, agora em 2×, sem borrado.']},
  {v:'0.33',d:'08/11/2026',t:'Duelo clássico de volta',i:[
   'O duelo em rodadas (estilo Gwent) saiu: voltaram os pontos de vida, o PC por turno, o ataque automático pelas colunas e o botão ENCERRAR TURNO.',
   'As cartas voltaram aos valores de antes, e o tutorial da pesquisadora voltou ao original.',

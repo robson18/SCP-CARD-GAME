@@ -31,7 +31,8 @@ const NPCS={
  pes:{room:'lab',name:'PESQUISADORA',cols:6,prompt:'Falar com a Pesquisadora'},
  eng:{room:'eng',name:'ENGENHEIRO-CHEFE',cols:7,prompt:'Falar com o Engenheiro-Chefe'},
  log:{room:'log',name:'',cols:1,prompt:'Usar a Máquina de Vendas'},
- adm:{room:'adm',name:'REBECA',cols:8,prompt:'Falar com a Rebeca'}};
+ adm:{room:'adm',name:'REBECA',cols:8,prompt:'Falar com a Rebeca'},
+ safe:{room:'safe',name:'DR. VIEIRA',cols:8,prompt:'Falar com o Dr. Vieira'}};
 const NPC_=()=>NPCS[CUR_NPC];
 const ENGW=[],ADMW=[];
 function makeRoom(c){
@@ -196,3 +197,21 @@ SC.adm=makeRoom({key:'adm',npcKey:'adm',from:'fromAdm',W:1536,H:1024,f:1.02,walk
   [980,738,1050,836],[1075,700,1250,792],[1265,738,1340,836],[1108,790,1215,846],[1000,690,1045,745],[55,740,110,870],[170,765,232,866],[118,825,152,866],[1385,815,1430,870]],
  inside:(x,y)=>(x>=118&&x<=1425&&y>=332&&y<=868)||(x>=708&&x<=832&&y>868&&y<=1012),
  npc:{x:768,y:545,rx:240,ry:60}});
+
+/* ---------- Setor Safe ---------- */
+SC.safe=makeRoom({key:'safe',npcKey:'safe',from:'fromSafe',W:1672,H:941,f:.86,walk:300,run:485,start:[798,900],exitY:918,hw:15,dustCol:'210,255,215',
+ ids:{world:'#safeWorld',pl:'#spl',shadow:'#sshadow',prompt:'#safePrompt',help:'#safeHelp',bubble:'#safeBub',dust:'#sdust'},
+ zsort:1,BL:[[40,330,445,598],[1235,330,1640,598],[470,60,1235,302],[1278,170,1338,300],[1488,170,1548,300],
+  [646,440,964,562],[524,328,588,442],[446,440,588,600],[1016,328,1108,482],[1112,378,1188,516],[1026,568,1252,722],[1272,618,1388,724],[260,612,538,740],[28,598,258,746],[1432,598,1646,746]],
+ inside:(x,y)=>(x>=440&&x<=1240&&y>=300&&y<=738)||(x>=255&&x<=1435&&y>=598&&y<=738)||(x>=1238&&x<=1560&&y>=292&&y<=338)||(x>=730&&x<=866&&y>738&&y<=925),
+ npc:{x:806,y:596,rx:210,ry:52},
+ extra(L){
+  // os dois seguranças da porta de cima: chegando perto, pedem a credencial
+  const box=$('#guardMsg'),txt=box.querySelector('b'),G=[[1307,170],[1517,170]];
+  const LINES=['ALTO AÍ, AGENTE.','ÁREA RESTRITA: SÓ ENTRA COM <b>CREDENCIAL</b>.','SEM CREDENCIAL, SEM ACESSO. ORDENS DA DIRETORIA.'];
+  let inZone=false,step=0,tm=null;
+  function say(i){const[x,y]=G[i%2];box.style.left=x+'px';box.style.top=y+'px';box.innerHTML=LINES[i];box.classList.remove('on');void box.offsetWidth;box.classList.add('on');tone(240,.08,'square',.05,180);setTimeout(()=>tone(200,.08,'square',.05,150),90)}
+  setInterval(()=>{if(scene!=='safe'){if(inZone){inZone=false;box.classList.remove('on')}return}
+   const z=L.x>1262&&L.x<1560&&L.y<372;
+   if(z&&!inZone){inZone=true;step=0;say(0);clearInterval(tm);tm=setInterval(()=>{if(!inZone){clearInterval(tm);return}step++;if(step<3)say(step);else clearInterval(tm)},1900)}
+   else if(!z&&inZone){inZone=false;clearInterval(tm);setTimeout(()=>{if(!inZone)box.classList.remove('on')},700)}},120)}});

@@ -9,6 +9,7 @@ const BCFG={
 // Engenharia: mesma mesa da Pesquisa, com cenário de oficina (tools/eng_board.py)
 BCFG.eng=Object.assign({},BCFG.pes,{img:'@@A:board7_eng.webp@@',fx:'b7'});
 BCFG.adm=Object.assign({},BCFG.pes,{img:'@@A:board8_adm.webp@@',fx:'b8'});
+BCFG.safe=Object.assign({},BCFG.pes,{img:'@@A:board9_safe.webp@@',fx:'b9'});
 /* plano da mesa: as cartas em jogo ficam num plano reto (W×H) projetado sobre o tapete pintado, no mesmo ângulo da mesa */
 const PLANE=(function(){const p=document.createElement('div');p.id='plane';return p})();
 let HM=[1,0,0,0,1,0,0,0,1];
@@ -36,10 +37,11 @@ let WT={k:1,x:0,y:0},LAND=0;const W2S=(x,y)=>[WT.x+x*WT.k,WT.y+y*WT.k];   // tab
 const DECKS=(function(){const dk={};for(const s of['e','p']){const d=document.createElement('div');d.className='deck d'+s;d.innerHTML='<i></i><b>20</b>';WRAP.appendChild(d);dk[s]=d}
  function set(d,n){d.classList.toggle('empty',!n);d.style.setProperty('--n',Math.max(0,Math.min(20,n)));d.querySelector('b').textContent=n}
  return{el:dk,on(v){for(const s in dk)dk[s].style.display=v?'block':'none'},set(e,p){set(dk.e,e);set(dk.p,p)}}})();
-function mkRig(J,src,id){const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.tbl],PIV=[PV[0]-RX,PV[1]-RY],PILE=J.pile?[J.pile[0]-RX,J.pile[1]-RY]:null,CH=RH+(PILE?50:0);
+function mkRig(J,src,id){const K=J.k||1;   // K: o atlas e a tela interna estão em K× (arte em alta resolução)
+ const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.tbl],PIV=[PV[0]-RX,PV[1]-RY],PILE=J.pile?[J.pile[0]-RX,J.pile[1]-RY]:null,CH=RH+(PILE?50:0);
  const img=new Image();img.src=src;
- const cv=document.createElement('canvas');cv.id=id;cv.className='rigC';cv.width=RW;cv.height=CH;const g=cv.getContext('2d');
- const mk=()=>{const c=document.createElement('canvas');c.width=RW;c.height=CH;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]};
+ const cv=document.createElement('canvas');cv.id=id;cv.className='rigC';cv.width=RW*K;cv.height=CH*K;const g=cv.getContext('2d');
+ const mk=()=>{const c=document.createElement('canvas');c.width=RW*K;c.height=CH*K;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]};
  const[fig,fg]=mk(),[tmp,tg]=mk();
  const back=document.createElement('canvas');back.width=RC.back[2];back.height=RC.back[3];
  img.onload=()=>{back.getContext('2d').drawImage(img,...RC.back,0,0,back.width,back.height);key=''};
@@ -66,16 +68,16 @@ function mkRig(J,src,id){const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.
   spark:{c:{y:'#ffe066',w:'#fffbe0',k:'#3a2a00'},p:['....k....','...kyk...','...kyk...','.kkywykk.','kyywwwyyk','.kkywykk.','...kyk...','...kyk...','....k....']}};
  function drawEmo(e,now){const d=EMO[e.k];if(!d)return;const t=(now-e.t0)/1000,u=4,pop=Math.min(1,t*6),bob=Math.round(Math.sin(t*7)*1.5);
   if(pop<1&&Math.floor(t*30)%2)return;const[ox,oy]=[J.emote[0]-RX,J.emote[1]-RY];
-  d.p.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;g.fillStyle=d.c[ch];g.fillRect(ox+i*u+Math.round(V.hx),oy+j*u+bob+Math.round(V.hy),u,u)}})}
- function rect(n,dx,dy){const r=RC[n];if(r)fg.drawImage(img,r[0],r[1],r[2],r[3],dx,dy,r[2],r[3])}
+  g.setTransform(K,0,0,K,0,0);d.p.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;g.fillStyle=d.c[ch];g.fillRect(ox+i*u+Math.round(V.hx),oy+j*u+bob+Math.round(V.hy),u,u)}});g.setTransform(1,0,0,1,0,0)}
+ function rect(n,dx,dy){const r=RC[n];if(r)fg.drawImage(img,r[0],r[1],r[2],r[3],dx*K,dy*K,r[2],r[3])}
  // carta deitada/em pé: centro (x,y), giro r, achatamento vertical sy (deitada na mesa ~0.42)
  const CW0=56;function cardM(c){const s=c.w/back.width,co=Math.cos(c.r),si=Math.sin(c.r),sy=c.sy==null?1:c.sy;return[co*s,si*s*sy,-si*s,co*s*sy,c.x,c.y]}
- function drawCard(ctx,c){const m=cardM(c);ctx.save();ctx.imageSmoothingEnabled=true;ctx.transform(...m);ctx.drawImage(back,-back.width/2,-back.height/2);ctx.restore()}
+ function drawCard(ctx,c){const m=cardM(c);ctx.save();ctx.imageSmoothingEnabled=true;ctx.scale(K,K);ctx.transform(...m);ctx.drawImage(back,-back.width/2,-back.height/2);ctx.restore()}
  function cardQuad(c,toB){const m=cardM(c),hw=back.width/2,hh=back.height/2;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>W2S(...toB(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5])))}
  // cartas viradas na mesa, em leque (engenheiro); a contagem segue a mão dele
  function pileCard(i,n){const m=(n-1)/2,d=i-m;return{x:PILE[0]+d*19,y:PILE[1]+d*d*1.1,r:d*.12,w:CW0,sy:.42}}
  function drawPile(){const n=Math.max(0,Math.min(10,handN-hide));for(let i=0;i<n;i++)drawCard(g,pileCard(i,n))}
- function compose(eye,hx,hy,ax,ay){fg.clearRect(0,0,RW,CH);rect('body',0,0);rect('head',hx,hy);
+ function compose(eye,hx,hy,ax,ay){fg.clearRect(0,0,RW*K,CH*K);rect('body',0,0);rect('head',hx,hy);
   if(eye)rect('eye_'+eye,J.eyes[0]-RX+hx,J.eyes[1]-RY+hy);
   if(held&&!held.flat)drawCard(fg,held);
   rect('hands',ax,ay)}
@@ -92,10 +94,10 @@ function mkRig(J,src,id){const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.
   if(emote&&now>emote.end)emote=null;
   const k=[eye,hx,hy,ax,ay,A,L.toFixed(3),handN-hide,held&&[held.x,held.y,held.r,held.sy].map(v=>(+v||0).toFixed(2)).join(),emote&&emote.k+Math.floor((now-emote.t0)/33)].join('|');if(k===key)return;key=k;
   compose(eye,hx,hy,ax,ay);
-  tg.clearRect(0,0,RW,CH);for(let y=0;y<RH;y++){const sy=Math.min(RH-1,y+Math.round(A*bw(y)));tg.drawImage(fig,0,sy,RW,1,0,y,RW,1)}
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,RW,CH);g.imageSmoothingEnabled=false;
-  if(window.PORTRAIT)g.drawImage(img,...RC.base,0,0,RW,RH);
-  if(L>.001){const s=1+.035*L;g.setTransform(s,0,0,s,PIV[0]*(1-s),PIV[1]*(1-s)+3*L)}
+  tg.clearRect(0,0,RW*K,CH*K);for(let y=0;y<RH*K;y++){const sy=Math.min(RH*K-1,y+Math.round(A*K*bw(y/K)));tg.drawImage(fig,0,sy,RW*K,1,0,y,RW*K,1)}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,RW*K,CH*K);g.imageSmoothingEnabled=false;
+  if(window.PORTRAIT)g.drawImage(img,...RC.base,0,0,RW*K,RH*K);
+  if(L>.001){const s=1+.035*L;g.setTransform(s,0,0,s,PIV[0]*K*(1-s),PIV[1]*K*(1-s)+3*L*K)}
   g.drawImage(tmp,0,0);g.setTransform(1,0,0,1,0,0);
   if(PILE)drawPile();if(held&&held.flat)drawCard(g,held);
   if(emote)drawEmo(emote,now)}
@@ -113,8 +115,8 @@ function mkRig(J,src,id){const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.
  function setExpr(e,ms){expr=e;exprEnd=e?performance.now()+(ms||1e9):0}
  return{on:()=>on,
   show(v){on=v;cv.style.display=v?'block':'none';if(v){const now=performance.now();nextBlink=now+1500;nextLook=now+5000;nextFid=now+8000;lookEnd=0;busy=false;held=null;emote=null;hide=0;dropTo=-1;setExpr(null);for(const p in V){V[p]=0;delete TW[p]}key='';this.layout()}},
-  layout(){if(!on)return;if(!window.PORTRAIT){if(cv.parentNode!==WRAP)WRAP.insertBefore(cv,$('#boardImg').nextSibling);cv.style.transform=`translate(${RX}px,${RY}px)`}
-   else{const sc=$('#sceneDuel');if(cv.parentNode!==sc)sc.insertBefore(cv,WRAP);cv.style.transform=`translate(${WT.x+RX*WT.k}px,${WT.y+RY*WT.k}px) scale(${WT.k})`}key=''},
+  layout(){if(!on)return;if(!window.PORTRAIT){if(cv.parentNode!==WRAP)WRAP.insertBefore(cv,$('#boardImg').nextSibling);cv.style.transform=`translate(${RX}px,${RY}px) scale(${1/K})`}
+   else{const sc=$('#sceneDuel');if(cv.parentNode!==sc)sc.insertBefore(cv,WRAP);cv.style.transform=`translate(${WT.x+RX*WT.k}px,${WT.y+RY*WT.k}px) scale(${WT.k/K})`}key=''},
   // mão do oponente (as cartas viradas na mesa do engenheiro); a carta que está voando fica de fora até pousar
   hand(n){if(dropTo>=0&&n<=dropTo){hide=0;dropTo=-1}handN=n},
   // jogar: olha o espaço, inclina, tira uma carta do leque (ou da pilha na mesa) e ela voa até o espaço; resolve quando toca a mesa
@@ -149,7 +151,7 @@ function mkRig(J,src,id){const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.
     case'satisfeita':setExpr({eye:'happy'},D);E('spark',900/spd());to('hy',2,180);setTimeout(()=>to('hy',0,260),200/spd());break;
     case'derrota':setExpr({eye:'closed'},D);E('drop',D);to('hy',4,700);to('L',.5,700);break;
     case'vitoria':setExpr({eye:'happy'},D);E('spark',D);to('hy',-2,400);break}}}}
-const RIGS={pes:mkRig(@@PESJSON@@,'@@A:pes_rig.webp@@','pesC'),eng:mkRig(@@ENGJSON@@,'@@A:eng_rig.webp@@','engC'),adm:mkRig(@@ADMJSON@@,'@@A:adm_rig.webp@@','admC')};
+const RIGS={pes:mkRig(@@PESJSON@@,'@@A:pes_rig.webp@@','pesC'),eng:mkRig(@@ENGJSON@@,'@@A:eng_rig.webp@@','engC'),adm:mkRig(@@ADMJSON@@,'@@A:adm_rig.webp@@','admC'),safe:mkRig(@@SAFEJSON@@,'@@A:safe_rig.webp@@','safeC')};
 const RIG_OFF={on:()=>false,show(){},layout(){},hand(){},playCard:async()=>{},draw(){},think(){},react(){}};
 let PES=RIG_OFF;   // boneco da mesa atual
 // celular em pé: mesa recortada (colunas) encaixada na largura; barras do inimigo e do jogador, mão e botões em volta
@@ -465,16 +467,16 @@ function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;se
  r.innerHTML=`<h1 class="${win?'':'lose'}">${win?'VITÓRIA':'DERROTA'}</h1><p>${win?'A pesquisadora cruza os braços e sorri. “Nada mal, novato.”':'A pesquisadora ajeita os óculos. “Treine mais e volte aqui.”'}<br><span style="color:#8a9a9c;font-size:28px">Turnos: ${Math.ceil(S.turn/2)} · PV ${st.p.hp} × ${st.e.hp} · RR ${st.p.rr} · duelo de teste (não altera a campanha)</span></p><div style="display:flex;gap:20px"><button class="abtn alt" id="dAgain">REVANCHE</button><button class="abtn" id="dExit">SAIR</button></div>`;
  r.classList.add('on');win?sWin():sDeny();$('#dAgain').onclick=()=>{r.classList.remove('on');sClick();newGame()};$('#dExit').onclick=()=>{sBack();r.classList.remove('on');go(NPC_().room,'back')}},900)}
 // curva de dificuldade com 5 colunas (modelo casual com o baralho inicial: ~64% na Pesquisa, ~47% na Engenharia)
-const OPP={adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','119','106','049','049','3008','3008','054','054','138','138','127','127','007','682','096']},
+const OPP={safe:{prof:'defensive',bonus:2,deck:['127','127','127','043','043','043','088','088','138','138','138','054','054','054','007','007','074','074','158','119']},adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','119','106','049','049','3008','3008','054','054','138','138','127','127','007','682','096']},
  pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
  eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){BC=BCFG[CUR_NPC]||BCFG.pes;SLOT.e=BC.slots.e;SLOT.p=BC.slots.p;CW.e=BC.cw.e;CW.p=BC.cw.p;setPlane();
- const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');$('#sceneDuel').classList.toggle('b7',BC.fx==='b7');$('#sceneDuel').classList.toggle('b8',BC.fx==='b8');
+ const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');$('#sceneDuel').classList.toggle('b7',BC.fx==='b7');$('#sceneDuel').classList.toggle('b8',BC.fx==='b8');$('#sceneDuel').classList.toggle('b9',BC.fx==='b9');
  const fx=$('#dfx');fx.className=BC.fx||(BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes');DFX.place(fx.className);buildSlots();for(const k in RIGS)RIGS[k].show(false);PES=BC.cls==='b6'&&RIGS[CUR_NPC]||RIG_OFF;PES.show(true);DECKS.on(BC.cls==='b6');layoutP()}
 /* fumaça das canecas, poeira na luz da luminária e bolhas nos tubos (telas pequenas; só rodam no duelo) */
 const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,last=0;
  function cv(x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.left=x+'px';c.style.top=y+'px';root.appendChild(c);return{c,g:c.getContext('2d'),x,y,w,h,P:[]}}
- const SPOTS={pes:{steam:[[130,182],[82,530]],tubes:[1488,150],dust:[150,90,70,40]},eng:{steam:[[78,322]],tubes:false,dust:[150,90,70,40]},b6:{steam:[[134,302]],tubes:[1466,302],dust:[1060,190,230,30]},b7:{steam:[[150,300]],tubes:false,dust:[1150,200,200,30]},b8:{steam:[[145,306]],tubes:false,dust:[1150,205,150,40]}};let DC=[70,40];
+ const SPOTS={pes:{steam:[[130,182],[82,530]],tubes:[1488,150],dust:[150,90,70,40]},eng:{steam:[[78,322]],tubes:false,dust:[150,90,70,40]},b6:{steam:[[134,302]],tubes:[1466,302],dust:[1060,190,230,30]},b7:{steam:[[150,300]],tubes:false,dust:[1150,200,200,30]},b8:{steam:[[145,306]],tubes:false,dust:[1150,205,150,40]},b9:{steam:[[180,300]],tubes:false,dust:[1200,230,170,40]}};let DC=[70,40];
  const steam=[cv(0,0,90,150),cv(0,0,90,150)],dust=cv(150,90,300,230),tubes=cv(1488,150,120,100),bay=cv(1045,62,320,260);let nextWeld=0;
  function place(m){mode=m;bay.c.style.display=m==='b7'?'':'none';bay.P=[];const S=SPOTS[m]||SPOTS.pes;steam.forEach((s,i)=>{const p=S.steam[i];s.c.style.display=p?'':'none';if(p){s.c.style.left=(p[0]-45)+'px';s.c.style.top=(p[1]-145)+'px';s.on=true}else s.on=false;s.P=[]});tubes.c.style.display=S.tubes?'':'none';if(S.tubes){tubes.c.style.left=S.tubes[0]+'px';tubes.c.style.top=S.tubes[1]+'px'}dust.c.style.left=S.dust[0]+'px';dust.c.style.top=S.dust[1]+'px';DC=[S.dust[2],S.dust[3]]}
  function tick(now){if(scene!=='duel'||document.body.classList.contains('nofx')){run=false;return}requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000||.016);last=now;

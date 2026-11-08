@@ -140,7 +140,7 @@ base = board[Y0:Y1, X0:X1]
 
 # ---------- atlas (o verso da carta vem do atlas da pesquisadora) ----------
 pj = json.load(open('assets/pes_rig.json')); pa = Image.open('assets/pes_rig.webp')
-bx, by, bw, bh = pj['rects']['back']; back = np.array(pa.crop((bx, by, bx + bw, by + bh)))
+bx, by, bw, bh = pj['rects']['back']; pk = pj.get('k', 1); back = np.array(pa.crop((bx, by, bx + bw, by + bh)).resize((bw // pk, bh // pk), Image.LANCZOS))   # atlas da pesquisadora pode estar em 2× (hires_rigs.py)
 tiles = [('base', np.dstack([base, np.full(base.shape[:2], 255)]).astype(np.uint8)), ('body', body), ('head', head), ('hands', hands)] + \
         [('eye_' + k, e) for k, e in zip(EYEK, eyes)] + [('back', back)]
 AW = W * 2; x = y = rowh = 0; rects = {}; pos = []

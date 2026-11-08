@@ -18,7 +18,12 @@ LINES.adm={
  LOSE:[{x:3,t:'PREVISÍVEL.'},{x:12,t:'VOCÊ JOGA COMO QUEM PREENCHE UM FORMULÁRIO SEM LER. PLANEJE DUAS JOGADAS À FRENTE.'},{x:7,t:'DESEJA UMA NOVA AVALIAÇÃO?'}],
  WIN:[{x:8,t:'...INTERESSANTE.'},{x:1,t:'ADMITO: VOCÊ TEM MÉTODO. ISSO É RARO POR AQUI.'},{x:11,t:'TOME. UMA AUTORIZAÇÃO DE ACESSO AO ARQUIVO.'},{x:13,t:'COM ELA, NO COMEÇO DE CADA TURNO, VOCÊ CONSULTA AS DUAS CARTAS DO TOPO DO SEU BARALHO E ESCOLHE QUAL COMPRAR.'},{x:7,t:'NÃO ME FAÇA ME ARREPENDER.'}],
  WIN2:[{x:4,t:'HUM. CONSISTENTE.'},{x:1,t:'CONTINUE ASSIM E TALVEZ EU ASSINE A SUA PROMOÇÃO.'}]};
-const LOOK={adm:{bg:'@@A:adm_dialog.webp@@',img:'url(@@A:adm_expr.webp@@)',size:'1760px 660px',poly:'565,775 1140,775 1152,845 553,845'},pes:{bg:null,img:'var(--expr)',size:'1320px 660px',poly:'482,727 1195,727 1268,890 402,890'},
+LINES.safe={
+ INTRO:[{x:13,t:'AH, O NOVO AGENTE. BEM-VINDO AO SETOR SAFE. SOU O DR. VIEIRA, RESPONSÁVEL POR ESTA ALA.'},{x:3,t:'AQUI FICAM AS ANOMALIAS... DIGAMOS, MAIS AMIGÁVEIS. O 999 ADORA VISITAS. O 131 TAMBÉM.'},{x:5,t:'MAS NÃO SE ENGANE: SAFE NÃO QUER DIZER INOFENSIVO. QUER DIZER PREVISÍVEL.'},{x:14,t:'SENTE-SE. VAMOS VER SE O SEU BARALHO É TÃO PREVISÍVEL QUANTO VOCÊ.'}],
+ BACK:[{x:11,t:'DE VOLTA? O CAFÉ AINDA ESTÁ QUENTE. MAIS UMA PARTIDA?'}],
+ LOSE:[{x:2,t:'HAHA! PREVISÍVEL, COMO EU DISSE.'},{x:4,t:'CARTAS SAFE VENCEM PELO CANSAÇO: CURAM, PROTEGEM E SEGURAM AS COLUNAS. OBSERVE E APRENDA.'},{x:13,t:'QUER TENTAR DE NOVO?'}],
+ WIN:[{x:8,t:'...INESPERADO.'},{x:10,t:'MUITO BEM, AGENTE. VOCÊ CONTEVE ATÉ A MINHA PACIÊNCIA.'},{x:15,t:'VOLTE QUANDO QUISER. E NÃO DÊ COMIDA AO 999 SEM AUTORIZAÇÃO.'}]};
+const LOOK={safe:{bg:'@@A:safe_dialog.webp@@',img:'url(@@A:safe_expr.webp@@)',size:'1760px 660px',poly:'566,765 1127,765 1135,838 558,838'},adm:{bg:'@@A:adm_dialog.webp@@',img:'url(@@A:adm_expr.webp@@)',size:'1760px 660px',poly:'565,775 1140,775 1152,845 553,845'},pes:{bg:null,img:'var(--expr)',size:'1320px 660px',poly:'482,727 1195,727 1268,890 402,890'},
  eng:{bg:'@@A:eng_dialog.webp@@',img:'url(@@A:eng_expr.webp@@)',size:'1540px 990px',poly:'455,798 1145,798 1322,915 365,915'}};
 LOOK.pes.bg=$('#dlgBg').src;
 let SCRIPT=INTRO,mode='intro',matMode='',i=0,typing=false,tm=null,full='',ph='text';

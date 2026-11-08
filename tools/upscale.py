@@ -1,9 +1,10 @@
 # Aumenta a resolução das artes com Real-ESRGAN (ncnn, CPU), em blocos com margem.
 import ncnn,numpy as np,sys,time
 from PIL import Image
-M='/tmp/claude-0/-home-claude/88112ec5-7ccd-5166-abee-922828468ee4/scratchpad/esr/x/models/'
+import os
+M=os.environ.get('ESR_MODELS','/tmp/esr/x/models/')
 def load(name):
-    net=ncnn.Net();net.opt.use_vulkan_compute=False;net.opt.num_threads=2
+    net=ncnn.Net();net.opt.use_vulkan_compute=False;net.opt.num_threads=int(os.environ.get('ESR_THREADS','4'))
     net.load_param(M+name+'.param');net.load_model(M+name+'.bin');return net
 def run(net,rgb,scale,tile=200,pad=12):
     H,W=rgb.shape[:2];out=np.zeros((H*scale,W*scale,3),np.float32)

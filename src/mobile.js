@@ -35,7 +35,7 @@ if(APP)document.body.classList.add('app');
 /* vibração curta nos impactos (como nos jogos de celular) */
 function buzz(ms){if(on()&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 /* botão AÇÃO acende quando há algo para interagir por perto */
-setInterval(()=>{if(!on())return;const near=['#prompt','#labPrompt','#engPrompt','#logPrompt','#admPrompt'].some(q=>{const e=$(q);return e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).opacity>.3});$('#mA').classList.toggle('ready',near)},150);
+setInterval(()=>{if(!on())return;const near=['#prompt','#labPrompt','#engPrompt','#logPrompt','#admPrompt','#safePrompt'].some(q=>{const e=$(q);return e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).opacity>.3});$('#mA').classList.toggle('ready',near)},150);
 /* DUELO: arrastar a carta da mão até a mesa (soltar num espaço livre joga a carta); tocar = ver a carta */
 let drag=null;
 document.addEventListener('pointerdown',e=>{if(!on()||scene!=='duel')return;const c=e.target.closest&&e.target.closest('#handL .dcard');if(!c||c.classList.contains('nope'))return;

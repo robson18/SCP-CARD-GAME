@@ -3,7 +3,7 @@
    em 'scp-card-slot-N'. Salva sozinho (a cada mudança e a cada 20 s), guarda onde o agente estava e o tempo de jogo.
    Configurações (volume, CRT, efeitos, modo celular) valem para todos os espaços. */
 const SaveSys=(function(){
-const NS=3,VER=2,KEY=i=>'scp-card-slot-'+i,GLOBAL=['vol','crt','fx','mobile'],ROOMS={map:'Mapa do Site-19',lab:'Laboratório de Pesquisa',eng:'Engenharia',log:'Logística',adm:'Administração'};
+const NS=3,VER=2,KEY=i=>'scp-card-slot-'+i,GLOBAL=['vol','crt','fx','mobile'],ROOMS={map:'Mapa do Site-19',lab:'Laboratório de Pesquisa',eng:'Engenharia',log:'Logística',adm:'Administração',safe:'Setor Safe'};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let active=+ls.get('scp-card-active')||0,dirty=false,lastInd=0;
 function read(i){try{const s=JSON.parse(ls.get(KEY(i))||'null');return s&&typeof s==='object'?migrate(s):null}catch(e){return null}}

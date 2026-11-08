@@ -305,12 +305,12 @@ body.mobile #mpad{display:block;position:fixed;inset:0;z-index:200;pointer-event
 #mobBtn.on{border-color:#3df07a}#mobBtn.on span{color:#3df07a}
 #mobBtn:hover,#pnBtn:hover{border-color:#ffd36a}
 /* celular: textos de ajuda com teclado somem; alvos maiores */
-body.mobile #labHelp,body.mobile #engHelp,body.mobile #logHelp,body.mobile #admHelp,body.mobile #help,body.mobile #hint{display:none!important}
+body.mobile #labHelp,body.mobile #engHelp,body.mobile #logHelp,body.mobile #admHelp,body.mobile #safeHelp,body.mobile #help,body.mobile #hint{display:none!important}
 body.mobile .abtn{min-height:44px}
 #mB{right:max(22px,env(safe-area-inset-right));top:14px;width:min(15vh,64px);height:min(15vh,64px);font-size:10px}
 #mI{right:max(22px,env(safe-area-inset-right));bottom:150px;width:min(15vh,64px);height:min(15vh,64px);font-size:16px;border-color:#9fdcff;color:#9fdcff}
 /* joystick e E só onde há movimento livre */
-body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]) #mstick,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]):not(.ov-open) #mA,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]) #mI,body.mobile.ov-open #mI{display:none}
+body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]):not([data-scene="safe"]) #mstick,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]):not([data-scene="safe"]):not(.ov-open) #mA,body.mobile:not([data-scene="map"]):not([data-scene="lab"]):not([data-scene="eng"]):not([data-scene="log"]):not([data-scene="adm"]):not([data-scene="safe"]) #mI,body.mobile.ov-open #mI{display:none}
 body.mobile[data-scene="menu"].ov-open #mB{display:block}
 body.mobile[data-scene="menu"] #mB{display:none}
 #mrot{display:none;position:absolute;inset:0;pointer-events:auto;background:#050506;color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:30px;text-align:center}
@@ -749,9 +749,9 @@ body.mobile.ov-open #mstick{display:none!important}
 #inSkip:hover{opacity:1}
 
 /* sprite do agente: url direta (valor grande demais para variável CSS) */
-#pl,#lpl,#epl,#gpl,#apl{background-image:url(@@A:agent_sheet.webp@@)!important;background-repeat:no-repeat}
-#pl.b1,#lpl.b1,#epl.b1,#gpl.b1,#apl.b1{background-image:url(@@A:agent_sheet_b1.webp@@)!important}
-#pl.b2,#lpl.b2,#epl.b2,#gpl.b2,#apl.b2{background-image:url(@@A:agent_sheet_b2.webp@@)!important}
+#pl,#lpl,#epl,#gpl,#apl,#spl{background-image:url(@@A:agent_sheet.webp@@)!important;background-repeat:no-repeat}
+#pl.b1,#lpl.b1,#epl.b1,#gpl.b1,#apl.b1,#spl.b1{background-image:url(@@A:agent_sheet_b1.webp@@)!important}
+#pl.b2,#lpl.b2,#epl.b2,#gpl.b2,#apl.b2,#spl.b2{background-image:url(@@A:agent_sheet_b2.webp@@)!important}
 /* deixa as 3 folhas já decodificadas (sem piscar em branco na primeira troca) */
 body::after{content:"";position:absolute;width:1px;height:1px;left:-9px;top:-9px;opacity:.01;pointer-events:none;
  background:url(@@A:agent_sheet_b1.webp@@) 0 0/1px 1px no-repeat,url(@@A:agent_sheet_b2.webp@@) 0 0/1px 1px no-repeat}
@@ -920,7 +920,7 @@ body.portrait #crt,body.portrait #boot,body.portrait #flashbar,body.portrait #by
 body.portrait #modal{width:941px;height:var(--ph)}
 body.portrait #win{max-width:900px;box-sizing:border-box}
 /* salas: o mundo já é ampliado pela câmera; a moldura da cena vira retrato */
-body.portrait #labWorld,body.portrait #engWorld,body.portrait #logWorld,body.portrait #admWorld{will-change:transform}
+body.portrait #labWorld,body.portrait #engWorld,body.portrait #logWorld,body.portrait #admWorld,body.portrait #safeWorld{will-change:transform}
 /* mapa: minimapa e informações no topo */
 body.portrait #mini{display:block!important;left:16px;top:52px;width:320px;height:182px;border:3px solid #3f9d5a;border-radius:6px;box-shadow:0 0 0 2px #000,0 6px 18px rgba(0,0,0,.7);opacity:.92}
 body.portrait #duelhud{left:16px;top:16px}
@@ -1088,3 +1088,71 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 #plane .slotFrame.p{border-color:#4aa3ff;box-shadow:0 0 14px rgba(70,160,255,.55),inset 0 0 12px rgba(70,160,255,.25)}
 #plane .slotFrame::after{content:"";position:absolute;right:12px;bottom:10px;width:30px;height:12px;background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 8px);opacity:.8}
 #plane .slotFrame.e::after{color:#e8352c}#plane .slotFrame.p::after{color:#4aa3ff}
+
+/* ====== Setor Safe ====== */
+#safeWorld{left:0;top:0;width:1672px;height:941px;transform-origin:0 0;will-change:transform}
+#safeWorld>*{position:absolute}
+#safeImg{left:0;top:0;width:1672px;height:941px;display:block}
+#spl{left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
+#sshadow{left:0;top:0;height:12px;border-radius:50%;background:rgba(0,0,0,.45);z-index:19;pointer-events:none}
+#safePrompt{z-index:30;pointer-events:none;white-space:nowrap;font-size:24px;padding:3px 12px 5px;background:rgba(6,10,12,.92);border:3px solid var(--teal);border-radius:8px;transform:translate(-50%,0);display:none;box-shadow:0 0 14px rgba(0,0,0,.7)}
+#safePrompt b{color:var(--gold);font-weight:normal}
+#safeHelp{left:0;top:868px;width:1672px;text-align:center;z-index:13;pointer-events:none;font-size:26px;color:#cfd8d8;text-shadow:0 0 6px #000,2px 2px 0 #000;transition:opacity 1s}
+#safeHelp span{background:rgba(5,9,10,.78);padding:4px 16px;border:2px solid #34484a;border-radius:6px}
+#sacts{left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
+.sa{position:absolute;pointer-events:none}
+.sa.breath{animation:saB 3.4s ease-in-out infinite}.sa.b2{animation-delay:-1.7s;animation-duration:2.9s}
+@keyframes saB{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.sa.type{animation:saT .5s steps(1) infinite}.sa.type.b2{animation-duration:.62s;animation-delay:-.2s}
+@keyframes saT{0%{transform:translateY(0)}50%{transform:translateY(1px)}}
+.sa.read{animation:saR 6s ease-in-out infinite}
+@keyframes saR{0%,38%{transform:translateY(0)}45%,85%{transform:translateY(1px)}92%{transform:translateY(-1px)}}
+.sa.blob{transform-origin:50% 92%;animation:saBlob 2.4s ease-in-out infinite}
+@keyframes saBlob{0%,100%{transform:scale(1,1)}30%{transform:scale(1.035,1.01)}65%{transform:scale(1.01,1.045)}}
+.sa.hop{transform-origin:50% 95%;animation:saHop 1.9s ease-in-out infinite}.sa.hop.b2{animation-delay:-.8s;animation-duration:2.2s}
+@keyframes saHop{0%,55%,100%{transform:scale(1,1)}68%{transform:scale(1.08,1.02)}80%{transform:scale(1.02,1.1)}}
+.sa.cat{transform-origin:50% 90%;animation:saCat 3s ease-in-out infinite}
+@keyframes saCat{0%,100%{transform:scale(1)}50%{transform:scale(1.025,1.03)}}
+#sfx{left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;contain:layout style}
+#sfx>*{position:absolute}
+#sfx .cl{width:220px;height:220px;margin-left:-110px;background:radial-gradient(ellipse at 50% 6%,rgba(255,200,120,.38),rgba(255,170,80,.08) 45%,transparent 72%);animation:tank 6s ease-in-out infinite}
+#sfx .cl:nth-child(2n){animation:ceil2 9s steps(1) infinite}
+#sfx .gr,#sfx .gd{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,rgba(140,255,140,.95),rgba(60,220,80,.3) 50%,transparent 72%);animation:ledA 2.4s ease-in-out infinite}
+#sfx .gd{width:80px;height:24px;margin:-12px 0 0 -40px;animation:ledA 3.4s ease-in-out infinite}
+#sfx .gr:nth-child(odd){animation-delay:-1.1s}
+#sfx .am{width:110px;height:50px;margin:-25px 0 0 -55px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,80,.55),transparent 70%);animation:tank 3.6s ease-in-out infinite}
+#sfx .mon{background:radial-gradient(ellipse,rgba(90,200,255,.45),rgba(60,150,255,.12) 60%,transparent 80%);animation:scr 2.8s infinite}
+#sfx .mon.m2{animation-delay:.9s}#sfx .mon.m3{animation:scr 3.6s infinite;animation-delay:1.7s}
+#sfx .glass{overflow:hidden;opacity:.9;background:linear-gradient(105deg,transparent 40%,rgba(200,255,255,.12) 47%,rgba(255,255,255,.2) 50%,rgba(200,255,255,.12) 53%,transparent 60%) -400px 0/300% 100% no-repeat;animation:glassS 9s ease-in-out infinite}
+#sfx .glass.g2{animation-delay:-3s}#sfx .glass.g3{animation-delay:-6s}
+@keyframes glassS{0%,70%{background-position:-400px 0}100%{background-position:500px 0}}
+#sfx .blobG{left:960px;top:150px;width:220px;height:140px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,60,.28),transparent 70%);animation:tank 2.4s ease-in-out infinite}
+#sfx .dlamp{left:850px;top:370px;width:150px;height:120px;background:radial-gradient(ellipse at 50% 30%,rgba(255,220,140,.45),transparent 70%);animation:inLamp 5.2s steps(1) infinite}
+#sdust{left:0;top:0;width:1672px;height:941px;image-rendering:pixelated;opacity:.55}
+#safeBubVis{left:842px;top:342px;width:34px;height:34px;z-index:6;background:#e6f6dc;border:3px solid #10180e;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:bubPulse 1.6s ease-in-out infinite}
+#safeBubVis::after{content:"";position:absolute;left:4px;bottom:-9px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #10180e}
+#safeBubVis b{font:18px 'PS2P',monospace;color:#3e9a2a}
+#safeBub{left:836px;top:336px;width:46px;height:50px;z-index:25;cursor:pointer;border-radius:8px}
+#safeWorld:has(#safeBub:hover) #safeBubVis{filter:brightness(1.15) drop-shadow(0 0 6px rgba(140,255,120,.95))}
+/* seguranças da porta de cima */
+#guardMsg{z-index:40;pointer-events:none;transform:translate(-50%,-100%) scale(.6);opacity:0;transition:opacity .18s,transform .22s cubic-bezier(.2,.9,.3,1.3);
+ max-width:340px;padding:8px 14px 10px;background:#f2f0e6;border:3px solid #111;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.4);font:600 21px/1.2 'Chakra Petch',sans-serif;color:#1a1a1a;text-align:center}
+#guardMsg.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+#guardMsg::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid #111}
+#guardMsg b{color:#b01818}
+/* mesa do Setor Safe (b9) */
+#dfx .x9{display:none}#dfx.b9 .x9{display:block}
+#dfx.b9 .beacon,#dfx.b9 .emb,#dfx.b9 .tubesG,#dfx.b9 .bglow,#dfx.b9 .l1,#dfx.b9 .l2{display:none}
+#dfx.b9 .lampG{left:1180px;top:200px;width:440px;height:330px;background:radial-gradient(ellipse at 40% 14%,rgba(255,190,90,.30),rgba(255,160,60,.09) 45%,transparent 70%)}
+#dfx.b9 .lampC{left:1290px;top:232px;width:90px;height:50px}
+#dfx.b9 .scr{left:278px;top:268px;width:76px;height:46px;border-radius:3px;background:radial-gradient(ellipse at 50% 55%,rgba(80,200,255,.2),transparent 70%)}
+#dfx.b9 .l3{left:450px;top:22px;width:200px;height:26px;margin:-13px 0 0 -100px;border-radius:13px;background:radial-gradient(ellipse,rgba(255,215,150,.6),transparent 70%);animation:lampF 7s linear infinite}
+#dfx.b9 .l4{left:1200px;top:22px;width:200px;height:26px;margin:-13px 0 0 -100px;border-radius:13px;background:radial-gradient(ellipse,rgba(255,215,150,.6),transparent 70%);animation:lampF 11s linear infinite}
+#dfx.b9 .led.g1{left:408px;top:186px;width:26px;height:40px;margin:-20px 0 0 -13px;border-radius:40%;background:radial-gradient(ellipse,rgba(140,255,140,.9),transparent 70%);animation:ledA 2.4s ease-in-out infinite}
+#dfx.b9 .led.g2{left:1294px;top:186px;width:26px;height:40px;margin:-20px 0 0 -13px;border-radius:40%;background:radial-gradient(ellipse,rgba(140,255,140,.9),transparent 70%);animation:ledA 2.4s ease-in-out -1.1s infinite}
+#dfx.b9 .led.g3{left:1515px;top:72px;width:80px;height:26px;margin:-13px 0 0 -40px;border-radius:40%;background:radial-gradient(ellipse,rgba(140,255,140,.85),transparent 70%);animation:ledA 3.4s ease-in-out infinite}
+#dfx.b9 .cel{overflow:hidden;background:linear-gradient(105deg,transparent 40%,rgba(200,255,255,.12) 47%,rgba(255,255,255,.2) 50%,rgba(200,255,255,.12) 53%,transparent 60%) -400px 0/300% 100% no-repeat;animation:glassS 9s ease-in-out infinite}
+#dfx.b9 .cel.c1{left:440px;top:72px;width:290px;height:210px}#dfx.b9 .cel.c2{left:920px;top:72px;width:330px;height:210px;animation-delay:-4s}
+#dfx.b9 .bgl{left:1010px;top:140px;width:210px;height:140px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,60,.3),transparent 70%);animation:tank 2.4s ease-in-out infinite}
+#sceneDuel.b9 .deck.de i{background-image:url(@@A:deck_e9.webp@@)}#sceneDuel.b9 .deck.dp i{background-image:url(@@A:deck_p9.webp@@)}
+#sceneDuel.b9 .deck.de{left:238px;top:318px;width:168px;height:162px}#sceneDuel.b9 .deck.de b{left:67px;top:87px}
