@@ -512,7 +512,7 @@ const TSTEPS=[
  {x:1,t:'Antes de duelar de verdade, vou te mostrar como a gente faz aqui no Site-19. É rapidinho.'},
  {x:0,hi:'#pvP',t:'Esses são os seus <b>PONTOS DE VIDA</b>. Você começa com 20. Se chegar a zero, perdeu.'},
  {x:5,hi:'#pvE',t:'E esses são os meus. Seu objetivo é <b>zerar os meus PV</b>.'},
- {x:1,hi:'#pcBox',t:'<b>PC</b> são os Pontos de Contenção: a energia para usar SCPs. Começa em 2 e sobe 1 por turno, até 5.'},
+ {x:1,hi:'#pcBox',t:'<b>PC</b> são os Pontos de Contenção: a energia para usar SCPs. Começa em 2 e sobe 1 por turno, até 10.'},
  {x:3,hi:'#handL',t:'Essa é a sua mão. O <b>número azul</b> no canto é o custo em PC. Passe o mouse numa carta para ler o que ela faz.'},
  {x:5,wait:'play',def:'127',slot:1,t:'Vamos lá: clique no <b>SCP-127</b> (custa 2) e depois no <b>espaço destacado</b>.'},
  {x:1,hi:()=>pUnit(1),t:'Carta recém-jogada fica com <b>Zz</b>: ela só ataca a partir do próximo turno.'},
