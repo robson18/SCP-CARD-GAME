@@ -25,7 +25,7 @@ function initTrees(){
  for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);treesOK=true}
-function drawTrees(t){if(!treesOK)return;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function drawTrees(t){if(!treesOK)return;gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 
 /* --- água: cachoeira, ondas e brilhos --- */
 const RA={x:1245,y:630,w:240,h:240},RB={x:640,y:820,w:370,h:121};
@@ -51,7 +51,6 @@ function drawWater(t){
  x.fillStyle=`rgba(240,250,255,${.45+.25*Math.sin(t*6)})`;for(let i=0;i<8;i++)x.fillRect(130+i*7+Math.sin(t*5+i)*2,184+Math.sin(t*4+i*2)*2,4,3);
  for(const s of sparks[0]){const a=Math.sin(t*s.s+s.p);if(a>.55){x.fillStyle=`rgba(225,245,255,${(a-.5)*1.6})`;x.fillRect(s.x,s.y,3,2)}}
  x.globalCompositeOperation='destination-in';x.drawImage(IM.water,RA.x,RA.y,RA.w,RA.h,0,0,RA.w,RA.h);
- const fc=document.createElement('canvas');
  // cachoeira usa máscara própria (inclui faixa estreita)
  x.globalCompositeOperation='source-over';
  const out=$c('fxWater').getContext('2d');out.clearRect(RA.x,RA.y,RA.w,RA.h);out.drawImage(wA,RA.x,RA.y);
@@ -80,12 +79,12 @@ function initClouds(){cbuf=document.createElement('canvas');cbuf.width=CW;cbuf.h
  cy=()=>{const r=Math.random();return r<.35?-14+Math.random()*90:r<.7?330+Math.random()*110:Math.random()*(CH-30)};
  const g=m.createRadialGradient(CW/2,CH*.52,CH*.30,CW/2,CH*.52,CW*.62);g.addColorStop(0,'rgba(0,0,0,.20)');g.addColorStop(.55,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,.9)');
  m.fillStyle=g;m.fillRect(0,0,CW,CH);
- for(let i=0;i<15;i++){const sp=cloudSprite(101+i*977);clouds.push({c:sp,x:Math.random()*(CW+240)-120,y:cy(),v:4.5+Math.random()*5.5,ph:Math.random()*6.28})}}
+ for(let i=0;i<15;i++){const sp=cloudSprite(101+i*977),sh=document.createElement('canvas');sh.width=sp.width;sh.height=sp.height;{const q=sh.getContext('2d');q.drawImage(sp,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#000';q.fillRect(0,0,sh.width,sh.height)}clouds.push({c:sp,s:sh,x:Math.random()*(CW+240)-120,y:cy(),v:4.5+Math.random()*5.5,ph:Math.random()*6.28})}}
 function drawClouds(t,dt){
  const c=$c('fxCloud'),x=c.getContext('2d'),b=cbuf.getContext('2d');x.clearRect(0,0,CW,CH);b.clearRect(0,0,CW,CH);
  for(const k of clouds){k.x+=k.v*dt;if(k.x>CW+10){k.x=-k.c.width-10;k.y=cy()}}
  // sombras no chão
- x.globalAlpha=.16;for(const k of clouds){x.filter='brightness(0)';x.drawImage(k.c,Math.round(k.x+14),Math.round(k.y+22+2*Math.sin(t*.3+k.ph)))}x.filter='none';x.globalAlpha=1;
+ x.globalAlpha=.16;for(const k of clouds)x.drawImage(k.s,Math.round(k.x+14),Math.round(k.y+22+2*Math.sin(t*.3+k.ph)));x.globalAlpha=1;
  x.globalCompositeOperation='destination-in';x.drawImage(cmask,0,0);x.globalCompositeOperation='source-over';
  // nuvens
  for(const k of clouds)b.drawImage(k.c,Math.round(k.x),Math.round(k.y+2*Math.sin(t*.3+k.ph)));
@@ -93,9 +92,10 @@ function drawClouds(t,dt){
  x.globalAlpha=.7;x.drawImage(cbuf,0,0);x.globalAlpha=1;
  for(const r of[[0,0,236,52],[500,424,336,46]])x.clearRect(...r)} // não cobre o HUD
 
-let started=false,last=0;
+let started=false,last=0,fr=0;
 function loop(ms){requestAnimationFrame(loop);if(scene!=='map')return;if(ms-last<33)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;const t=ms/1000;
- try{drawTrees(t);if(sparks)drawWater(t);drawClouds(t,dt)}catch(e){}}
+ // o balanço das árvores é lento: redesenha a cada 2 quadros (metade do custo, mesma nitidez)
+ try{if((fr=(fr+1)%2)===0)drawTrees(t);if(sparks)drawWater(t);drawClouds(t,dt)}catch(e){}}
 function start(){if(started)return;started=true;
  initClouds();
  const go2=()=>{initTrees();pickSparks()};

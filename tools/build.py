@@ -29,15 +29,14 @@ sub(" route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini()
 sub('<img id="map" alt="" src="@@A:asset05.png@@">','<img id="map" alt="" src="@@A:map_base.webp@@">\n  <canvas id="fxTrees" width="1672" height="941"></canvas><canvas id="fxWater" width="1672" height="941"></canvas><canvas id="fxCloud" width="418" height="235"></canvas>')
 sub("mx=mc.getContext('2d'),mapImg=$('#map');","mx=mc.getContext('2d'),mapImg=new Image();mapImg.src='@@A:minimap.webp@@';")
 sub("const P={e:null,s:0,at:'PLAZA',face:'down',moving:false,","const P={e:null,s:0,at:'PLAZA',face:'down',free:false,moving:false,")
-sub("const WALK=190,RUN=330;","""const WALK=190,RUN=330,LANE=15;
+sub("const WALK=190,RUN=330;","""const WALK=190,RUN=330,LANE=17;
 const PTS=[];edges.forEach(e=>{for(let s=0;s<=e.len;s+=5){const q=posOn(e,s);PTS.push([q.x,q.y,e,s])}});
 function nearEdge(x,y){let b=1e9;for(const p of PTS){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<b)b=d}return Math.sqrt(b)}
 function snapToGraph(){let b=1e9,q=null;for(const p of PTS){const d=(p[0]-P.x)**2+(p[1]-P.y)**2;if(d<b){b=d;q=p}}
  P.e=q[2];P.s=q[3];P.at=null;P.free=false;P.x=q[0];P.y=q[1]}
-function freeStep(ix,iy,sp,dt){P.free=true;P.at=null;const m=Math.hypot(ix,iy)||1,nx=P.x+ix/m*sp*dt,ny=P.y+iy/m*sp*dt;let mv=false;
- const ok=(x,y)=>nearEdge(x,y)<=LANE||Math.hypot(x-805,(y-505)*1.3)<72;
- if(ok(nx,P.y)){P.x=nx;mv=true}
- if(ok(P.x,ny)){P.y=ny;mv=true}
+function freeStep(ix,iy,sp,dt){P.free=true;P.at=null;const m=Math.hypot(ix,iy)||1;let mv=false;
+ const okA=(x,y)=>nearEdge(x,y)<=LANE||Math.hypot(x-805,(y-505)*1.3)<72,inside=okA(P.x,P.y),ok=(x,y)=>okA(x,y)||!inside;
+ mv=slideMove(P,ix/m,iy/m,sp*dt,ok);
  if(!mv){let b=1e9,q=null;for(const p of PTS){const d=(p[0]-P.x)**2+(p[1]-P.y)**2;if(d<b){b=d;q=p}}
   const tt=tang(q[2],q[3],1),dd=(tt[0]*ix+tt[1]*iy)/m;if(Math.abs(dd)>.2){const sg=dd>0?1:-1,st=sp*dt*Math.max(.6,Math.abs(dd)),x2=P.x+tt[0]*sg*st,y2=P.y+tt[1]*sg*st;if(ok(x2,y2)){P.x=x2;P.y=y2;mv=true}}}
  P.moving=mv;P.face=Math.abs(ix)>Math.abs(iy)*1.15?(ix>0?'right':'left'):(iy>0?'down':'up')}""")

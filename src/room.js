@@ -25,6 +25,16 @@ function blinkClass(face,t){if(face==='up')return'';
  if(!BLINK.seq)return'';const i=Math.floor((t-BLINK.seq.t0)/45);if(i>=BLINK.seq.steps.length){BLINK.seq=null;return''}
  const v=BLINK.seq.steps[i];return v?'b'+v:''}
 function setBlink(el,face,t){const c=blinkClass(face,t);if(el._bl!==c){el.classList.remove('b1','b2');if(c)el.classList.add(c);el._bl=c}}
+/* movimento com deslize: tenta o passo inteiro; se bater, desliza pela parede (um eixo de cada vez) e,
+   se ainda travar numa quina, tenta direções girando até 75° para os dois lados (contorna quinas e entra em corredores) */
+function slideMove(P,ux,uy,sp,ok){
+ if(ok(P.x+ux*sp,P.y+uy*sp)){P.x+=ux*sp;P.y+=uy*sp;return true}
+ const ax=Math.abs(ux)>.05&&ok(P.x+ux*sp,P.y),ay=Math.abs(uy)>.05&&ok(P.x,P.y+uy*sp);
+ if(ax&&(!ay||Math.abs(ux)>=Math.abs(uy))){P.x+=ux*sp;return true}
+ if(ay){P.y+=uy*sp;return true}
+ for(const a of[.26,.52,.79,1.05,1.31])for(const sg of[1,-1]){const c=Math.cos(a),s=Math.sin(a)*sg,vx=ux*c-uy*s,vy=ux*s+uy*c,st=sp*Math.max(.55,c);
+  if(ok(P.x+vx*st,P.y+vy*st)){P.x+=vx*st;P.y+=vy*st;return true}}
+ return false}
 /* ====================== SALAS COM MOVIMENTO LIVRE (fábrica) ====================== */
 let CUR_NPC='pes';
 const NPCS={
@@ -49,9 +59,8 @@ function step(dt){
  if(L.anim){L.moving=false;sprAdvance(L,0,false);return}
  const ix=K.right-K.left,iy=K.down-K.up;
  if(!ix&&!iy){L.moving=false;sprAdvance(L,0,false);return}
- const m=Math.hypot(ix,iy),sp=(L.shift?c.run:c.walk)*dt,dx=ix/m*sp,dy=iy/m*sp,ox=L.x,oy=L.y;
- if(free(L.x+dx,L.y))L.x+=dx;
- if(free(L.x,L.y+dy))L.y+=dy;
+ const m=Math.hypot(ix,iy),sp=(L.shift?c.run:c.walk)*dt,ox=L.x,oy=L.y;
+ slideMove(L,ix/m,iy/m,sp,(x,y)=>free(x,y)||!free(L.x,L.y));
  L.moving=Math.abs(L.x-ox)+Math.abs(L.y-oy)>.05;sprAdvance(L,Math.hypot(L.x-ox,L.y-oy),L.moving,L.shift,c.walk,c.run);
  L.face=Math.abs(ix)>=Math.abs(iy)&&ix?(ix>0?'right':'left'):(iy>0?'down':'up');
  if(L.y>c.exitY&&!leaving)exit()}

@@ -1,6 +1,10 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.34.1',d:'08/11/2026',t:'Movimento sem travar',i:[
+  'O mapa do Site-19 rodava a uns 15 quadros por segundo por causa da sombra das nuvens; agora roda liso (cerca de 4× mais rápido), sem mudar o visual.',
+  'O agente não engancha mais em quinas de móveis, paredes e cantos de corredor: quando bate, desliza pela borda e contorna a quina sozinho, em todas as salas e no mapa.',
+  'No mapa, as ruas ficaram um pouco mais largas para andar livremente.']},
  {v:'0.34',d:'08/11/2026',t:'Setor Safe',i:[
   'Novo setor no mapa: o Setor Safe, com as celas do SCP-131, SCP-999, SCP-030 e SCP-529, cientistas trabalhando e seguranças.',
   'O Dr. Vieira, chefe do setor, conversa com você e desafia para um duelo com um baralho cheio de cartas Safe (curam, protegem e seguram as colunas).',
