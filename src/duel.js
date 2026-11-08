@@ -220,7 +220,7 @@ function impact(x,y){const c=document.createElement('canvas');c.width=160;c.heig
   let any=false;for(const p of P){if(t>p.l)continue;any=true;g.globalAlpha=1-t/p.l;g.fillStyle=t<p.l*.4?'#fff':'#ffb84a';g.fillRect(Math.round(p.x+p.vx*t),Math.round(p.y+p.vy*t),3,3)}
   if(any||t<.2)requestAnimationFrame(f);else c.remove()})(t0)}
 function shake(){window.Mobile&&Mobile.buzz(25);const s=$('#sceneDuel');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
-async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').innerHTML=t+(sub?`<small>${sub}</small>`:'');b.style.display='block';await sleep(ms||900);b.style.display='none'}
+async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').innerHTML=t+(sub?`<small>${sub}</small>`:'');b.classList.remove('out');b.style.display='block';await sleep((ms||900)-170);b.classList.add('out');await sleep(170);b.style.display='none';b.classList.remove('out')}
 
 /* ---------- inspeção ---------- */
 function preview(c){const p=$('#prev'),pi=$('#prevInfo');if(!c){p.classList.remove('on');pi.classList.remove('on');return}
@@ -248,7 +248,7 @@ let PREV=new Map(),FIRST=true;
 function render(){const V=D.view;if(!V)return;
  // memória curta: a carta some da mão um evento antes de aparecer na mesa, então guarda a última posição por 2 s
  const now=performance.now();for(const[k,v]of PREV)if(now-v.at>2000)PREV.delete(k);
- document.querySelectorAll('#fldE .dcard,#fldP .dcard,#handL .dcard').forEach(e=>{if(e.dataset.uid&&!e.classList.contains('die')){const r=e.getBoundingClientRect(),w=parseFloat(e.style.getPropertyValue('--w'));PREV.set(e.dataset.uid,{rl:r.left,rt:r.top,rw:r.width,l:parseFloat(e.style.left),t:parseFloat(e.style.top),w,at:now})}});
+ document.querySelectorAll('#fldE .dcard,#fldP .dcard,#handL .dcard').forEach(e=>{if(e.dataset.uid&&!e.classList.contains('die')&&!e.dataset.noprev){const r=e.getBoundingClientRect(),w=parseFloat(e.style.getPropertyValue('--w'));PREV.set(e.dataset.uid,{rl:r.left,rt:r.top,rw:r.width,l:parseFloat(e.style.left),t:parseFloat(e.style.top),w,at:now})}});
  ['#fldE','#fldP','#handL'].forEach(s=>$(s).innerHTML='');
  for(const side of['e','p'])V.sides[side].field.forEach((u,i)=>{if(!u)return;const w=CW[side],el=cardEl(u,w,u.sick&&side==='p'?'sick':'');const[l,t]=slotPos(side,i,w);el.style.left=l+'px';el.style.top=t+'px';
   if(side==='p'&&live()&&!u.sick&&!E.isBlocked(S,E.findUnit(S,u.uid)?.unit||u))el.classList.add('can');
@@ -257,6 +257,7 @@ function render(){const V=D.view;if(!V)return;
   el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el);glide(el,u.uid,l,t,w,side==='e'?(LAND?'flipE':'inE'):'inP')});
  const HD=HAND(),hand=V.sides.p.hand,n=hand.length,step=n>1?Math.min(HD.cw+22,(HD.w-HD.cw-40)/(n-1)):0,total=(n-1)*step+HD.cw,x0=HD.x+(HD.w-total)/2,pcNow=V.sides.p.pc;
  hand.forEach((c,i)=>{const el=cardEl(c,HD.cw,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top=HD.y+'px';
+  {const t=i-(n-1)/2,R=window.PORTRAIT?1.6:Math.min(3.4,16/Math.max(1,n));el.style.setProperty('--rot',(t*R).toFixed(2)+'deg');el.style.setProperty('--ay',(Math.abs(t)*Math.abs(t)*(window.PORTRAIT?1.5:3.2)).toFixed(1)+'px');el.style.setProperty('--i',i)}
   const ok=live()&&(d.special||pcNow>=d.cost&&V.sides.p.field.some(x=>!x));if(!ok)el.classList.add('nope');if(d.special)el.classList.add('gold');if(!d.special&&pcNow<d.cost)el.querySelector('.cost').classList.add('lo');
   if(D.sel===c.uid)el.classList.add('selc');
   el.addEventListener('mouseenter',()=>{preview(c);setGhost(d.risk)});el.addEventListener('mouseleave',()=>{preview(null);setGhost(0)});
@@ -319,7 +320,7 @@ async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();con
  await playEvents(r.events,TG);if(TG!==G)return;
  if(!S.winner&&S.active==='e')await runAI(TG);
  if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);scryAsk();return true}
-async function runAI(TG){PES.think();while(!S.winner&&S.active==='e'&&TG===G){await sleep(260);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
+async function runAI(TG){PES.think();while(!S.winner&&S.active==='e'&&TG===G){await sleep(210);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
 function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(window.PORTRAIT?700:1500,window.PORTRAIT?+getComputedStyle(document.documentElement).getPropertyValue('--by').replace('px','')||1200:500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
 function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
 
@@ -409,7 +410,7 @@ async function playEvents(evs,T){
   const setView=()=>{D.view=ev.snap;render()};
   switch(ev.type){
   case 'MATCH_STARTED':setView();break;
-  case 'TURN_STARTED':setView();await banner(ev.side==='p'?'SEU TURNO':'TURNO INIMIGO',`PC máx. ${ev.pcMax}`,820);break;
+  case 'TURN_STARTED':setView();await banner(ev.side==='p'?'SEU TURNO':'TURNO INIMIGO',`PC máx. ${ev.pcMax}`,720);break;
   case 'CARD_DRAWN':if(!me)PES.draw();setView();tone(520,.05,'triangle',.05);await sleep(me?260:140);break;
   case 'DRAW_BLOCKED':setView();pop(me?836:836,me?720:300,'MÃO CHEIA','#ffb14a',50);await sleep(450);break;
   case 'DRAW_EMPTY':setView();pop(CX(),me?700:300,'BARALHO VAZIO','#ffb14a',50);await sleep(500);break;
@@ -589,5 +590,5 @@ function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
  if(e.key==='Escape'){if(D.mode||D.sel){clearMode();return}pause();return}
  if(k==='enter'||k===' '){e.preventDefault();if(T&&!T.step.wait&&!D.busy){tutNext();return}if(D.mode==='pest'){pestConfirm();return}endTurn();return}
  if(k==='q')emergency()}
-return{enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render,anim001,PES})}
+return{setPrev(uid,r){PREV.set(String(uid),{rl:r.left,rt:r.top,rw:r.width,at:performance.now()})},enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render,anim001,PES})}
 })();

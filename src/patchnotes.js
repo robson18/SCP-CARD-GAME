@@ -1,6 +1,14 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.31',d:'08/11/2026',t:'Administração nova e duelo mais fluido',i:[
+  'A mesa da Administração ganhou a arte nova: escritório com o estandarte do setor, janela para a sala dos funcionários, mapa-múndi no monitor, globo, luminária e arquivos.',
+  'A Rebeca agora fica sentada do outro lado da mesa com as cartas em leque, animada como a pesquisadora e o engenheiro: respira, pisca, olha o tabuleiro, puxa a carta e reage ao duelo.',
+  'Mesa viva na Administração: fumaça no café, arandelas e luminária que tremulam, poeira na luz, pontos piscando no mapa, telas acesas na sala ao lado e um brilho no globo.',
+  'Sua mão agora fica em leque e as cartas flutuam de leve; a carta sob o mouse sobe, inclina na direção do cursor e as vizinhas abrem espaço.',
+  'No computador, dá para arrastar a carta até a mesa: ela segue o mouse com inércia, inclina com o movimento e, ao soltar, desliza dali até o espaço.',
+  'As cartas pousam na mesa com um leve amassado e um anel de impacto; as cartas da mesa sobem um pouco ao passar o mouse.',
+  'Faixas de turno com entrada e saída, botões que afundam ao clicar e menos espera entre as jogadas do oponente.']},
  {v:'0.30',d:'07/11/2026',t:'Engenharia com a arte nova',i:[
   'A mesa da Engenharia agora usa a arte nova: oficina com a placa SETOR DE ENGENHARIA, galpão com o robô na janela, ferramentas na parede, luminária, capacete, maleta e multímetro.',
   'O engenheiro foi recortado da arte nova e agora segura as cartas em leque, como a pesquisadora.',
