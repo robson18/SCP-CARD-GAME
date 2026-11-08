@@ -1015,7 +1015,7 @@ body:not(.portrait) #sceneDuel.b6 #btnEnd{left:1492px;top:852px;width:166px;heig
 body:not(.portrait) #sceneDuel.b6 #btnEnd::before{content:'ENCERRAR TURNO';font:14px/1.4 'PS2P',monospace;color:#ffe6a8;padding:0 8px}
 body:not(.portrait) #sceneDuel.b6 .hot:hover{filter:brightness(1.2)}
 body:not(.portrait) #sceneDuel.b6 .hot .why{bottom:2px;font-size:20px}
-body:not(.portrait) #sceneDuel.b6 #prev{left:1318px;top:120px}
+body:not(.portrait) #sceneDuel.b6 #prev{left:1330px;top:24px}body:not(.portrait) #sceneDuel.b6 #prevInfo{top:428px}
 body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important}
 /* baralhos: a pilha baixa conforme as cartas saem */
 .deck{position:absolute;display:none;overflow:hidden;pointer-events:none;z-index:2}
@@ -1094,8 +1094,8 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 #sceneDuel.rnd .pwl,#sceneDuel.rnd .gems{display:block}
 .pwl{left:128px;width:80px;height:40px;background:linear-gradient(#1c1416,#100a0b);font:italic 600 21px/40px 'Chakra Petch',sans-serif;color:#e8d6be;text-align:center;letter-spacing:1px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
 .pwl.e{top:61px}.pwl.p{top:868px}
-.gems{left:276px;height:20px;display:none}#gemE{top:28px}#gemP{top:834px}
-.gems i{display:inline-block;width:15px;height:15px;margin-right:9px;transform:rotate(45deg);border:3px solid #6a5a4c;background:#1a1214;box-shadow:0 0 0 2px #000;transition:background .3s,box-shadow .3s}
+.gems{left:340px;height:24px;display:none;padding:7px 2px 7px 12px;background:rgba(10,6,8,.85);border:2px solid #6a5a4c;border-radius:16px;box-shadow:0 0 0 2px #000}#gemE{top:60px}#gemP{top:818px}
+.gems i{display:inline-block;width:18px;height:18px;margin-right:12px;transform:rotate(45deg);border:3px solid #6a5a4c;background:#1a1214;box-shadow:0 0 0 2px #000;transition:background .3s,box-shadow .3s}
 .gems i.on{background:radial-gradient(circle at 35% 35%,#fff3c2,#f2b13a 45%,#a85a10);border-color:#ffe08a;box-shadow:0 0 0 2px #000,0 0 14px rgba(255,200,80,.9)}
 .gems.gwin i.on{animation:gemW .7s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes gemW{0%{transform:rotate(45deg) scale(2.2);filter:brightness(2.5)}100%{transform:rotate(45deg) scale(1)}}
@@ -1127,3 +1127,8 @@ body.portrait #gemE{left:200px;top:calc(var(--oy) + 26px)}body.portrait #gemP{le
 #mullBox .dcard.mk{filter:grayscale(.8) brightness(.55);transform:translateY(8px) rotate(-3deg)}
 #mullBox .dcard.mk::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 90px sans-serif;color:#ff5a56;text-shadow:0 0 12px #000;border:none;box-shadow:none;animation:none}
 body.portrait #mullBox .scr{max-width:900px}body.portrait #mullBox .dcard{--w:160px!important}
+
+/* duelo mais limpo no modo rodadas */
+body.portrait #sceneDuel.rnd #pkE,body.portrait #sceneDuel.rnd #pkP{display:none!important}
+#sceneDuel.rnd .rr{opacity:.85}
+#sceneDuel.rnd #handL .dcard.hd.nope{filter:saturate(.6)}

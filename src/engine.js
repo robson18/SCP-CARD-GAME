@@ -8,33 +8,33 @@
 const RULES={SLOTS:5,HAND_MAX:7,START_HAND:5,HP:20,PC_START:2,PC_CAP:5,RR_MAX:10,RR_AFTER_BREACH:5,DECK_SIZE:20,
  EM_COST:2,EM_RR:2,POCKET_TURNS:2,POISON_CAP:5,MICRO_CAP:3,FATIGUE_GRACE:3,OVERTIME_TURN:12,SCP001_CHANCE:0.01,SECOND_EXTRA_CARDS:1,SECOND_FIRST_PC:0,SECOND_HP:2,FIRST_FIRST_PC:-1,BREACH_GENERIC_PC:2,HUNT_DAMAGE:2,TOKEN_CAP:2,TOKEN_KEEP_FREE:1};
 /* modo RODADAS (estilo Gwent): melhor de 3; vence a rodada quem tiver mais poder (soma do Ataque) quando os dois passarem */
-const RROUND={HAND:10,DRAWS:[0,2,1],HAND_MAX:10,PC:[14,8,6],WINS:2,MULLIGAN:2,MULLIGAN_SCRY:4,SECOND_EXTRA:0,FIRST_PC:1};
+const RROUND={HAND:10,DRAWS:[0,2,1],HAND_MAX:10,PC:[14,8,6],WINS:2,MULLIGAN:2,MULLIGAN_SCRY:4,SECOND_EXTRA:-1,FIRST_PC:0};
 
 /* ---------- definições de cartas (orientado a dados) ---------- */
 const DEFS={
  '127':{id:'127',name:'SCP-127',nick:'A Arma Viva',cls:'safe',cost:2,atk:3,hp:4,risk:0,
   kw:[{k:'cura',n:2}]},
- '007':{id:'007',name:'SCP-007',nick:'O Planeta Abdominal',cls:'euclid',cost:3,atk:3,hp:7,risk:1,
-  kw:[{k:'drenar',n:3}]},
+ '007':{id:'007',name:'SCP-007',nick:'O Planeta Abdominal',cls:'euclid',cost:3,atk:3,hp:6,risk:1,
+  kw:[{k:'drenar',n:2}]},
  '106':{id:'106',name:'SCP-106',nick:'O Velho',cls:'keter',cost:4,atk:3,hp:8,risk:3,
   kw:[{k:'entra_banir',n:2},{k:'execucao',n:2}],
   breach:{id:'hunt',dmg:2,name:'Caçada Descontrolada',text:'Se escolhido numa ruptura: 2 de dano direto ao controlador e não ataca no próximo turno.'}},
  '074':{id:'074',name:'SCP-074',nick:'O Tatuzinho Quântico',cls:'euclid',cost:2,atk:3,hp:4,risk:1,
   kw:[{k:'enfraquecer',n:2}]},
- '043':{id:'043',name:'SCP-043',nick:'O Álbum Branco',cls:'safe',cost:3,atk:4,hp:4,risk:0,
+ '043':{id:'043',name:'SCP-043',nick:'O Álbum Branco',cls:'safe',cost:3,atk:4,hp:5,risk:0,
   kw:[{k:'reforco',n:2}]},
  '049':{id:'049',name:'SCP-049',nick:'O Médico da Peste',cls:'euclid',cost:3,atk:4,hp:6,risk:2,
   kw:[{k:'veneno',n:3}]},
- '682':{id:'682',name:'SCP-682',nick:'O Lagarto Imortal',cls:'euclid',cost:5,atk:5,hp:10,risk:4,
-  kw:[{k:'drenar',n:2}],
+ '682':{id:'682',name:'SCP-682',nick:'O Lagarto Imortal',cls:'euclid',cost:5,atk:5,hp:11,risk:4,
+  kw:[{k:'drenar',n:3}],
   breach:{id:'rampage',name:'Fúria Reptiliana',dmg:3,text:'Se escolhido numa ruptura: 3 de dano direto ao controlador e não ataca no próximo turno.'}},
  '3008':{id:'3008',name:'SCP-3008',nick:'A Loja Infinita',cls:'euclid',cost:4,atk:3,hp:10,risk:2,
-  kw:[{k:'enfraquecer',n:2}]},
+  kw:[{k:'enfraquecer',n:3}]},
  '096':{id:'096',name:'SCP-096',nick:'O Homem Tímido',cls:'euclid',cost:5,atk:6,hp:9,risk:2,
   kw:[{k:'drenar',n:2}]},
  '001':{id:'001',name:'SCP-001',nick:'O Primeiro',cls:'unique',special:true,cost:0,atk:0,hp:0,risk:0,
   kw:[{k:'fim'}]},
- '158':{id:'158',name:'SCP-158',nick:'O Extrator de Almas',cls:'euclid',cost:2,atk:2,hp:5,risk:1,
+ '158':{id:'158',name:'SCP-158',nick:'O Extrator de Almas',cls:'euclid',cost:2,atk:2,hp:6,risk:1,
   kw:[{k:'silenciar'}]},
  '088':{id:'088',name:'SCP-088',nick:'O Rei Reptiliano',cls:'safe',cost:4,atk:4,hp:7,risk:1,
   kw:[{k:'regeneracao',n:2}]},
@@ -42,13 +42,13 @@ const DEFS={
   kw:[{k:'protecao',n:1},{k:'regeneracao',n:1}]},
  '119':{id:'119',name:'SCP-119',nick:'O Micro-ondas Temporal',cls:'euclid',cost:3,atk:2,hp:6,risk:1,
   kw:[{k:'enfraquecer',n:3}]},
- '075':{id:'075',name:'SCP-075',nick:'O Caracol Corrosivo',cls:'euclid',cost:4,atk:4,hp:7,risk:1,
+ '075':{id:'075',name:'SCP-075',nick:'O Caracol Corrosivo',cls:'euclid',cost:4,atk:4,hp:6,risk:1,
   kw:[{k:'veneno',n:2}]},
  '072':{id:'072',name:'SCP-072',nick:'Pé de Cama',cls:'euclid',cost:3,atk:4,hp:6,risk:1,
   kw:[{k:'silenciar'}]},
  '082':{id:'082',name:'SCP-082',nick:'Fernand, o Canibal',cls:'euclid',cost:5,atk:4,hp:10,risk:1,
   kw:[{k:'drenar',n:2}]},
- '054':{id:'054',name:'SCP-054',nick:'A Ninfa de Água',cls:'safe',cost:3,atk:3,hp:6,risk:0,
+ '054':{id:'054',name:'SCP-054',nick:'A Ninfa de Água',cls:'safe',cost:3,atk:3,hp:7,risk:0,
   kw:[{k:'protecao',n:1}]},
  '060':{id:'060',name:'SCP-060',nick:'O Incêndio Vivo',cls:'keter',cost:5,atk:4,hp:7,risk:2,
   kw:[{k:'incendiar',n:1},{k:'furia_x',n:2}],
@@ -145,20 +145,20 @@ Object.assign(KW,KWNEW);
 for(const k in DEFS)for(const e of DEFS[k].kw||[]){if(!KW[e.k])throw new Error('palavra-chave desconhecida '+e.k+' em '+k);if(KWNEW[e.k]&&e.k!=='silenciar'&&!(Number.isInteger(e.n)&&e.n>=0))throw new Error('X inválido '+e.k+' em '+k)}
 // texto da carta: nome da habilidade (sem número) + resumo com os valores reais desta carta
 const KWD={
- regeneracao:['Regeneração',n=>`No fim do seu turno, recupera ${n} de Vida.`],
+ regeneracao:['Regeneração',n=>`No fim de cada turno seu, recupera ${n} de Vida; com a Vida cheia, ganha +1.`],
  protecao:['Proteção',n=>`Recebe ${n} de dano a menos de cada ataque ou efeito.`],
- cura:['Cura',n=>`Ao entrar, recupera ${n} de Vida do aliado mais ferido.`],
- reforco:['Reforço',n=>`Ao entrar, o aliado mais forte ganha +${n} de Vida (e de Vida máxima).`],
- veneno:['Veneno',n=>`Ao ferir um inimigo num choque, aplica ${n} de Veneno: ele perde 1 de Vida por Veneno a cada turno dele.`],
+ cura:['Cura',n=>`Ao entrar, recupera ${n} de Vida do aliado mais ferido; se ninguém estiver ferido, ganha +1 de Vida.`],
+ reforco:['Reforço',n=>`Ao entrar, o aliado mais forte (ou ela mesma, se estiver sozinha) ganha +${n} de Vida.`],
+ veneno:['Veneno',n=>`Ao entrar, envenena o inimigo à frente (ou o mais forte): ele perde 1 de Vida agora e a cada turno, ${n} vezes.`],
  enfraquecer:['Enfraquecer',n=>`Ao entrar, um inimigo perde ${n} de Vida máxima.`],
- drenar:['Drenar',n=>`Ao causar dano num choque, recupera ${n} de Vida.`],
- silenciar:['Silenciar',()=>`Ao entrar, um inimigo perde as habilidades até o seu próximo turno.`],
- furia_x:['Fúria',n=>`Com metade da Vida ou menos, ganha +${n} de Ataque.`],
+ drenar:['Drenar',n=>`Ao entrar, tira ${n} de Vida do inimigo à frente (ou do mais forte) e fica com ela.`],
+ silenciar:['Silenciar',()=>`Ao entrar, um inimigo perde as habilidades até o fim da rodada.`],
+ furia_x:['Fúria',n=>`Com metade da Vida ou menos, ganha +${n} de Ataque nos choques.`],
  devastar:['Devastar',n=>`Num choque, causa ${n} de dano aos inimigos nas colunas ao lado do alvo.`],
  retaliacao:['Retaliação',n=>`Ao sobreviver a um choque, causa ${n} de dano extra ao outro.`],
- execucao:['Execução',n=>`Causa +${n} de dano em inimigos já feridos.`],
+ execucao:['Execução',n=>`Ao entrar, causa ${n} de dano ao inimigo mais ferido (ou ao mais forte).`],
  entra_banir:['Corrosão Dimensional',()=>`Ao entrar, manda um inimigo à frente ou ao lado para o Bolso até o fim da rodada.`],
- incendiar:['Chamas Persistentes',n=>`Num choque, causa ${n} de dano a todas as outras cartas inimigas.`],
+ incendiar:['Chamas Persistentes',n=>`Ao entrar, causa ${n} de dano a todas as cartas inimigas.`],
  fim:['Fim da Contenção',()=>`Você vence o duelo na hora. Só pode ser usada uma vez por Operação.`]};
 const breachDesc=b=>({n:'Ruptura',t:`Numa ruptura de contenção, esta carta foge e sai da mesa.`});
 // texto pronto de cada carta (compatível com a interface: d.ability.name / d.ability.text)
@@ -385,15 +385,16 @@ function playCard(S,side,uid,slot,target,targets){const v=canPlay(S,side,uid,slo
   else if(tk.k==='enfraquecer'){emit(S,'ABILITY',{side,uid:nu.uid,name:nm,target:tg});f.unit.statuses.push({type:'weak',n:tk.n,by:side});emit(S,'STATUS_APPLIED',{side:f.side,uid:tg,status:'weak',n:tk.n})}
   else if(tk.k==='entra_enfraquecer'){emit(S,'ABILITY',{side,uid:nu.uid,name:nm,target:tg});weaken(S,f.unit,tk.n,tk.n,tk.n,'age')}}}
  {const e=kwE(card.def,'cura');if(e){let t=null;for(const x of sd.field)if(x&&x!==nu&&x.hp<x.maxHp&&(!t||x.maxHp-x.hp>t.maxHp-t.hp))t=x;
-  if(t){const h0=t.hp;t.hp=Math.min(t.maxHp,t.hp+e.n);emit(S,'ABILITY',{side,uid:nu.uid,name:'Cura '+e.n,target:t.uid});emit(S,'UNIT_BUFFED',{uid:t.uid,side,hp:t.hp,heal:t.hp-h0,src:nu.uid,reason:'heal'})}}}
- {const e=kwE(card.def,'reforco');if(e){let t=null;for(const x of sd.field)if(x&&x!==nu&&(!t||atkOf(x)*2+x.hp>atkOf(t)*2+t.hp))t=x;
+  if(t){const h0=t.hp;t.hp=Math.min(t.maxHp,t.hp+e.n);emit(S,'ABILITY',{side,uid:nu.uid,name:'Cura '+e.n,target:t.uid});emit(S,'UNIT_BUFFED',{uid:t.uid,side,hp:t.hp,heal:t.hp-h0,src:nu.uid,reason:'heal'})}
+  else if(S.mode==='rounds'){nu.maxHp+=1;nu.hp+=1;emit(S,'ABILITY',{side,uid:nu.uid,name:'Cura '+e.n,target:nu.uid});emit(S,'UNIT_BUFFED',{uid:nu.uid,side,hp:nu.hp,maxHp:nu.maxHp,dMax:1,heal:1,src:nu.uid,reason:'heal'})}}}
+ {const e=kwE(card.def,'reforco');if(e){let t=null;for(const x of sd.field)if(x&&x!==nu&&(!t||atkOf(x)*2+x.hp>atkOf(t)*2+t.hp))t=x;if(!t&&S.mode==='rounds')t=nu;
   if(t){t.maxHp+=e.n;t.hp+=e.n;emit(S,'ABILITY',{side,uid:nu.uid,name:'Reforço '+e.n,target:t.uid});emit(S,'UNIT_BUFFED',{uid:t.uid,side,hp:t.hp,maxHp:t.maxHp,dMax:e.n,heal:e.n,src:nu.uid,reason:'reinforce'})}}}
  if(kwE(card.def,'furia'))setFury(S,nu);
  {const opp=S.sides[other(side)].field[slot];if(opp&&hasAb(opp,'furia'))setFury(S,opp)}
  {const dk=kwE(card.def,'entra_comprar');if(dk){emit(S,'ABILITY',{side,uid:nu.uid,name:KW.entra_comprar.txt(dk),draw:dk.n});for(let q=0;q<dk.n;q++)draw(S,side)}}
  if(pt&&pt.length){const unitIds=pt.slice();for(const id of unitIds){const f=findUnit(S,id);if(f){f.unit.statuses.push({type:'plague',by:side,ticks:1,src:card.uid});emit(S,'STATUS_APPLIED',{side:f.side,uid:id,status:'plague'})}}plagueHit(S,side,unitIds)}
  if(d.risk)addRisk(S,side,d.risk);
- if(S.mode==='rounds'&&!S.winner){if(sd.field.includes(nu)){const opp=S.sides[other(side)].field[slot];if(opp)clash(S,nu,opp)}if(!S.sim&&!S.winner)finishTurnR(S,side)}
+ if(S.mode==='rounds'&&!S.winner){if(sd.field.includes(nu)){const opp=S.sides[other(side)].field[slot];if(opp)clash(S,nu,opp)}if(sd.field.includes(nu))enterR(S,nu);if(!S.sim&&!S.winner)finishTurnR(S,side)}
  return{ok:true}}
 function useProtocol(S,side){const v=canProtocol(S,side);if(!v.ok)return v;const sd=S.sides[side];sd.pc-=RULES.EM_COST;sd.emUsed=true;
  emit(S,'PC_SPENT',{side,amount:RULES.EM_COST,pc:sd.pc});emit(S,'PROTOCOL_USED',{side,id:'emergency'});addRisk(S,side,-RULES.EM_RR);return{ok:true}}
@@ -467,10 +468,9 @@ function startRound(S,starter){S.round++;S.phase='plan';S.lastStarter=starter;
 const canAct=(S,side)=>{const sd=S.sides[side];if(!sd.field.some(x=>!x))return false;return sd.hand.some(c=>!DEFS[c.def].special&&DEFS[c.def].cost<=sd.pc)||sd.hand.some(c=>c.def==='001'&&!S.scp001.used)};
 function beginTurnR(S,side){S.turn++;S.active=side;const sd=S.sides[side];sd.turns++;sd.emUsed=false;
  emit(S,'TURN_STARTED',{side,pcMax:sd.pcMax,round:S.round});
- for(const o of['p','e'])for(const x of S.sides[o].field){if(!x)continue;const n=x.statuses.length;x.statuses=x.statuses.filter(t=>!(t.type==='silence'&&t.round&&t.by===side));if(x.statuses.length!==n&&!silenced(x))emit(S,'STATUS_REMOVED',{side:o,uid:x.uid,status:'silence'})}
  sd.field.forEach(u=>{if(u)u.sick=false});
  tickPocket(S,side);
- for(const u of sd.field.slice()){if(!u)continue;const st=u.statuses.find(x=>x.type==='poison');if(!st)continue;const n=st.n;st.n--;if(st.n<=0)u.statuses=u.statuses.filter(x=>x!==st);damageUnit(S,u,n,'poison')}
+ for(const o of['p','e'])for(const u of S.sides[o].field.slice()){if(!u)continue;const st=u.statuses.find(x=>x.type==='poison');if(!st)continue;st.n--;if(st.n<=0)u.statuses=u.statuses.filter(x=>x!==st);damageUnit(S,u,1,'poison')}
  for(const o of['p','e'])for(const u of S.sides[o].field.slice()){if(!u)continue;const st=u.statuses.find(x=>x.type==='plague'&&x.by===side);if(!st)continue;
   st.ticks--;u.statuses=u.statuses.filter(x=>!(x.type==='plague'&&x.ticks<=0));damageUnit(S,u,unitsOf(S,side).length,'plague')}
  check001(S,side);
@@ -478,19 +478,25 @@ function beginTurnR(S,side){S.turn++;S.active=side;const sd=S.sides[side];sd.tur
  // sem jogada possível: passa sozinho
  if(!canAct(S,side)){pass(S,side,true)}}
 // choque: a carta que entra bate na da frente e leva o golpe de volta, ao mesmo tempo
-function clash(S,u,t){const me=S.sides[u.owner],foe=S.sides[t.owner],i=me.field.indexOf(u),j=foe.field.indexOf(t);
- const ex=hasAb(u,'execucao')&&t.hp<t.maxHp?kwN(u,'execucao',0):0,a=atkOf(u)+ex,b=atkOf(t);
+function clash(S,u,t){const me=S.sides[u.owner],foe=S.sides[t.owner],i=me.field.indexOf(u),j=foe.field.indexOf(t),a=atkOf(u),b=atkOf(t);
  emit(S,'ATTACK',{side:u.owner,slot:i,uid:u.uid,target:t.uid,tslot:j,clash:true});
- if(ex)emit(S,'ABILITY',{side:u.owner,uid:u.uid,name:'Execução '+ex,target:t.uid});
- const h0=t.hp,died=damageUnit(S,t,a,'combat'),dealt=t.lastDmg||0;
- if(died)onKill(S,u,t);else if(hasAb(u,'corrosivo')&&t.hp<h0&&me.field.includes(u))weaken(S,t,0,kwN(u,'corrosivo',2),0,'caustic');
- if(dealt>0)afterHit(S,u,t,died,me,foe);
+ const died=damageUnit(S,t,a,'combat');if(died)onKill(S,u,t);
  if(b>0&&me.field.includes(u)){emit(S,'ATTACK',{side:t.owner,slot:j,uid:t.uid,target:u.uid,tslot:i,clash:true,counter:true,gone:died});
-  const d2=damageUnit(S,u,b,'combat'),dealt2=u.lastDmg||0;if(d2&&foe.field.includes(t))onKill(S,t,u);if(dealt2>0&&foe.field.includes(t))afterHit(S,t,u,d2,foe,me)}
- if(me.field.includes(u)&&hasAb(u,'devastar')){const dv=kwN(u,'devastar',0),adj=[j-1,j+1].map(k=>foe.field[k]).filter(Boolean);if(dv&&adj.length){emit(S,'ABILITY',{side:u.owner,uid:u.uid,name:'Devastar '+dv});for(const x of adj)if(foe.field.includes(x))damageUnit(S,x,dv,'devastate')}}
- if(me.field.includes(u)&&hasAb(u,'incendiar')){const n=kwN(u,'incendiar',1);emit(S,'ABILITY',{side:u.owner,uid:u.uid,name:'Chamas Persistentes '+n});for(const x of foe.field.slice())if(x&&x!==t)damageUnit(S,x,n,'blaze')}}
+  const d2=damageUnit(S,u,b,'combat');if(d2&&foe.field.includes(t))onKill(S,t,u)}}
+/* habilidades no modo rodadas: TODAS acontecem quando a carta entra (depois do choque), para sempre terem efeito */
+const foeFront=(S,u)=>{const f=S.sides[other(u.owner)].field,i=S.sides[u.owner].field.indexOf(u);return f[i]||null};
+const foeStrong=S2=>{let b=null;for(const x of S2)if(x&&(!b||x.hp>b.hp))b=x;return b};
+function enterR(S,u){if(!S.sides[u.owner].field.includes(u)||silenced(u))return;const side=u.owner,foe=S.sides[other(side)].field,mine=S.sides[side].field;
+ const tgt=()=>foeFront(S,u)||foeStrong(foe);
+ const dr=kwE(u.def,'drenar');if(dr){const t=tgt();if(t){emit(S,'ABILITY',{side,uid:u.uid,name:'Drenar '+dr.n,target:t.uid});const h=t.hp;damageUnit(S,t,dr.n,'drain');const got=Math.max(0,h-Math.max(0,t.hp));
+  if(got&&mine.includes(u)){u.maxHp=Math.max(u.maxHp,u.hp+got);const h0=u.hp;u.hp+=got;emit(S,'UNIT_BUFFED',{uid:u.uid,side,hp:u.hp,maxHp:u.maxHp,heal:u.hp-h0,reason:'drain'})}}}
+ const vn=kwE(u.def,'veneno');if(vn){const t=tgt();if(t){emit(S,'ABILITY',{side,uid:u.uid,name:'Veneno '+vn.n,target:t.uid});const st=t.statuses.find(x=>x.type==='poison');const v=Math.min(RULES.POISON_CAP,(st?st.n:0)+vn.n);
+  if(st)st.n=v;else t.statuses.push({type:'poison',n:v});emit(S,'STATUS_APPLIED',{side:t.owner,uid:t.uid,status:'poison',n:v});damageUnit(S,t,1,'poison');const s2=t.statuses.find(x=>x.type==='poison');if(s2){s2.n--;if(s2.n<=0)t.statuses=t.statuses.filter(x=>x!==s2)}}}
+ const ex=kwE(u.def,'execucao');if(ex){let t=null;for(const x of foe)if(x&&x.hp<x.maxHp&&(!t||x.maxHp-x.hp>t.maxHp-t.hp))t=x;t=t||foeStrong(foe);if(t){emit(S,'ABILITY',{side,uid:u.uid,name:'Execução '+ex.n,target:t.uid});damageUnit(S,t,ex.n,'devastate')}}
+ const fi=kwE(u.def,'incendiar');if(fi&&foe.some(Boolean)){emit(S,'ABILITY',{side,uid:u.uid,name:'Chamas Persistentes '+fi.n});for(const x of foe.slice())if(x)damageUnit(S,x,fi.n,'blaze')}}
 function finishTurnR(S,side){if(S.winner)return;const me=S.sides[side];
- me.field.forEach(u=>{const rk=u&&(hasAb(u,'regeneracao')?'regeneracao':hasAb(u,'regenerar')?'regenerar':null);if(rk&&u.hp<u.maxHp){const h0=u.hp;u.hp=Math.min(u.maxHp,u.hp+kwN(u,rk,3));emit(S,'UNIT_BUFFED',{uid:u.uid,side,hp:u.hp,heal:u.hp-h0,reason:'regen'})}});
+ me.field.forEach(u=>{const rk=u&&(hasAb(u,'regeneracao')?'regeneracao':hasAb(u,'regenerar')?'regenerar':null);if(!rk)return;const h0=u.hp,m0=u.maxHp;
+  if(u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+kwN(u,rk,3));else{u.maxHp++;u.hp++}emit(S,'UNIT_BUFFED',{uid:u.uid,side,hp:u.hp,maxHp:u.maxHp,dMax:u.maxHp-m0,heal:u.hp-h0,reason:'regen'})});
  emit(S,'TURN_ENDED',{side});const o=other(side);
  if(me.passed&&S.sides[o].passed){endRound(S);return}
  beginTurn(S,S.sides[o].passed?side:o)}

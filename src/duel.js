@@ -230,14 +230,15 @@ async function banner(t,sub,ms){const b=$('#dBanner');b.querySelector('b').inner
 function preview(c){const p=$('#prev'),pi=$('#prevInfo');if(!c){p.classList.remove('on');pi.classList.remove('on');return}
  p.innerHTML='';p.appendChild(cardEl(c,300));p.classList.add('on');const d=DEF[c.def];
  let h=d.special?`<b>${d.name}</b> · Única · <u>sem custo</u><br><i>Manifestação anômala — não pertence ao seu baralho.</i>`:`<b>${d.name}</b> · ${CLSN[d.cls]} · <u>${d.cost} PC</u><br>Risco de implantação: <i>${d.risk?'+'+d.risk:'0'} RR</i>`;
- if(d.desc)h+=kwGloss(c.def);
+ const RN=S&&S.mode==='rounds';
+ if(RN&&!d.special)h=`${CLSN[d.cls]} · risco <i>${d.risk?'+'+d.risk:'0'} RR</i>`+(d.breachDesc?`<br><b>Ruptura:</b> ${d.breachDesc.t}`:'');else if(d.desc)h+=kwGloss(c.def);
  if(c.def==='T074')h+=`<br>Ficha invocada pelo SCP-074. Some ao ser destruída.`;
  if(c.def==='T088')h+=`<br>Ficha invocada pelo SCP-088. Some ao ser destruída.`;
  if(c.infected)h+=`<br><i>INFECTADA:</i> cópia 1/1 criada por Contagiar (SCP-008). Mantém as habilidades e some ao ser destruída.`;
- if(c.statuses&&c.statuses.some(s=>s.type==='silence'))h+=`<br><i>SILENCIADA:</i> ${c.statuses.some(s=>s.type==='silence'&&!s.round)?'enquanto quem silenciou estiver em campo.':'até o próximo turno de quem silenciou.'}`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='silence'))h+=`<br><i>SILENCIADA:</i> ${c.statuses.some(s=>s.type==='silence'&&!s.round)?'enquanto quem silenciou estiver em campo.':RN?'até o fim da rodada.':'até o próximo turno de quem silenciou.'}`;
  if(c.undyingUsed)h+=`<br><i>Imortal já usado nesta partida.</i>`;
  if(c.copied)h+=`<br><u>Copiando até o fim do turno:</u> ${E.KW[c.copied]?kwMark(E.KW[c.copied].txt(c.copiedE||{n:1})):c.copied}`;
- {const pz=c.statuses&&c.statuses.find(s=>s.type==='poison');if(pz)h+=`<br><i>ENVENENADA (${pz.n}):</i> sofre ${pz.n} de dano no início do turno do dono e perde 1 Veneno.`;const wk=c.statuses&&c.statuses.filter(s=>s.type==='weak').reduce((a,s)=>a+s.n,0);if(wk)h+=`<br><i>ENFRAQUECIDA:</i> −${wk} de Ataque até o próximo turno de quem enfraqueceu.`}
+ {const pz=c.statuses&&c.statuses.find(s=>s.type==='poison');if(pz)h+=RN?`<br><i>ENVENENADA:</i> perde 1 de Vida a cada turno (mais ${pz.n}×).`:`<br><i>ENVENENADA (${pz.n}):</i> sofre ${pz.n} de dano no início do turno do dono e perde 1 Veneno.`;const wk=c.statuses&&c.statuses.filter(s=>s.type==='weak').reduce((a,s)=>a+s.n,0);if(wk)h+=`<br><i>ENFRAQUECIDA:</i> −${wk} de Ataque até o próximo turno de quem enfraqueceu.`}
  if(c.statuses&&c.statuses.some(s=>s.type==='plague'))h+=`<br><i>PESTE:</i> sofre dano de novo no próximo turno do SCP-049.`;
  if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))h+=`<br><i>DESCONTROLADO:</i> não ataca no próximo turno.`;
  if(c.statuses&&c.statuses.some(s=>s.type==='fury'))h+=`<br><i>FÚRIA:</i> o próximo ataque vai no inimigo mais próximo, ignorando a coluna.`;
@@ -304,7 +305,7 @@ function onHand(c){if(!live())return;const d=DEF[c.def];
  if(!S.sides.p.field.some(x=>!x)){pop(CX(),720,'SEM ESPAÇO','#ff8a6a',54);sDeny();return}
  if(D.sel===c.uid){clearMode();return}
  D.mode='play';D.sel=c.uid;D.tgt=null;const after=S.sides.p.rr+d.risk;
- D.hint=(d.risk?`Risco: +${d.risk} RR (${S.sides.p.rr} → ${Math.min(10,after)})${after>=10?'  ⚠ RUPTURA!':''} · `:'')+'Coluna vazia: poder garantido · com inimigo na frente: CHOQUE';sClick();render()}
+ D.hint=after>=10?`⚠ Esta carta leva o seu RR a 10: RUPTURA!`:'';sClick();render()}
 function onSlot(i){if(!live()||D.mode!=='play'||S.sides.p.field[i])return;
  if(T&&T.step.slot!==i){tutDeny();return}const uid=D.sel,c=S.sides.p.hand.find(x=>x.uid===uid);if(!c)return;
  if(E.TARGETED[c.def]){const ts=E.targetsFor(S,'p',c.def,i);if(ts.length){D.mode='target';D.pend={uid,slot:i};D.tgt=ts;D.hint=({'106':'CORROSÃO DIMENSIONAL: escolha o alvo para o Bolso','158':'EXTRAÇÃO DE ESSÊNCIA: escolha quem perde as habilidades','072':'APAGAR DA MEMÓRIA: escolha quem perde as habilidades nesta rodada','119':'ENVELHECIMENTO: escolha quem perde 2 ATQ e 2 VIDA'})[c.def]+' (ESC cancela)';sClick();render();return}}
@@ -448,7 +449,7 @@ async function playEvents(evs,T){
   case 'OVERTIME':{setView();if(!D.otShown){D.otShown=1;await banner('COLAPSO DA CONTENÇÃO','A partida se arrastou: dano crescente a cada turno',1300)}break}
   case 'BONUS_PC':setView();break;
   case 'FATIGUE':setView();pop(CX(),me?700:300,'FADIGA −'+ev.amount,'#ff5a56',58);await sleep(600);break;
-  case 'PC_SPENT':setView();if(me){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
+  case 'PC_SPENT':setView();if(me&&S.mode!=='rounds'){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
   case 'CARD_PLAYED':if(!me&&PES.on()){await PES.playCard(ev.slot);}setView();LAND=0;tone(220,.12,'triangle',.08,330);if(me)PES.react(DEF[ev.def]&&DEF[ev.def].cost>=5?'surpresa':null);await sleep(me?420:260);break;
   case 'RISK_CHANGED':{setView();const r=$(me?'#rrP':'#rrE');r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');const g=ev.delta>0;
    pop(r.offsetLeft+r.offsetWidth+46,r.offsetTop+18,(g?'+':'')+ev.delta+' RR',g?'#ff7a4a':'#6dff8a',44);if(g)tone(240,.1,'square',.06,160);else tone(700,.1,'sine',.07);await sleep(ev.reason==='breach'?500:420);break}

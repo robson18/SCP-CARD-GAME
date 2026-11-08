@@ -1,6 +1,14 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.32.1',d:'08/11/2026',t:'Habilidades sempre ativas e duelo mais limpo',i:[
+  'Todas as habilidades agora acontecem quando a carta entra, mesmo numa coluna vazia. Antes, Veneno, Drenar, Execução e Chamas Persistentes só funcionavam num choque.',
+  'Veneno (SCP-049, 075, 008): envenena o inimigo à frente ou, com a coluna vazia, o mais forte. Ele perde 1 de Vida na hora e a cada turno.',
+  'Drenar: tira Vida do inimigo à frente (ou do mais forte) e a carta fica com ela.',
+  'Execução (SCP-106): dano no inimigo mais ferido. Chamas Persistentes (SCP-060): dano em todos os inimigos.',
+  'Cura e Reforço sem aliados agora fortalecem a própria carta; Regeneração com a Vida cheia dá +1 de Vida; Silenciar dura até o fim da rodada.',
+  'Cartas e baralhos rebalanceados para as habilidades novas.',
+  'Duelo mais limpo: saiu a faixa de dica no topo, saíram os números de PC voando, a explicação ao lado da carta ampliada ficou curta (sem repetir o texto da carta) e os marcadores de rodada ganharam uma moldura própria.']},
  {v:'0.32',d:'08/11/2026',t:'Duelos em rodadas',i:[
   'Os duelos foram refeitos no estilo do Gwent: melhor de 3 rodadas. Ganha a rodada quem tiver mais PODER na mesa quando os dois passarem.',
   'PODER é a soma da Vida (o coração) das suas cartas na mesa. Não existe mais dano direto nem pontos de vida.',
