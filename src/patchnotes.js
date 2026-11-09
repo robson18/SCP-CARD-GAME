@@ -1,11 +1,8 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
- {v:'0.37',d:'09/11/2026',t:'Mesa teste da Pesquisa',i:[
-  'A Pesquisa ganhou uma mesa nova no estilo Hearthstone: mesa reta com duas fileiras, retrato do oponente em cima e o seu embaixo, PV nos corações e o PC em cristais.',
-  'O retrato da pesquisadora muda de expressão com o duelo (pensa, se surpreende, comemora, lamenta).',
-  'Arraste a seta até o retrato do oponente para atacar os PV.',
-  'Mesa viva: luminária, monitor, tanque do espécime, luzes azuis, monitor cardíaco e fumaça no café.']},
+ {v:'0.37.1',d:'09/11/2026',t:'Mesa da Pesquisa de volta',i:[
+  'A mesa teste da Pesquisa saiu: voltou a mesa anterior, com a pesquisadora animada.']},
  {v:'0.36.2',d:'09/11/2026',t:'Aviso ao encerrar o turno',i:[
   'Ao encerrar o turno com cartas que ainda podem atacar, aparece um aviso com os nomes delas (e elas piscam na mesa): volte e ataque ou encerre mesmo assim.']},
  {v:'0.36.1',d:'09/11/2026',t:'Ataque sem revide',i:[
