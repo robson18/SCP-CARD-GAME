@@ -6,7 +6,7 @@
 'use strict';
 /* ---------- constantes de regra (um só lugar para balancear) ---------- */
 const RULES={SLOTS:5,HAND_MAX:7,START_HAND:5,HP:30,PC_START:2,PC_CAP:10,RR_MAX:10,RR_AFTER_BREACH:5,DECK_SIZE:20,
- EM_COST:2,EM_RR:2,POCKET_TURNS:2,POISON_CAP:5,MICRO_CAP:3,FATIGUE_GRACE:3,OVERTIME_TURN:12,SCP001_CHANCE:0.01,SECOND_EXTRA_CARDS:1,SECOND_FIRST_PC:0,SECOND_HP:2,FIRST_FIRST_PC:-1,BREACH_GENERIC_PC:2,HUNT_DAMAGE:2,TOKEN_CAP:2,TOKEN_KEEP_FREE:1,COUNTER:true};
+ EM_COST:2,EM_RR:2,POCKET_TURNS:2,POISON_CAP:5,MICRO_CAP:3,FATIGUE_GRACE:3,OVERTIME_TURN:12,SCP001_CHANCE:0.01,SECOND_EXTRA_CARDS:1,SECOND_FIRST_PC:0,SECOND_HP:2,FIRST_FIRST_PC:-1,BREACH_GENERIC_PC:2,HUNT_DAMAGE:2,TOKEN_CAP:2,TOKEN_KEEP_FREE:1,COUNTER:false};
 
 /* ---------- definições de cartas (orientado a dados) ---------- */
 const DEFS={
@@ -387,11 +387,13 @@ function grafiteEnd(S,side){const sd=S.sides[side],foe=S.sides[other(side)];
   for(const x of foe.field)if(x&&!x.statuses.some(st=>st.type==='graffiti')&&(!t||atkOf(x)*2+x.hp>atkOf(t)*2+t.hp))t=x;
   if(t){t.statuses.push({type:'graffiti',by:side,hold:true});emit(S,'ABILITY',{side,uid:u.uid,name:'Atração do Grafite',target:t.uid});emit(S,'STATUS_APPLIED',{side:t.owner,uid:t.uid,status:'graffiti'})}}}
 /* ---------- ataque escolhido pelo jogador (estilo Hearthstone) ---------- */
+const canFace=(S,side,uid)=>{const f=findUnit(S,uid);return!!f&&!S.sides[other(side)].field[f.slot]};
 function canAttack(S,side,uid){if(S.winner)return{ok:false,reason:'MATCH_OVER'};if(S.active!==side||S.phase!=='plan')return{ok:false,reason:'NOT_ACTIVE'};
  const f=findUnit(S,uid);if(!f||f.side!==side)return{ok:false,reason:'NO_UNIT'};const u=f.unit;
  if(u.sick)return{ok:false,reason:'SICK'};if(u.attacked)return{ok:false,reason:'USED'};if(atkOf(u)<=0)return{ok:false,reason:'NO_ATK'};if(isBlocked(S,u))return{ok:false,reason:'BLOCKED'};return{ok:true}}
 function attack(S,side,uid,target){const v=canAttack(S,side,uid);if(!v.ok)return v;const me=S.sides[side],foe=S.sides[other(side)],u=findUnit(S,uid).unit,i=me.field.indexOf(u);
  let t=null;if(target!=='face'&&target!=null){const tf=findUnit(S,target);if(!tf||tf.side===side)return{ok:false,reason:'BAD_TARGET'};t=tf.unit}
+ else if(foe.field[i])return{ok:false,reason:'FACE_BLOCKED'};   // PV só com a coluna da frente vazia
  u.attacked=true;if(u.statuses.some(s=>s.type==='fury')){u.statuses=u.statuses.filter(s=>s.type!=='fury');emit(S,'FURY_END',{side,uid:u.uid})}
  if(!t){emit(S,'ATTACK',{side,slot:i,uid:u.uid,target:null,tslot:i});const a=atkOf(u);damagePlayer(S,other(side),a,'attack');if(a>0&&!S.winner)drain(S,u);
   // Devastar (nas colunas ao lado da sua) e Incendiar também valem no ataque direto
@@ -477,7 +479,7 @@ function legalActions(S,side){const out=[];if(!S.winner&&S.active===side&&S.phas
  for(const c of sd.hand)for(let s=0;s<RULES.SLOTS;s++){if(!canPlay(S,side,c.uid,s).ok)continue;
   if(TARGETED[c.def]){const ts=targetsFor(S,side,c.def,s);if(ts.length){for(const t of ts)out.push({type:'PLAY',side,uid:c.uid,slot:s,target:t});continue}}
   out.push({type:'PLAY',side,uid:c.uid,slot:s})}
- for(const u of sd.field)if(u&&canAttack(S,side,u.uid).ok){out.push({type:'ATTACK',side,uid:u.uid,target:'face'});for(const t of S.sides[other(side)].field)if(t)out.push({type:'ATTACK',side,uid:u.uid,target:t.uid})}
+ for(const u of sd.field)if(u&&canAttack(S,side,u.uid).ok){if(!S.sides[other(side)].field[sd.field.indexOf(u)])out.push({type:'ATTACK',side,uid:u.uid,target:'face'});for(const t of S.sides[other(side)].field)if(t)out.push({type:'ATTACK',side,uid:u.uid,target:t.uid})}
  if(canProtocol(S,side).ok)out.push({type:'PROTOCOL',side});for(const c of sd.hand)if(c.def==='001'&&!S.scp001.used)out.push({type:'USE_001',side,uid:c.uid});out.push({type:'END_TURN',side});return out}
 
 /* ---------- IA: três perfis, mesmas regras do jogador, sem ver o baralho ---------- */
@@ -524,5 +526,5 @@ function aiChoose(S,side){if(S.phase==='scry'&&S.scryOffer&&S.active===side){con
  for(const a of acts){const sc=aiScore(S,side,a,profile);if(sc>bs){bs=sc;best=a}}
  return best&&bs>0?best:{type:'END_TURN',side}}
 
-return{canAttack,EXCLUSIVE,CLASS_KW,atkOf,RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,GLOSS,KW,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
+return{canFace,canAttack,EXCLUSIVE,CLASS_KW,atkOf,RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,GLOSS,KW,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
 });

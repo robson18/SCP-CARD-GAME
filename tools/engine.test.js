@@ -1,5 +1,5 @@
 const E=require('../src/engine.js'),assert=require('assert');
-E.RULES.HP=20;E.RULES.COUNTER=false; // testes das habilidades: 20 PV e sem revide (o revide e os 30 PV têm testes próprios no fim)
+E.RULES.HP=20; // os testes de regra usam 20 PV (o jogo começa com 30, teste próprio no fim)
 E.RULES.SECOND_HP=0;E.RULES.SECOND_EXTRA_CARDS=0; // testes antigos supõem PV iguais; a regra do 2º jogador tem teste próprio no fim
 let pass=0;const T=(n,f)=>{try{f();pass++;console.log('✔',n)}catch(e){console.log('✘',n,'\n  ',e.message);process.exitCode=1}};
 const fresh=(o)=>{const S=E.create(Object.assign({seed:5,decks:{p:Array(20).fill('127'),e:Array(20).fill('127')}},o||{}));E.start(S);S.sides.p.hand.length=0;S.sides.e.hand.length=0;return S};
@@ -194,11 +194,12 @@ T('cartas novas: IA nunca executa ação inválida (200 partidas)',()=>{let bad=
 T('cartas novas: equilíbrio: quem começa vence entre 36% e 64% (IA simples; com o robô esperto dá ~50%)',()=>{let f=0,N=600;for(let g=0;g<N;g++){const pr=['defensive','aggressive','unstable'];const S=E.create({seed:123000+g,first:g%2?'p':'e',profiles:{p:pr[g%3],e:pr[(g+1)%3]}});E.start(S);while(!S.winner)E.dispatch(S,E.aiChoose(S,S.active));if(S.winner===S.first)f++}const r=f/N;console.log('   1º vence',(r*100).toFixed(1)+'%');assert(r>.26&&r<.64,'(IA simples; o 2º jogador tem +2 PV e +1 carta; com o robô esperto dá ~49%)')});
 
 /* ---------- combate escolhido (estilo Hearthstone) e Keter de habilidade única ---------- */
-const withCounter=f=>()=>{E.RULES.COUNTER=true;try{f()}finally{E.RULES.COUNTER=false}};
 const A=(S,u,t)=>D(S,{type:'ATTACK',uid:u.uid,target:t==='face'?'face':t.uid});
 T('ataque: nada acontece sozinho no fim do turno',()=>{const S=fresh();put(S,'p',0,'127');const t=put(S,'e',0,'127');D(S,{type:'END_TURN'});assert.equal(t.hp,t.maxHp);assert.equal(S.sides.e.hp,20)});
-T('ataque: escolhe qualquer alvo (outra coluna ou os PV) e o defensor revida',withCounter(()=>{const S=fresh();const u=put(S,'p',0,'127'),t=put(S,'e',3,'007');
- assert(A(S,u,t).ok);assert.equal(t.hp,t.maxHp-u.atk);assert.equal(u.hp,u.maxHp-E.DEFS['007'].atk);const v=put(S,'p',1,'127');assert(A(S,v,'face').ok);assert.equal(S.sides.e.hp,20-v.atk)}));
+T('ataque: qualquer carta inimiga (outra coluna) e o atacado não revida',()=>{assert.equal(E.RULES.COUNTER,false);const S=fresh();const u=put(S,'p',0,'127'),t=put(S,'e',3,'007');
+ assert(A(S,u,t).ok);assert.equal(t.hp,t.maxHp-u.atk);assert.equal(u.hp,u.maxHp)});
+T('ataque aos PV só com a coluna da frente vazia',()=>{const S=fresh();const u=put(S,'p',0,'127'),v=put(S,'p',1,'127');put(S,'e',0,'007');
+ assert.equal(A(S,u,'face').reason,'FACE_BLOCKED');assert(!E.legalActions(S,'p').some(a=>a.type==='ATTACK'&&a.uid===u.uid&&a.target==='face'));assert(A(S,v,'face').ok);assert.equal(S.sides.e.hp,20-v.atk)});
 T('ataque: uma vez por turno; recém-jogada (Zz) e sem Ataque não atacam; volta no turno seguinte',()=>{const S=fresh();const u=put(S,'p',0,'127');assert(A(S,u,'face').ok);assert.equal(A(S,u,'face').reason,'USED');
  const z=put(S,'p',1,'127',true);assert.equal(A(S,z,'face').reason,'SICK');const n=put(S,'p',2,'127');n.atk=0;assert.equal(A(S,n,'face').reason,'NO_ATK');endBoth(S);assert(A(S,u,'face').ok)});
 T('ataque: só no próprio turno e só contra inimigos',()=>{const S=fresh();const u=put(S,'p',0,'127'),f=put(S,'p',1,'127'),e=put(S,'e',0,'127');assert.equal(A(S,u,f).reason,'BAD_TARGET');assert.equal(D(S,{type:'ATTACK',side:'e',uid:e.uid,target:'face'}).reason,'NOT_ACTIVE')});
@@ -216,6 +217,6 @@ T('SCP-1155: marca 1 inimiga no fim do turno; ela não ataca e é destruída no 
  D(S,{type:'END_TURN'});assert(t.statuses.some(x=>x.type==='graffiti'));assert.equal(A(S,t,'face').reason,'BLOCKED');D(S,{type:'END_TURN'});assert(!S.sides.e.field.includes(t))});
 T('SCP-3812: após 3 turnos em campo destrói todas as cartas inimigas',()=>{const S=fresh();put(S,'p',0,'3812');put(S,'e',0,'127');put(S,'e',3,'127');
  for(let i=0;i<2;i++){D(S,{type:'END_TURN'});D(S,{type:'END_TURN'})}assert.equal(S.sides.e.field.filter(Boolean).length,2);D(S,{type:'END_TURN'});D(S,{type:'END_TURN'});assert.equal(S.sides.e.field.filter(Boolean).length,0)});
-T('IA com ataques: nunca faz ação inválida e as partidas terminam (150 partidas)',withCounter(()=>{let bad=0,fin=0;for(let seed=1;seed<=150;seed++){const S=E.create({seed,decks:{p:['106','1440','1178','1155','3812'].concat(E.DECK_TEST.slice(5)),e:E.DECK_TEST},profiles:{p:'aggressive',e:'defensive'}});E.start(S);let g=0;
+T('IA com ataques: nunca faz ação inválida e as partidas terminam (150 partidas)',(()=>{let bad=0,fin=0;for(let seed=1;seed<=150;seed++){const S=E.create({seed,decks:{p:['106','1440','1178','1155','3812'].concat(E.DECK_TEST.slice(5)),e:E.DECK_TEST},profiles:{p:'aggressive',e:'defensive'}});E.start(S);let g=0;
  while(!S.winner&&g++<600){const r=E.dispatch(S,E.aiChoose(S,S.active));if(!r.ok)bad++}if(S.winner)fin++}assert.equal(bad,0);assert(fin>=145,'terminam: '+fin)}));
 console.log(pass+' testes ok');

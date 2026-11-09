@@ -333,7 +333,7 @@ const ARW=(function(){const ns='http://www.w3.org/2000/svg',s=document.createEle
  s.innerHTML='<defs><linearGradient id="aimG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a1a12"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient><linearGradient id="aimG2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c02a14"/><stop offset="1" stop-color="#ffd35a"/></linearGradient></defs><path class="tr"/><path class="bd"/><polygon class="hd"/><circle class="rt" r="34"/>';
  document.body.appendChild(s);return s})();
 function ctr(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
-function aimTargetAt(x,y){for(const e of document.elementsFromPoint(x,y)){const c=e.closest&&e.closest('#fldE .dcard');if(c&&!c.classList.contains('die'))return{el:c,uid:+c.dataset.uid};if(e.id==='pvE'||(e.closest&&e.closest('#pvE')))return{el:$('#pvE'),uid:'face'}}return null}
+function aimTargetAt(x,y){for(const e of document.elementsFromPoint(x,y)){const c=e.closest&&e.closest('#fldE .dcard');if(c&&!c.classList.contains('die'))return{el:c,uid:+c.dataset.uid};if(e.id==='pvE'||(e.closest&&e.closest('#pvE')))return AIM&&E.canFace(S,'p',AIM.uid)?{el:$('#pvE'),uid:'face'}:null}return null}
 function aimDraw(x,y){if(!AIM)return;const src=unitEl(AIM.uid);if(!src){aimEnd();return}const[sx,sy]=ctr(src);const t=aimTargetAt(x,y);
  document.querySelectorAll('.aimtg').forEach(e=>e.classList.remove('aimtg'));let ex=x,ey=y;if(t){t.el.classList.add('aimtg');[ex,ey]=ctr(t.el)}ARW.classList.toggle('lock',!!t);
  const dx=ex-sx,dy=ey-sy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,cx=sx+dx*.5-uy*L*.18*Math.sign(dx||1),cy=sy+dy*.5+ux*L*.18*Math.sign(dx||1)-L*.12;
@@ -346,13 +346,14 @@ function aimStart(uid,drag){if(!live())return;const c=E.canAttack(S,'p',uid);
  if(T&&T.step.wait!=='attack'){tutDeny();return}
  clearMode();AIM={uid,drag:!!drag};ARW.classList.add('on');sClick();render();const el=unitEl(uid);if(el){const[x,y]=ctr(el);aimDraw(x,y-60)}}
 function aimEnd(){AIM=null;ARW.classList.remove('on','lock');document.querySelectorAll('.aimtg,.aimsrc').forEach(e=>e.classList.remove('aimtg','aimsrc'))}
+function faceTry(x,y){if(!AIM||E.canFace(S,'p',AIM.uid))return false;for(const e of document.elementsFromPoint(x,y))if(e.id==='pvE'||(e.closest&&e.closest('#pvE'))){pop(CX(),window.PORTRAIT?700:740,'TEM UMA CARTA NA FRENTE: ATAQUE ELA PRIMEIRO','#ff8a6a',40);sDeny();return true}return false}
 async function aimFire(t){const uid=AIM.uid;aimEnd();if(!t)return;if(T&&T.step.wait==='attack'&&t.uid==='face'){tutDeny();return}await act({type:'ATTACK',uid,target:t.uid})}
 document.addEventListener('pointerdown',e=>{if(scene!=='duel'||!S)return;const c=e.target.closest&&e.target.closest('#fldP .dcard');
- if(AIM){e.stopPropagation();e.preventDefault();const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{aimEnd();render()}return}
+ if(AIM){e.stopPropagation();e.preventDefault();const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{faceTry(e.clientX,e.clientY);aimEnd();render()}return}
  if(c&&live()&&!D.mode&&c.classList.contains('can')){e.preventDefault();aimStart(+c.dataset.uid,true);if(AIM){AIM.x0=e.clientX;AIM.y0=e.clientY}}},true);
 document.addEventListener('pointermove',e=>{if(AIM)aimDraw(e.clientX,e.clientY)},true);
 document.addEventListener('pointerup',e=>{if(!AIM||!AIM.drag)return;const moved=Math.hypot(e.clientX-(AIM.x0||0),(e.clientY-(AIM.y0||0)))>12;
- if(moved){const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{aimEnd();render()}}else AIM.drag=false},true);
+ if(moved){const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{faceTry(e.clientX,e.clientY);aimEnd();render()}}else AIM.drag=false},true);
 // o clique que inicia/encerra a mira não deve chegar aos outros manipuladores
 document.addEventListener('click',e=>{if(scene==='duel'&&(AIM||(D&&!D.tgt&&e.target.closest&&e.target.closest('#fldP .dcard.can'))))e.stopPropagation()},true);
 addEventListener('contextmenu',e=>{if(AIM){e.preventDefault();aimEnd();render()}});
@@ -546,7 +547,7 @@ const TSTEPS=[
  {x:3,hi:'#handL',t:'Essa é a sua mão. O <b>número azul</b> no canto é o custo em PC. Passe o mouse numa carta para ler o que ela faz.'},
  {x:5,wait:'play',def:'127',slot:1,t:'Vamos lá: clique no <b>SCP-127</b> (custa 2) e depois no <b>espaço destacado</b>.'},
  {x:1,hi:()=>pUnit(1),t:'Carta recém-jogada fica com <b>Zz</b>: ela só ataca a partir do próximo turno.'},
- {x:3,hi:'#pvE',t:'Para <b>atacar</b>, arraste da sua carta até o alvo: uma carta minha ou os meus PV. Quem é atacado <b>revida</b> com o próprio Ataque.'},
+ {x:3,hi:'#pvE',t:'Para <b>atacar</b>, arraste da sua carta até o alvo: qualquer carta minha, ou os meus PV quando a coluna à frente dela estiver vazia.'},
  {x:5,wait:'end',hi:'#btnEnd',t:'Seu PC acabou. Clique em <b>ENCERRAR TURNO</b>. Aí é a minha vez.'},
  {x:6,hi:()=>eUnit(2),t:'Coloquei um SCP-127 na terceira coluna. Na frente dele não tem nada seu... no meu próximo turno ele te acerta.'},
  {x:5,wait:'play',def:'007',slot:2,t:'Agora jogue o <b>SCP-007</b> (custa 3) no espaço destacado.'},
