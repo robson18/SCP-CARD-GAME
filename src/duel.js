@@ -10,6 +10,10 @@ const BCFG={
 BCFG.eng=Object.assign({},BCFG.pes,{img:'@@A:board7_eng.webp@@',fx:'b7'});
 BCFG.adm=Object.assign({},BCFG.pes,{img:'@@A:board8_adm.webp@@',fx:'b8'});
 BCFG.safe=Object.assign({},BCFG.pes,{img:'@@A:board9_safe.webp@@',fx:'b9'});
+// Pesquisa: mesa teste no estilo Hearthstone (tools/board10.py): mesa reta, duas fileiras, retratos com os PV, barras de PC
+BCFG.pes={img:'@@A:board10_pes.webp@@',cls:'b10',fx:'b10',
+ slots:(()=>{const r=y=>[0,1,2,3,4].map(i=>[836+(i-2)*188-80,y,160,186]);return{e:r(212),p:r(422)}})(),
+ cw:{e:132,p:132},face:{p:112,e:690},frames:0,hand:{x:470,w:740,y:772,cw:134},crop:[300,190,1372,640]};
 /* plano da mesa: as cartas em jogo ficam num plano reto (W×H) projetado sobre o tapete pintado, no mesmo ângulo da mesa */
 const PLANE=(function(){const p=document.createElement('div');p.id='plane';return p})();
 let HM=[1,0,0,0,1,0,0,0,1];
@@ -154,6 +158,18 @@ function mkRig(J,src,id){const K=J.k||1;   // K: o atlas e a tela interna estão
 const RIGS={pes:mkRig(@@PESJSON@@,'@@A:pes_rig.webp@@','pesC'),eng:mkRig(@@ENGJSON@@,'@@A:eng_rig.webp@@','engC'),adm:mkRig(@@ADMJSON@@,'@@A:adm_rig.webp@@','admC'),safe:mkRig(@@SAFEJSON@@,'@@A:safe_rig.webp@@','safeC')};
 const RIG_OFF={on:()=>false,show(){},layout(){},hand(){},playCard:async()=>{},draw(){},think(){},react(){}};
 let PES=RIG_OFF;   // boneco da mesa atual
+const HSP=(function(){const mk=id=>{const e=document.createElement('div');e.id=id;e.className='hsPort';e.innerHTML='<i></i>';$('#sceneDuel').appendChild(e);return e};
+ const op=mk('hsOpp'),me=mk('hsMe'),pcE=document.createElement('div');pcE.id='pcE';$('#sceneDuel').appendChild(pcE);
+ const FR={pes:{idle:1,pensativa:3,surpresa:4,desconfiada:2,irritada:2,satisfeita:9,vitoria:9,derrota:11},eng:{idle:0,pensativa:5,surpresa:7,desconfiada:12,irritada:15,satisfeita:16,vitoria:1,derrota:3},
+  adm:{idle:0,pensativa:13,surpresa:8,desconfiada:7,irritada:3,satisfeita:4,vitoria:1,derrota:12},safe:{idle:0,pensativa:4,surpresa:8,desconfiada:5,irritada:7,satisfeita:2,vitoria:2,derrota:15}};
+ let tm=null,on=false;
+ function set(el,lk,cols,x){const i=el.firstChild,w=172/220;i.style.backgroundImage=lk.img;const[sw,sh]=lk.size.split(' ').map(parseFloat);i.style.backgroundSize=`${sw*w}px ${sh*w}px`;
+  i.style.backgroundPosition=`-${(x%cols)*220*w}px -${Math.floor(x/cols)*330*w}px`}
+ function face(k){const lk=NPC_LOOK[CUR_NPC],n=NPCS[CUR_NPC];if(!lk||!n)return;const f=(FR[CUR_NPC]||FR.pes)[k];set(op,lk,n.cols,f==null?(FR[CUR_NPC]||FR.pes).idle:f)}
+ return{on:()=>on,show(v){on=v;op.style.display=me.style.display=pcE.style.display=v?'block':'none';if(v){face('idle');set(me,{img:'url(@@A:agent_expr.webp@@)',size:'1540px 990px'},7,0)}},layout(){},hand(){},
+  playCard:async()=>{op.classList.remove('bump');void op.offsetWidth;op.classList.add('bump')},draw(){},think(){face('pensativa');clearTimeout(tm);tm=setTimeout(()=>face('idle'),1400)},
+  react(k,long){if(!k)return;face(k);clearTimeout(tm);if(!long)tm=setTimeout(()=>face('idle'),1600)},pc(e){pcE.innerHTML=crystals(e.pc,e.pcMax)}}})();
+function crystals(pc,max){let h=`<b>${pc}/${max}</b><span>`;for(let i=0;i<10;i++)h+=`<i class="${i<pc?'on':i<max?'used':''}"></i>`;return h+'</span>'}
 // celular em pé: mesa recortada (colunas) encaixada na largura; barras do inimigo e do jogador, mão e botões em volta
 function layoutP(){const root=document.documentElement.style;
  if(!window.PORTRAIT){WRAP.style.transform='';WRAP.style.clipPath='';WT={k:1,x:0,y:0};PES.layout();return}
@@ -276,7 +292,7 @@ function glide(el,uid,l,t,w,enter){const o=PREV.get(String(uid));
 let ghost=0;function setGhost(n){ghost=n;if(D&&D.view)ui()}
 function ui(){const V=D.view,P=V.sides.p,Em=V.sides.e;
  $('#pvE').textContent=Em.hp;$('#pvP').textContent=P.hp;DECKS.set(Em.deckN,P.deckN);PES.hand(Em.hand.length);
- $('#pcBox').innerHTML=`<b>PC</b><i>${P.pc}/${P.pcMax}</i>`;
+ $('#pcBox').innerHTML=BC.cls==='b10'?crystals(P.pc,P.pcMax):`<b>PC</b><i>${P.pc}/${P.pcMax}</i>`;if(BC.cls==='b10')HSP.pc(Em);
  const rE=$('#rrE'),rP=$('#rrP');rE.innerHTML=rrHTML(Em.rr,0);rP.innerHTML=rrHTML(P.rr,ghost);rE.classList.toggle('alert',Em.rr>=7);rP.classList.toggle('alert',P.rr>=7);
  const em=$('#btnEmerg');let w='';if(!live())w='AGUARDE';else{const c=E.canProtocol(S,'p');if(!c.ok)w={USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR ZERO'}[c.reason]||''}
  em.classList.toggle('dis',!!w);em.querySelector('.why').textContent=w;em.classList.toggle('act',D.mode==='em');
@@ -340,7 +356,7 @@ const ARW=(function(){const ns='http://www.w3.org/2000/svg',s=document.createEle
  s.innerHTML='<defs><linearGradient id="aimG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a1a12"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient><linearGradient id="aimG2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c02a14"/><stop offset="1" stop-color="#ffd35a"/></linearGradient></defs><path class="tr"/><path class="bd"/><polygon class="hd"/><circle class="rt" r="34"/>';
  document.body.appendChild(s);return s})();
 function ctr(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
-function aimTargetAt(x,y){for(const e of document.elementsFromPoint(x,y)){const c=e.closest&&e.closest('#fldE .dcard');if(c&&!c.classList.contains('die'))return{el:c,uid:+c.dataset.uid};if(e.id==='pvE'||(e.closest&&e.closest('#pvE')))return AIM&&E.canFace(S,'p',AIM.uid)?{el:$('#pvE'),uid:'face'}:null}return null}
+function aimTargetAt(x,y){for(const e of document.elementsFromPoint(x,y)){const c=e.closest&&e.closest('#fldE .dcard');if(c&&!c.classList.contains('die'))return{el:c,uid:+c.dataset.uid};if(e.id==='pvE'||(e.closest&&e.closest('#pvE,#hsOpp')))return AIM&&E.canFace(S,'p',AIM.uid)?{el:$(BC.cls==='b10'?'#hsOpp':'#pvE'),uid:'face'}:null}return null}
 function aimDraw(x,y){if(!AIM)return;const src=unitEl(AIM.uid);if(!src){aimEnd();return}const[sx,sy]=ctr(src);const t=aimTargetAt(x,y);
  document.querySelectorAll('.aimtg').forEach(e=>e.classList.remove('aimtg'));let ex=x,ey=y;if(t){t.el.classList.add('aimtg');[ex,ey]=ctr(t.el)}ARW.classList.toggle('lock',!!t);
  const dx=ex-sx,dy=ey-sy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,cx=sx+dx*.5-uy*L*.18*Math.sign(dx||1),cy=sy+dy*.5+ux*L*.18*Math.sign(dx||1)-L*.12;
@@ -353,7 +369,7 @@ function aimStart(uid,drag){if(!live())return;const c=E.canAttack(S,'p',uid);
  if(T&&T.step.wait!=='attack'){tutDeny();return}
  clearMode();AIM={uid,drag:!!drag};ARW.classList.add('on');sClick();render();const el=unitEl(uid);if(el){const[x,y]=ctr(el);aimDraw(x,y-60)}}
 function aimEnd(){AIM=null;ARW.classList.remove('on','lock');document.querySelectorAll('.aimtg,.aimsrc').forEach(e=>e.classList.remove('aimtg','aimsrc'))}
-function faceTry(x,y){if(!AIM||E.canFace(S,'p',AIM.uid))return false;for(const e of document.elementsFromPoint(x,y))if(e.id==='pvE'||(e.closest&&e.closest('#pvE'))){pop(CX(),window.PORTRAIT?700:740,'TEM UMA CARTA NA FRENTE: ATAQUE ELA PRIMEIRO','#ff8a6a',40);sDeny();return true}return false}
+function faceTry(x,y){if(!AIM||E.canFace(S,'p',AIM.uid))return false;for(const e of document.elementsFromPoint(x,y))if(e.id==='pvE'||(e.closest&&e.closest('#pvE,#hsOpp'))){pop(CX(),window.PORTRAIT?700:740,'TEM UMA CARTA NA FRENTE: ATAQUE ELA PRIMEIRO','#ff8a6a',40);sDeny();return true}return false}
 async function aimFire(t){const uid=AIM.uid;aimEnd();if(!t)return;if(T&&T.step.wait==='attack'&&t.uid==='face'){tutDeny();return}await act({type:'ATTACK',uid,target:t.uid})}
 document.addEventListener('pointerdown',e=>{if(scene!=='duel'||!S)return;const c=e.target.closest&&e.target.closest('#fldP .dcard');
  if(AIM){e.stopPropagation();e.preventDefault();const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{faceTry(e.clientX,e.clientY);aimEnd();render()}return}
@@ -509,12 +525,12 @@ const OPP={safe:{prof:'defensive',bonus:2,deck:['127','127','127','043','043','0
  pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
  eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){BC=BCFG[CUR_NPC]||BCFG.pes;SLOT.e=BC.slots.e;SLOT.p=BC.slots.p;CW.e=BC.cw.e;CW.p=BC.cw.p;setPlane();
- const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');$('#sceneDuel').classList.toggle('b7',BC.fx==='b7');$('#sceneDuel').classList.toggle('b8',BC.fx==='b8');$('#sceneDuel').classList.toggle('b9',BC.fx==='b9');
- const fx=$('#dfx');fx.className=BC.fx||(BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes');DFX.place(fx.className);buildSlots();for(const k in RIGS)RIGS[k].show(false);PES=BC.cls==='b6'&&RIGS[CUR_NPC]||RIG_OFF;PES.show(true);DECKS.on(BC.cls==='b6');layoutP()}
+ const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');$('#sceneDuel').classList.toggle('b7',BC.fx==='b7');$('#sceneDuel').classList.toggle('b8',BC.fx==='b8');$('#sceneDuel').classList.toggle('b9',BC.fx==='b9');$('#sceneDuel').classList.toggle('b10',BC.cls==='b10');
+ const fx=$('#dfx');fx.className=BC.fx||(BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes');DFX.place(fx.className);buildSlots();for(const k in RIGS)RIGS[k].show(false);PES=BC.cls==='b6'&&RIGS[CUR_NPC]||BC.cls==='b10'&&HSP||RIG_OFF;PES.show(true);DECKS.on(BC.cls==='b6'||BC.cls==='b10');layoutP()}
 /* fumaça das canecas, poeira na luz da luminária e bolhas nos tubos (telas pequenas; só rodam no duelo) */
 const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,last=0;
  function cv(x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.left=x+'px';c.style.top=y+'px';root.appendChild(c);return{c,g:c.getContext('2d'),x,y,w,h,P:[]}}
- const SPOTS={pes:{steam:[[130,182],[82,530]],tubes:[1488,150],dust:[150,90,70,40]},eng:{steam:[[78,322]],tubes:false,dust:[150,90,70,40]},b6:{steam:[[134,302]],tubes:[1466,302],dust:[1060,190,230,30]},b7:{steam:[[150,300]],tubes:false,dust:[1150,200,200,30]},b8:{steam:[[145,306]],tubes:false,dust:[1150,205,150,40]},b9:{steam:[[180,300]],tubes:false,dust:[1200,230,170,40]}};let DC=[70,40];
+ const SPOTS={pes:{steam:[[130,182],[82,530]],tubes:[1488,150],dust:[150,90,70,40]},eng:{steam:[[78,322]],tubes:false,dust:[150,90,70,40]},b6:{steam:[[134,302]],tubes:[1466,302],dust:[1060,190,230,30]},b7:{steam:[[150,300]],tubes:false,dust:[1150,200,200,30]},b8:{steam:[[145,306]],tubes:false,dust:[1150,205,150,40]},b9:{steam:[[180,300]],tubes:false,dust:[1200,230,170,40]},b10:{steam:[[340,190]],tubes:false,dust:[250,80,90,30]}};let DC=[70,40];
  const steam=[cv(0,0,90,150),cv(0,0,90,150)],dust=cv(150,90,300,230),tubes=cv(1488,150,120,100),bay=cv(1045,62,320,260);let nextWeld=0;
  function place(m){mode=m;bay.c.style.display=m==='b7'?'':'none';bay.P=[];const S=SPOTS[m]||SPOTS.pes;steam.forEach((s,i)=>{const p=S.steam[i];s.c.style.display=p?'':'none';if(p){s.c.style.left=(p[0]-45)+'px';s.c.style.top=(p[1]-145)+'px';s.on=true}else s.on=false;s.P=[]});tubes.c.style.display=S.tubes?'':'none';if(S.tubes){tubes.c.style.left=S.tubes[0]+'px';tubes.c.style.top=S.tubes[1]+'px'}dust.c.style.left=S.dust[0]+'px';dust.c.style.top=S.dust[1]+'px';DC=[S.dust[2],S.dust[3]]}
  function tick(now){if(scene!=='duel'||document.body.classList.contains('nofx')){run=false;return}requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000||.016);last=now;

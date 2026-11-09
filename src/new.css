@@ -1177,3 +1177,49 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 /* aviso de cartas sem atacar */
 .dcard.nudge{animation:nudgeA .9s ease-in-out 2}
 @keyframes nudgeA{0%,100%{filter:none}50%{filter:drop-shadow(0 0 16px #ffd36a) brightness(1.25)}}
+
+/* ====== mesa teste da Pesquisa (b10, estilo Hearthstone) ====== */
+body:not(.portrait) #sceneDuel.b10 #tray,#sceneDuel.b10 #pkE,#sceneDuel.b10 #pkP{display:none!important}
+.hsPort{position:absolute;display:none;z-index:4;overflow:hidden;pointer-events:auto;border-radius:86px 86px 4px 4px;background:#0a0710}
+.hsPort i{position:absolute;inset:0;background-repeat:no-repeat}
+#hsOpp{left:747px;top:42px;width:172px;height:141px}#hsMe{left:747px;top:621px;width:166px;height:133px}
+#hsOpp.bump{animation:hsB .45s ease-out}@keyframes hsB{30%{transform:translateY(8px) scale(1.03)}}
+#hsOpp.aimtg{box-shadow:0 0 0 4px #ff4a3a,0 0 26px #ff3a2a}
+body:not(.portrait) #sceneDuel.b10 #pvE,body:not(.portrait) #sceneDuel.b10 #pvP{width:66px;height:62px;padding-top:2px;border:0;box-shadow:none;background:radial-gradient(circle at 50% 38%,#e4313a,#9c121a 70%);
+ clip-path:polygon(50% 100%,8% 55%,0 28%,12% 6%,32% 2%,50% 16%,68% 2%,88% 6%,100% 28%,92% 55%);font:700 34px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;z-index:6}
+body:not(.portrait) #sceneDuel.b10 #pvE{left:899px;top:124px}body:not(.portrait) #sceneDuel.b10 #pvP{left:905px;top:689px}
+#pcE{display:none;position:absolute;z-index:6}
+body:not(.portrait) #sceneDuel.b10 #pcBox,#pcE{background:linear-gradient(#0f1a33,#070d1c);border:2px solid #2c4c8a;border-radius:20px;box-shadow:0 0 0 2px #000,inset 0 0 10px rgba(80,140,255,.25);
+ display:flex;align-items:center;gap:8px;padding:0 10px 0 4px;height:36px;box-sizing:border-box}
+body:not(.portrait) #sceneDuel.b10 #pcBox{left:996px;top:684px;width:236px}
+#pcE{left:991px;top:139px;width:226px}body.portrait #pcE{display:none!important}
+#sceneDuel.b10 #pcBox b,#pcE b{padding:1px 10px;border-radius:14px;background:linear-gradient(#2b5fd8,#163a8f);font:700 20px 'Chakra Petch',sans-serif;color:#fff;white-space:nowrap}
+#sceneDuel.b10 #pcBox span,#pcE span{display:flex;gap:3px}
+#sceneDuel.b10 #pcBox span i,#pcE span i{width:11px;height:15px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#1a2238}
+#sceneDuel.b10 #pcBox span i.on,#pcE span i.on{background:linear-gradient(#bfe6ff,#3d8bff 60%,#1c4fc0);filter:drop-shadow(0 0 3px #4da3ff)}
+#sceneDuel.b10 #pcBox span i.used,#pcE span i.used{background:#2e3a5a}
+body:not(.portrait) #sceneDuel.b10 #btnEnd{left:1270px;top:376px;width:176px;height:84px;border-radius:22px;background:transparent}
+body:not(.portrait) #sceneDuel.b10 #btnEnd:hover{box-shadow:0 0 0 3px #ffe58a,0 0 30px rgba(255,210,80,.9);background:rgba(255,230,140,.08)}
+body:not(.portrait) #sceneDuel.b10 #btnEnd.dis{background:rgba(0,0,0,.5);filter:none}
+body:not(.portrait) #sceneDuel.b10 #btnEnd .why{bottom:-30px;font-size:22px}
+body:not(.portrait) #sceneDuel.b10 #btnEmerg{left:1474px;top:476px;width:186px;height:66px;border:3px solid #ff5a56;border-radius:12px;background:linear-gradient(#7a1417,#4a0b0e);display:flex;align-items:center;justify-content:center;text-align:center}
+body:not(.portrait) #sceneDuel.b10 #btnEmerg::before{content:'EMERGÊNCIA · 2 PC';font:11px/1.4 'PS2P',monospace;color:#fff;padding:0 6px}
+body:not(.portrait) #sceneDuel.b10 #btnEmerg .why{bottom:-26px;font-size:20px}
+body:not(.portrait) #sceneDuel.b10 #rrE{left:10px;top:96px;width:192px}body:not(.portrait) #sceneDuel.b10 #rrP{left:10px;top:800px;width:192px}
+body:not(.portrait) #sceneDuel.b10 #prev{left:1330px;top:24px}
+#sceneDuel.b10 .deck i{display:none}#sceneDuel.b10 .deck{overflow:visible}#sceneDuel.b10 .deck b{transform:none}
+#sceneDuel.b10 .deck.de{left:1370px;top:244px;width:92px;height:112px}#sceneDuel.b10 .deck.de b{left:40px;top:96px}
+#sceneDuel.b10 .deck.dp{left:1372px;top:482px;width:92px;height:142px}#sceneDuel.b10 .deck.dp b{left:44px;top:130px}
+body.portrait #sceneDuel.b10 .hsPort{display:none!important}
+/* mesa viva */
+#dfx .x10{display:none}#dfx.b10 .x10{display:block}
+#dfx.b10>*:not(.x10):not(canvas){display:none}
+#dfx.b10 .lampX{left:250px;top:40px;width:200px;height:170px;background:radial-gradient(ellipse at 45% 30%,rgba(255,200,110,.45),rgba(255,160,60,.1) 50%,transparent 72%);animation:inLamp 6s steps(1) infinite}
+#dfx.b10 .monX{left:398px;top:30px;width:140px;height:100px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse,rgba(90,210,255,.22),transparent 75%);animation:scrP 3.2s ease-in-out infinite}
+#dfx.b10 .monX i{position:absolute;left:0;right:0;height:18px;top:-18px;background:linear-gradient(transparent,rgba(140,230,255,.3),transparent);animation:scrB 4s linear infinite}
+#dfx.b10 .tankX{left:1210px;top:0;width:150px;height:180px;border-radius:40%;background:radial-gradient(ellipse,rgba(80,230,255,.35),transparent 70%);animation:tank 3.4s ease-in-out infinite}
+#dfx.b10 .ledX{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,rgba(120,210,255,1),rgba(60,150,255,.3) 50%,transparent 72%);animation:ledA 2.4s ease-in-out infinite}
+#dfx.b10 .ledX.o{background:radial-gradient(circle,rgba(255,170,70,1),rgba(255,120,40,.3) 50%,transparent 72%);animation-duration:3.1s}
+#dfx.b10 .ekgX{left:1394px;top:690px;width:64px;height:40px;overflow:hidden}
+#dfx.b10 .ekgX i{position:absolute;left:-64px;top:0;width:64px;height:40px;background:linear-gradient(90deg,transparent,rgba(120,255,200,.55),transparent);animation:ekg 1.6s linear infinite}
+@keyframes ekg{to{transform:translateX(128px)}}
