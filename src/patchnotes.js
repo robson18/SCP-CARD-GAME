@@ -1,6 +1,8 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.36.2',d:'09/11/2026',t:'Aviso ao encerrar o turno',i:[
+  'Ao encerrar o turno com cartas que ainda podem atacar, aparece um aviso com os nomes delas (e elas piscam na mesa): volte e ataque ou encerre mesmo assim.']},
  {v:'0.36.1',d:'09/11/2026',t:'Ataque sem revide',i:[
   'A carta atacada não revida mais: só quem ataca causa dano.',
   'Uma carta só pode atacar os PV do oponente quando a coluna à frente dela está vazia; com uma carta na frente, ataque a carta primeiro.']},

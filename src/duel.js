@@ -325,7 +325,14 @@ async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();con
  if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);scryAsk();return true}
 async function runAI(TG){PES.think();while(!S.winner&&S.active==='e'&&TG===G){await sleep(210);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
 function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(window.PORTRAIT?700:1500,window.PORTRAIT?+getComputedStyle(document.documentElement).getPropertyValue('--by').replace('px','')||1200:500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
-function endTurn(){aimEnd();if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
+function endTurn(force){aimEnd();if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}
+ // aviso: ainda há cartas que podem atacar neste turno
+ const idle=force||T?[]:E.legalActions(S,'p').filter(a=>a.type==='ATTACK').map(a=>a.uid).filter((u,i,arr)=>arr.indexOf(u)===i);
+ if(idle.length){idle.forEach(u=>{const el=unitEl(u);if(el){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge')}});sDeny();
+  const names=idle.map(u=>{const f=E.findUnit(S,u);return f?DEF[f.unit.def].name:''}).filter(Boolean);
+  UI.open(`<h2>CARTAS SEM ATACAR</h2><div class="sub">// ${idle.length} ${idle.length>1?'cartas ainda podem':'carta ainda pode'} atacar neste turno</div><p style="text-align:center">${names.join(', ')}</p><p class="dim" style="text-align:center">Encerrar o turno mesmo assim?</p><div class="act"><button class="abtn" id="etBack">VOLTAR E ATACAR</button><button class="abtn alt" id="etGo">ENCERRAR TURNO</button></div>`,'etWarn');
+  $('#etBack').onclick=()=>UI.close(true);$('#etGo').onclick=()=>{UI.close();endTurn(true)};return}
+ clearMode();act({type:'END_TURN'})}
 
 /* ---------- ATAQUE COM SETA (estilo Hearthstone): arraste da sua carta até o alvo, ou clique na carta e depois no alvo ---------- */
 let AIM=null;
