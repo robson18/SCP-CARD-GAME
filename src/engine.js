@@ -6,7 +6,7 @@
 'use strict';
 /* ---------- constantes de regra (um só lugar para balancear) ---------- */
 const RULES={SLOTS:5,HAND_MAX:7,START_HAND:5,HP:30,PC_START:2,PC_CAP:10,RR_MAX:10,RR_AFTER_BREACH:5,DECK_SIZE:20,
- EM_COST:2,EM_RR:2,POCKET_TURNS:2,POISON_CAP:5,MICRO_CAP:3,FATIGUE_GRACE:3,OVERTIME_TURN:12,SCP001_CHANCE:0.01,SECOND_EXTRA_CARDS:1,SECOND_FIRST_PC:0,SECOND_HP:2,FIRST_FIRST_PC:-1,BREACH_GENERIC_PC:2,HUNT_DAMAGE:2,TOKEN_CAP:2,TOKEN_KEEP_FREE:1};
+ EM_COST:2,EM_RR:2,POCKET_TURNS:2,POISON_CAP:5,MICRO_CAP:3,FATIGUE_GRACE:3,OVERTIME_TURN:12,SCP001_CHANCE:0.01,SECOND_EXTRA_CARDS:1,SECOND_FIRST_PC:0,SECOND_HP:2,FIRST_FIRST_PC:-1,BREACH_GENERIC_PC:2,HUNT_DAMAGE:2,TOKEN_CAP:2,TOKEN_KEEP_FREE:1,COUNTER:true};
 
 /* ---------- definições de cartas (orientado a dados) ---------- */
 const DEFS={
@@ -393,14 +393,18 @@ function canAttack(S,side,uid){if(S.winner)return{ok:false,reason:'MATCH_OVER'};
 function attack(S,side,uid,target){const v=canAttack(S,side,uid);if(!v.ok)return v;const me=S.sides[side],foe=S.sides[other(side)],u=findUnit(S,uid).unit,i=me.field.indexOf(u);
  let t=null;if(target!=='face'&&target!=null){const tf=findUnit(S,target);if(!tf||tf.side===side)return{ok:false,reason:'BAD_TARGET'};t=tf.unit}
  u.attacked=true;if(u.statuses.some(s=>s.type==='fury')){u.statuses=u.statuses.filter(s=>s.type!=='fury');emit(S,'FURY_END',{side,uid:u.uid})}
- if(!t){emit(S,'ATTACK',{side,slot:i,uid:u.uid,target:null,tslot:i});const a=atkOf(u);damagePlayer(S,other(side),a,'attack');if(a>0&&!S.winner)drain(S,u);return{ok:true}}
+ if(!t){emit(S,'ATTACK',{side,slot:i,uid:u.uid,target:null,tslot:i});const a=atkOf(u);damagePlayer(S,other(side),a,'attack');if(a>0&&!S.winner)drain(S,u);
+  // Devastar (nas colunas ao lado da sua) e Incendiar também valem no ataque direto
+  if(!S.winner&&hasAb(u,'devastar')){const dv=kwN(u,'devastar',0),adj=[i-1,i+1].map(k=>foe.field[k]).filter(Boolean);if(dv&&adj.length){emit(S,'ABILITY',{side,uid:u.uid,name:'Devastar '+dv});for(const x of adj)if(foe.field.includes(x))damageUnit(S,x,dv,'devastate')}}
+  if(!S.winner&&hasAb(u,'incendiar')){const n=kwN(u,'incendiar',1);emit(S,'ABILITY',{side,uid:u.uid,name:'Ao atacar: Incendiar '+n});for(const x of foe.field.slice())if(x)damageUnit(S,x,n,'blaze')}
+  return{ok:true}}
  const j=foe.field.indexOf(t);emit(S,'ATTACK',{side,slot:i,uid:u.uid,target:t.uid,tslot:j});
  const h0=t.hp,ex=hasAb(u,'execucao')&&t.hp<t.maxHp?kwN(u,'execucao',0):0,back=atkOf(t);if(ex)emit(S,'ABILITY',{side,uid:u.uid,name:'Execução '+ex,target:t.uid});
  const died=damageUnit(S,t,atkOf(u)+ex,'combat'),dealt=t.lastDmg||0;
  if(died)onKill(S,u,t);else if(hasAb(u,'corrosivo')&&t.hp<h0&&me.field.includes(u)&&foe.field.includes(t))weaken(S,t,0,kwN(u,'corrosivo',2),0,'caustic');
  if(dealt>0)afterHit(S,u,t,died,me,foe);
  // o defensor revida ao mesmo tempo
- if(back>0&&me.field.includes(u)&&!S.winner){const d2=damageUnit(S,u,back,'combat');if(d2&&foe.field.includes(t))onKill(S,t,u)}
+ if(RULES.COUNTER&&back>0&&me.field.includes(u)&&!S.winner){const d2=damageUnit(S,u,back,'combat');if(d2&&foe.field.includes(t))onKill(S,t,u)}
  if(!S.winner&&me.field.includes(u)&&hasAb(u,'devastar')){const dv=kwN(u,'devastar',0),adj=[j-1,j+1].map(k=>foe.field[k]).filter(Boolean);if(dv&&adj.length){emit(S,'ABILITY',{side,uid:u.uid,name:'Devastar '+dv});for(const x of adj)if(foe.field.includes(x))damageUnit(S,x,dv,'devastate')}}
  if(!S.winner&&me.field.includes(u)&&hasAb(u,'incendiar')){const n=kwN(u,'incendiar',1);emit(S,'ABILITY',{side,uid:u.uid,name:'Ao atacar: Incendiar '+n});for(const x of foe.field.slice())if(x&&x!==t)damageUnit(S,x,n,'blaze')}
  return{ok:true}}

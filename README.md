@@ -9,7 +9,7 @@ Requisitos: Python 3 e Node.js.
 
 ```bash
 python3 tools/build.py        # gera scp_card_game.html (arquivo único, com todas as imagens embutidas)
-node tools/engine.test.js     # 76 testes das regras do combate
+node tools/engine.test.js     # 107 testes das regras
 node tools/fuzz.js 3000 mix   # partidas aleatórias checando as regras a cada ação
 ```
 
