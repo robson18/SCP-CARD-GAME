@@ -171,7 +171,7 @@ addEventListener('layout',layoutP);
 const cssN=v=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v))||0;
 const HAND=()=>window.PORTRAIT?{x:14,w:913,y:cssN('--hy')||930,cw:cssN('--hcw')||172}:BC.hand;E.RULES.SLOTS=NS;
 const CW={e:108,p:122};
-const COL={'127':'#3df07a','007':'#aab8bc','106':'#ff4a44','074':'#aab8bc','043':'#3df07a','049':'#aab8bc','682':'#9aa0a6','3008':'#a49ab8','096':'#9aa0a6','001':'#e5ac30',T074:'#b58cff',
+const COL={'1440':'#ff4a44','1178':'#ff4a44','1155':'#ff4a44','3812':'#ff4a44','127':'#3df07a','007':'#aab8bc','106':'#ff4a44','074':'#aab8bc','043':'#3df07a','049':'#aab8bc','682':'#9aa0a6','3008':'#a49ab8','096':'#9aa0a6','001':'#e5ac30',T074:'#b58cff',
  '158':'#e5c03a','088':'#3df07a','138':'#3df07a','119':'#a49ab8','075':'#aab8bc','072':'#a49ab8','082':'#aab8bc','054':'#3df07a','060':'#ff4a44','008':'#aab8bc',T088:'#7ad65a'};
 window.CARD_COL=COL;
 /* texto de habilidade gerado pelas palavras-chave, por cima da caixa bege da arte */
@@ -180,7 +180,7 @@ const KWRE=new RegExp('('+Object.keys(E.GLOSS).sort((a,b)=>b.length-a.length).ma
 const kwMark=t=>t.replace(KWRE,'<b>$1</b>');
 function kwFit(L,bw,bh,fs0){let fs=fs0;const longest=Math.max(...L.join(' ').split(' ').map(w=>w.length));for(;fs>4;fs-=.25){if(longest*.45*fs>bw)continue;let n=0;for(const x of L){let ln=1,cur=0;for(const wd of x.split(' ')){const ww=(wd.length+1)*.43*fs;if(cur+ww>bw&&cur>0){ln++;cur=ww}else cur+=ww}n+=ln}if(n*fs*1.02+(L.length-1)*fs*.25<=bh)break}return fs}
 // cartas grandes: nome + resumo; se a letra ficar pequena demais, só o nome das habilidades
-function kwBox(def,w){const d=DEF[def],b0=KWBOX[def];if(!b0||!d.desc||d.special)return'';   // carta especial (001): o texto e os ∞ já estão na arte
+function kwBox(def,w){const d=DEF[def],b0=KWBOX[def];if(!b0||!d.desc||d.special||d.printed)return'';   // printed: o texto já está na arte   // carta especial (001): o texto e os ∞ já estão na arte
 
  // habilidade exclusiva (Keter): mantém o ícone original da arte e escreve só à direita dele
  const b=d.exclusive?[b0[0],b0[5],b0[2],b0[6],b0[4]]:b0;const bw=b[3]/100*w*.94,bh=b[4]/100*w*1.318*.9;
@@ -206,7 +206,7 @@ function cardEl(c,w,cls){ // c = {def, atk?, hp?, maxHp?, sick?, statuses?}
  const d=DEF[c.def],atk=c.atk==null?d.atk:c.atk,hp=c.hp==null?d.hp:c.hp,mh=c.maxHp==null?d.hp:c.maxHp,e=document.createElement('div');
  e.className='dcard '+(d.special?'sp ':'')+(cls||'')+(c.infected?' infected':'')+(c.statuses&&c.statuses.some(s=>s.type==='silence')?' silenced':'');e.style.setProperty('--w',w+'px');e.style.setProperty('--c',COL[c.def]);if(c.uid)e.dataset.uid=c.uid;
  const art=ART[c.def]?`<div class="art ${ART[c.def]}"></div>`:`<div class="art nt"><div class="nh">${d.name}</div><div class="np"></div><div class="nx">${d.nick}</div></div>`;
- const bd=[];if(c.sick&&c.owner==='p')bd.push('<span>Zz</span>');if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))bd.push('<span class="bad">!</span>');if(c.statuses&&c.statuses.some(s=>s.type==='plague'))bd.push('<span class="pl">P</span>');if(c.copied)bd.push('<span class="cp">C</span>');if(c.statuses&&c.statuses.some(s=>s.type==='silence'))bd.push('<span class="si">MUDO</span>');if(c.infected)bd.push('<span class="inf">INF</span>');if(c.statuses&&c.statuses.some(s=>s.type==='fury'))bd.push('<span class="fu">FÚRIA</span>');{const pz=c.statuses&&c.statuses.find(s=>s.type==='poison');if(pz)bd.push(`<span class="pz">☠${pz.n}</span>`);const wk=c.statuses&&c.statuses.filter(s=>s.type==='weak').reduce((a,s)=>a+s.n,0);if(wk)bd.push(`<span class="wk">−${wk}</span>`)}
+ const bd=[];if(c.sick&&c.owner==='p')bd.push('<span>Zz</span>');if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))bd.push('<span class="bad">!</span>');if(c.statuses&&c.statuses.some(s=>s.type==='plague'))bd.push('<span class="pl">P</span>');if(c.copied)bd.push('<span class="cp">C</span>');if(c.statuses&&c.statuses.some(s=>s.type==='silence'))bd.push('<span class="si">MUDO</span>');if(c.infected)bd.push('<span class="inf">INF</span>');if(c.statuses&&c.statuses.some(s=>s.type==='fury'))bd.push('<span class="fu">FÚRIA</span>');if(c.statuses&&c.statuses.some(s=>s.type==='graffiti'))bd.push('<span class="gf">GRAFITE</span>');{const pz=c.statuses&&c.statuses.find(s=>s.type==='poison');if(pz)bd.push(`<span class="pz">☠${pz.n}</span>`);const wk=c.statuses&&c.statuses.filter(s=>s.type==='weak').reduce((a,s)=>a+s.n,0);if(wk)bd.push(`<span class="wk">−${wk}</span>`)}
  e.innerHTML=`${art}${kwBox(c.def,w)}${d.token?`<div class="tokl">${c.def==='T088'?'REPTILIANO':'FICHA 074-1'}</div>`:d.special?'':`<div class="cost" title="Custo em PC">${d.cost}</div>`}<div class="st a"><b class="${atk>d.atk?'up':atk<d.atk?'dn':''}">${d.special?'∞':atk}</b></div><div class="st h"><b class="${hp<mh?'dn':mh>d.hp?'up':''}">${d.special?'∞':hp}</b></div><div class="bdg">${bd.join('')}</div>`;
  return e}
 const slotPos=(side,i,w)=>{const[x,y,sw,sh]=SLOT[side][i];return[x+(sw-w)/2,y+(sh-w*1.318)/2]};
@@ -238,6 +238,7 @@ function preview(c){const p=$('#prev'),pi=$('#prevInfo');if(!c){p.classList.remo
  {const pz=c.statuses&&c.statuses.find(s=>s.type==='poison');if(pz)h+=`<br><i>ENVENENADA (${pz.n}):</i> sofre ${pz.n} de dano no início do turno do dono e perde 1 Veneno.`;const wk=c.statuses&&c.statuses.filter(s=>s.type==='weak').reduce((a,s)=>a+s.n,0);if(wk)h+=`<br><i>ENFRAQUECIDA:</i> −${wk} de Ataque até o próximo turno de quem enfraqueceu.`}
  if(c.statuses&&c.statuses.some(s=>s.type==='plague'))h+=`<br><i>PESTE:</i> sofre dano de novo no próximo turno do SCP-049.`;
  if(c.statuses&&c.statuses.some(s=>s.type==='uncontrolled'))h+=`<br><i>DESCONTROLADO:</i> não ataca no próximo turno.`;
+ if(c.statuses&&c.statuses.some(s=>s.type==='graffiti'))h+=`<br><i>MARCADA PELO GRAFITE:</i> não ataca neste turno e é destruída no próximo turno do SCP-1155 se ainda estiver em campo.`;
  if(c.statuses&&c.statuses.some(s=>s.type==='fury'))h+=`<br><i>FÚRIA:</i> o próximo ataque vai no inimigo mais próximo, ignorando a coluna.`;
  pi.innerHTML=h;pi.classList.add('on');pi.style.top=(30+396+6)+'px'}
 
@@ -253,7 +254,7 @@ function render(){const V=D.view;if(!V)return;
  document.querySelectorAll('#fldE .dcard,#fldP .dcard,#handL .dcard').forEach(e=>{if(e.dataset.uid&&!e.classList.contains('die')&&!e.dataset.noprev){const r=e.getBoundingClientRect(),w=parseFloat(e.style.getPropertyValue('--w'));PREV.set(e.dataset.uid,{rl:r.left,rt:r.top,rw:r.width,l:parseFloat(e.style.left),t:parseFloat(e.style.top),w,at:now})}});
  ['#fldE','#fldP','#handL'].forEach(s=>$(s).innerHTML='');
  for(const side of['e','p'])V.sides[side].field.forEach((u,i)=>{if(!u)return;const w=CW[side],el=cardEl(u,w,u.sick&&side==='p'?'sick':'');const[l,t]=slotPos(side,i,w);el.style.left=l+'px';el.style.top=t+'px';
-  if(side==='p'&&live()&&!u.sick&&!E.isBlocked(S,E.findUnit(S,u.uid)?.unit||u))el.classList.add('can');
+  if(side==='p'&&live()&&E.canAttack(S,'p',u.uid).ok)el.classList.add('can');if(AIM&&AIM.uid===u.uid)el.classList.add('aimsrc');
   if(D.tgt&&D.tgt.includes(u.uid))el.classList.add(D.picked&&D.picked.includes(u.uid)?'selc':'tg');
   el.addEventListener('mouseenter',()=>preview(u));el.addEventListener('mouseleave',()=>preview(null));
   el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el);glide(el,u.uid,l,t,w,side==='e'?(LAND?'flipE':'inE'):'inP')});
@@ -303,10 +304,10 @@ function onHand(c){if(!live())return;const d=DEF[c.def];
  D.hint=d.risk?`Escolha uma coluna livre — risco: +${d.risk} RR (${S.sides.p.rr} → ${Math.min(10,after)})${after>=10?'  ⚠ RUPTURA!':''}`:'Escolha uma coluna livre no seu lado do tabuleiro';sClick();render()}
 function onSlot(i){if(!live()||D.mode!=='play'||S.sides.p.field[i])return;
  if(T&&T.step.slot!==i){tutDeny();return}const uid=D.sel,c=S.sides.p.hand.find(x=>x.uid===uid);if(!c)return;
- if(E.TARGETED[c.def]){const ts=E.targetsFor(S,'p',c.def,i);if(ts.length){D.mode='target';D.pend={uid,slot:i};D.tgt=ts;D.hint=({'106':'CORROSÃO DIMENSIONAL: escolha o alvo para o Bolso','158':'EXTRAÇÃO DE ESSÊNCIA: escolha quem perde as habilidades','072':'APAGAR DA MEMÓRIA: escolha quem perde as habilidades nesta rodada','119':'ENVELHECIMENTO: escolha quem perde 2 ATQ e 2 VIDA'})[c.def]+' (ESC cancela)';sClick();render();return}}
+ if(E.TARGETED[c.def]){const ts=E.targetsFor(S,'p',c.def,i);if(ts.length){D.mode='target';D.pend={uid,slot:i};D.tgt=ts;D.hint=({'106':'DIMENSÃO DE BOLSO: escolha qualquer carta em campo para o Bolso','158':'EXTRAÇÃO DE ESSÊNCIA: escolha quem perde as habilidades','072':'APAGAR DA MEMÓRIA: escolha quem perde as habilidades nesta rodada','119':'ENVELHECIMENTO: escolha quem perde 2 ATQ e 2 VIDA'})[c.def]+' (ESC cancela)';sClick();render();return}}
  if((DEF[c.def].kw||[]).some(e=>e.k==='entra_peste')){const ts=E.pestTargets(S,'p');if(ts.length){D.mode='pest';D.pend={uid,slot:i};D.tgt=ts;D.picked=[];D.hint='PESTILÊNCIA: escolha até 2 alvos (ENTER confirma, ESC cancela)';sClick();render();return}}
  confirmPlay(uid,i,null)}
-function onUnit(u,side){if(!live()||side!=='e'||!D.tgt||!D.tgt.includes(u.uid))return;
+function onUnit(u,side){if(!live())return;if(!D.tgt&&side==='p'&&!D.mode){aimStart(u.uid);return}if(!D.tgt||!D.tgt.includes(u.uid))return;
  if(D.mode==='target'){confirmPlay(D.pend.uid,D.pend.slot,u.uid);return}
  if(D.mode==='pest'){const k=D.picked.indexOf(u.uid);if(k>=0)D.picked.splice(k,1);else D.picked.push(u.uid);sClick();
   if(D.picked.length>=Math.min(2,D.tgt.length)){confirmPlay(D.pend.uid,D.pend.slot,null,D.picked.slice());return}render()}}
@@ -324,8 +325,37 @@ async function act(a){if(D.busy)return false;const TG=G;D.busy=true;render();con
  if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();tutAfter(a);scryAsk();return true}
 async function runAI(TG){PES.think();while(!S.winner&&S.active==='e'&&TG===G){await sleep(210);const a=T?tutOpp():E.aiChoose(S,'e'),r=E.dispatch(S,a);await playEvents(r.events,TG)}}
 function emergency(){if(!live())return;if(T&&T.step.wait!=='protocol'){tutDeny();return}const c=E.canProtocol(S,'p');if(!c.ok){pop(window.PORTRAIT?700:1500,window.PORTRAIT?+getComputedStyle(document.documentElement).getPropertyValue('--by').replace('px','')||1200:500,{USED:'JÁ USADA',PC_LOW:'SEM PC',RR_ZERO:'RR JÁ É ZERO'}[c.reason]||'—','#ff8a6a',48);sDeny();return}clearMode();act({type:'PROTOCOL'})}
-function endTurn(){if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
+function endTurn(){aimEnd();if(!live())return;if(T&&T.step.wait!=='end'){tutDeny();return}clearMode();act({type:'END_TURN'})}
 
+/* ---------- ATAQUE COM SETA (estilo Hearthstone): arraste da sua carta até o alvo, ou clique na carta e depois no alvo ---------- */
+let AIM=null;
+const ARW=(function(){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.id='aimArrow';
+ s.innerHTML='<defs><linearGradient id="aimG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a1a12"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient><linearGradient id="aimG2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c02a14"/><stop offset="1" stop-color="#ffd35a"/></linearGradient></defs><path class="tr"/><path class="bd"/><polygon class="hd"/><circle class="rt" r="34"/>';
+ document.body.appendChild(s);return s})();
+function ctr(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+function aimTargetAt(x,y){for(const e of document.elementsFromPoint(x,y)){const c=e.closest&&e.closest('#fldE .dcard');if(c&&!c.classList.contains('die'))return{el:c,uid:+c.dataset.uid};if(e.id==='pvE'||(e.closest&&e.closest('#pvE')))return{el:$('#pvE'),uid:'face'}}return null}
+function aimDraw(x,y){if(!AIM)return;const src=unitEl(AIM.uid);if(!src){aimEnd();return}const[sx,sy]=ctr(src);const t=aimTargetAt(x,y);
+ document.querySelectorAll('.aimtg').forEach(e=>e.classList.remove('aimtg'));let ex=x,ey=y;if(t){t.el.classList.add('aimtg');[ex,ey]=ctr(t.el)}ARW.classList.toggle('lock',!!t);
+ const dx=ex-sx,dy=ey-sy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,cx=sx+dx*.5-uy*L*.18*Math.sign(dx||1),cy=sy+dy*.5+ux*L*.18*Math.sign(dx||1)-L*.12;
+ const tx=ex-ux*28,ty=ey-uy*28,dpath=`M${sx},${sy} Q${cx},${cy} ${tx},${ty}`;ARW.querySelector('.tr').setAttribute('d',dpath);ARW.querySelector('.bd').setAttribute('d',dpath);
+ const ax=ex-cx,ay=ey-cy,al=Math.hypot(ax,ay)||1,hx=ax/al,hy=ay/al,px=-hy,py=hx,b=[ex-hx*44,ey-hy*44];
+ ARW.querySelector('.hd').setAttribute('points',`${ex},${ey} ${b[0]+px*24},${b[1]+py*24} ${b[0]-hx*-6},${b[1]-hy*-6} ${b[0]-px*24},${b[1]-py*24}`);
+ const rt=ARW.querySelector('.rt');rt.setAttribute('cx',ex);rt.setAttribute('cy',ey);rt.style.transformOrigin=`${ex}px ${ey}px`;AIM.t=t}
+function aimStart(uid,drag){if(!live())return;const c=E.canAttack(S,'p',uid);
+ if(!c.ok){pop(CX(),window.PORTRAIT?700:740,{SICK:'ACABOU DE ENTRAR (Zz)',USED:'JÁ ATACOU NESTE TURNO',NO_ATK:'SEM ATAQUE',BLOCKED:'NÃO PODE ATACAR'}[c.reason]||'NÃO PODE ATACAR','#ff8a6a',46);sDeny();return}
+ if(T&&T.step.wait!=='attack'){tutDeny();return}
+ clearMode();AIM={uid,drag:!!drag};ARW.classList.add('on');sClick();render();const el=unitEl(uid);if(el){const[x,y]=ctr(el);aimDraw(x,y-60)}}
+function aimEnd(){AIM=null;ARW.classList.remove('on','lock');document.querySelectorAll('.aimtg,.aimsrc').forEach(e=>e.classList.remove('aimtg','aimsrc'))}
+async function aimFire(t){const uid=AIM.uid;aimEnd();if(!t)return;if(T&&T.step.wait==='attack'&&t.uid==='face'){tutDeny();return}await act({type:'ATTACK',uid,target:t.uid})}
+document.addEventListener('pointerdown',e=>{if(scene!=='duel'||!S)return;const c=e.target.closest&&e.target.closest('#fldP .dcard');
+ if(AIM){e.stopPropagation();e.preventDefault();const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{aimEnd();render()}return}
+ if(c&&live()&&!D.mode&&c.classList.contains('can')){e.preventDefault();aimStart(+c.dataset.uid,true);if(AIM){AIM.x0=e.clientX;AIM.y0=e.clientY}}},true);
+document.addEventListener('pointermove',e=>{if(AIM)aimDraw(e.clientX,e.clientY)},true);
+document.addEventListener('pointerup',e=>{if(!AIM||!AIM.drag)return;const moved=Math.hypot(e.clientX-(AIM.x0||0),(e.clientY-(AIM.y0||0)))>12;
+ if(moved){const t=aimTargetAt(e.clientX,e.clientY);if(t)aimFire(t);else{aimEnd();render()}}else AIM.drag=false},true);
+// o clique que inicia/encerra a mira não deve chegar aos outros manipuladores
+document.addEventListener('click',e=>{if(scene==='duel'&&(AIM||(D&&!D.tgt&&e.target.closest&&e.target.closest('#fldP .dcard.can'))))e.stopPropagation()},true);
+addEventListener('contextmenu',e=>{if(AIM){e.preventDefault();aimEnd();render()}});
 /* ---------- Autorização de Arquivo (bônus da Rebeca): escolher 1 das 2 cartas do topo ---------- */
 function scryAsk(){if(!S||S.winner||S.phase!=='scry'||S.active!=='p'||!S.scryOffer)return;const box=$('#scryBox'),row=box.querySelector('.scr');row.innerHTML='';
  S.scryOffer.cards.forEach(c=>{const el=cardEl({def:c.def},230,'scc');el.style.position='relative';el.style.left=el.style.top='auto';
@@ -425,7 +455,7 @@ async function playEvents(evs,T){
    pop(r.offsetLeft+r.offsetWidth+46,r.offsetTop+18,(g?'+':'')+ev.delta+' RR',g?'#ff7a4a':'#6dff8a',44);if(g)tone(240,.1,'square',.06,160);else tone(700,.1,'sine',.07);await sleep(ev.reason==='breach'?500:420);break}
   case 'PROTOCOL_USED':if(me)PES.react('desconfiada');setView();tone(560,.2,'sine',.08,880);await sleep(260);break;
   case 'COMBAT_STARTED':setView();await sleep(180);break;
-  case 'ATTACK':{setView();const el=unitEl(ev.uid);colHi(ev.slot,'on');cols[ev.tslot!=null?ev.tslot:ev.slot].classList.add('atk');if(el){const a=center(el),side=ev.side,te=ev.target?unitEl(ev.target):null,ty=te?center(te)[1]:((BC.face||{p:282,e:620})[side]),tx2=te?center(te)[0]:a[0],dx=tx2-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1;
+  case 'ATTACK':{setView();const el=unitEl(ev.uid);if(el){const a=center(el),side=ev.side,te=ev.target?unitEl(ev.target):null,ty=te?center(te)[1]:((BC.face||{p:282,e:620})[side]),tx2=te?center(te)[0]:a[0],dx=tx2-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1;
     el.style.zIndex=30;el.classList.add('atk');
     el.style.transition='transform .11s cubic-bezier(.3,0,.5,1)';el.style.transform=`translate(${-dx/L*10}px,${-dy/L*10}px) scale(1.04)`;await sleep(110);   // preparo
     el.style.transition='transform .12s cubic-bezier(.6,0,.9,.4)';el.style.transform=`translate(${dx*.62}px,${dy*.62}px) scale(1.1)`;await sleep(120);         // investida
@@ -510,20 +540,21 @@ function ui0(){$('#handL').innerHTML='';$('#fldE').innerHTML='';$('#fldP').inner
 /* ---------- TUTORIAL com a pesquisadora ---------- */
 const TSTEPS=[
  {x:1,t:'Antes de duelar de verdade, vou te mostrar como a gente faz aqui no Site-19. É rapidinho.'},
- {x:0,hi:'#pvP',t:'Esses são os seus <b>PONTOS DE VIDA</b>. Você começa com 20. Se chegar a zero, perdeu.'},
+ {x:0,hi:'#pvP',t:'Esses são os seus <b>PONTOS DE VIDA</b>. Você começa com 30. Se chegar a zero, perdeu.'},
  {x:5,hi:'#pvE',t:'E esses são os meus. Seu objetivo é <b>zerar os meus PV</b>.'},
- {x:1,hi:'#pcBox',t:'<b>PC</b> são os Pontos de Contenção: a energia para usar SCPs. Começa em 2 e sobe 1 por turno, até 5.'},
+ {x:1,hi:'#pcBox',t:'<b>PC</b> são os Pontos de Contenção: a energia para usar SCPs. Começa em 2 e sobe 1 por turno, até 10. Os SCPs Keter mais perigosos custam de 7 a 10.'},
  {x:3,hi:'#handL',t:'Essa é a sua mão. O <b>número azul</b> no canto é o custo em PC. Passe o mouse numa carta para ler o que ela faz.'},
  {x:5,wait:'play',def:'127',slot:1,t:'Vamos lá: clique no <b>SCP-127</b> (custa 2) e depois no <b>espaço destacado</b>.'},
  {x:1,hi:()=>pUnit(1),t:'Carta recém-jogada fica com <b>Zz</b>: ela só ataca a partir do próximo turno.'},
- {x:3,hi:()=>cols[1],t:'Cada carta ataca <b>só a coluna da frente</b>. Se a coluna inimiga estiver vazia, o dano vai direto nos meus PV.'},
+ {x:3,hi:'#pvE',t:'Para <b>atacar</b>, arraste da sua carta até o alvo: uma carta minha ou os meus PV. Quem é atacado <b>revida</b> com o próprio Ataque.'},
  {x:5,wait:'end',hi:'#btnEnd',t:'Seu PC acabou. Clique em <b>ENCERRAR TURNO</b>. Aí é a minha vez.'},
  {x:6,hi:()=>eUnit(2),t:'Coloquei um SCP-127 na terceira coluna. Na frente dele não tem nada seu... no meu próximo turno ele te acerta.'},
- {x:5,wait:'play',def:'007',slot:2,t:'<b>Bloqueie!</b> Jogue o <b>SCP-007</b> (custa 3) na coluna da frente dele.'},
+ {x:5,wait:'play',def:'007',slot:2,t:'Agora jogue o <b>SCP-007</b> (custa 3) no espaço destacado.'},
+ {x:6,wait:'attack',hi:()=>pUnit(1),t:'Seu <b>SCP-127</b> já pode atacar. <b>Arraste dele até o meu SCP-127</b> (ou clique nele e depois no alvo).'},
  {x:3,hi:'#rrP',t:'Viu o <b>RR</b> subir? É o Risco de Ruptura. SCPs instáveis aumentam o risco quando entram em campo.'},
  {x:6,hi:'#rrP',t:'Se o RR chegar a <b>10</b>, acontece uma <b>RUPTURA</b>: algo foge do controle, você leva dano e o RR volta para 5.'},
- {x:5,wait:'end',hi:'#btnEnd',t:'Dica: passe o mouse em ENCERRAR TURNO para ver o dano que cada carta vai causar. Agora <b>encerre o turno</b>.'},
- {x:1,hi:()=>pUnit(2),t:'Seu SCP-007 aguentou meu ataque. Ele tem <b>Drenar 3</b>: quando causar dano em combate, recupera 3 de vida. Cada classe tem as suas palavras-chave: <b>Safe</b> protege e cura, <b>Euclid</b> enfraquece e envenena, <b>Keter</b> ataca forte.'},
+ {x:5,wait:'end',hi:'#btnEnd',t:'Cada carta ataca <b>uma vez por turno</b>. Agora <b>encerre o turno</b>.'},
+ {x:1,hi:()=>pUnit(2),t:'Esse é o SCP-007. Ele tem <b>Drenar</b>: quando causar dano em combate, recupera vida. Cada classe tem as suas palavras-chave: <b>Safe</b> protege e cura, <b>Euclid</b> enfraquece e envenena, <b>Keter</b> ataca forte.'},
  {x:3,hi:'#btnEmerg',t:'Esse é o <b>Protocolo de Contenção de Emergência</b>: custa 2 PC e baixa o seu RR em 2. Uma vez por turno.'},
  {x:5,wait:'protocol',hi:'#btnEmerg',t:'Use agora para <b>zerar o risco</b>.'},
  {x:6,t:'Por último: SCPs <b>Keter</b>, como o 106, são agressivos e instáveis: aumentam muito o RR. Use com cuidado.'},
@@ -545,7 +576,7 @@ function tutRing(){const r=$('#tutRing');const el=T&&!D.busy&&tutTarget();if(!el
  const cy=(b.top-sc.top)/k;$('#coach').classList.toggle('top',cy>300&&cy<560&&!(st=>st&&st.wait==='play'&&!D.sel)(T.step))}
 function tutNext(){if(!T||T.step.wait)return;sClick();if(T.step.last){tutEnd();return}T.i++;tutShow()}
 function tutAfter(a){if(!T||!T.step.wait)return;const st=T.step;
- const ok=(st.wait==='play'&&a.type==='PLAY'&&a.def===st.def)||(st.wait==='end'&&a.type==='END_TURN')||(st.wait==='protocol'&&a.type==='PROTOCOL');
+ const ok=(st.wait==='play'&&a.type==='PLAY'&&a.def===st.def)||(st.wait==='end'&&a.type==='END_TURN')||(st.wait==='attack'&&a.type==='ATTACK')||(st.wait==='protocol'&&a.type==='PROTOCOL');
  if(ok){T.i++;tutShow()}}
 function tutDeny(){sDeny();pop(CX(),470,'SIGA A PESQUISADORA','#ffd36a',48)}
 function tutEnd(){T=null;S.profiles.e='defensive';try{SAVE.tutDone=true;persist()}catch(e){}$('#coach').classList.add('hid');$('#tutRing').style.display='none';clearInterval(typeTm);render()}
@@ -577,7 +608,7 @@ $('#btnEmerg').addEventListener('mouseenter',()=>{if(S&&live()){D.hint='Contenç
 $('#btnEmerg').addEventListener('mouseleave',()=>{if(S&&D.mode===null){D.hint='';render()}});
 $('#btnEnd').addEventListener('click',()=>{audio();clearForecast();if(S)endTurn()});
 function clearForecast(){document.querySelectorAll('.fcast').forEach(x=>x.remove())}
-function forecast(){clearForecast();if(!live())return;const pv=E.previewCombat(S,'p'),agg={};
+function forecast(){clearForecast();return;const pv=E.previewCombat(S,'p'),agg={};
  for(const a of pv.attacks){if(a.target==null)continue;const k=a.target;agg[k]=agg[k]||{d:0,kill:false,prot:false};agg[k].d+=a.dmg;agg[k].kill=a.kills;agg[k].prot=agg[k].prot||a.prot}
  for(const uid in agg){const g=agg[uid],el=unitEl(+uid);if(!el)continue;const[x,y]=P2W(...center(el)),d=document.createElement('div');d.className='fcast';d.textContent=(g.kill?'☠ ':'')+'−'+g.d+(g.prot?' (fica 1)':'');d.style.left=x+'px';d.style.top=y+'px';WRAP.appendChild(d)}
  for(const a of pv.attacks){if(a.target!=null)continue;const d=document.createElement('div');d.className='fcast face';d.textContent='−'+a.dmg+' PV';{const[fx,fy]=P2W(SLOT.e[a.slot][0]+SLOT.e[a.slot][2]/2,SLOT.e[a.slot][1]+SLOT.e[a.slot][3]/2);d.style.left=fx+'px';d.style.top=fy+'px'}WRAP.appendChild(d)}}
@@ -589,7 +620,7 @@ function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// DUELO DE TESTE</div>
  $('#x').onclick=()=>UI.close(true);$('#dq').onclick=()=>{UI.close();G++;T=null;go(NPC_().room,'back')}}
 function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
  if(k==='f'){speedToggle();return}
- if(e.key==='Escape'){if(D.mode||D.sel){clearMode();return}pause();return}
+ if(e.key==='Escape'){if(AIM){aimEnd();render();return}if(D.mode||D.sel){clearMode();return}pause();return}
  if(k==='enter'||k===' '){e.preventDefault();if(T&&!T.step.wait&&!D.busy){tutNext();return}if(D.mode==='pest'){pestConfirm();return}endTurn();return}
  if(k==='q')emergency()}
 return{setPrev(uid,r){PREV.set(String(uid),{rl:r.left,rt:r.top,rw:r.width,at:performance.now()})},enter(pre){newGame(pre==='tutorial')},leave(){G++;T=null;UI.close();preview(null);$('#coach').classList.add('hid');$('#tutRing').style.display='none'},key,_dbg:()=>({S,D,render,anim001,PES})}

@@ -1,7 +1,7 @@
 /* ====================================================================
    NOVAS CENAS: laboratório, conversa e duelo
    ==================================================================== */
-:root{--a074:url(@@A:card_074.webp@@);--a043:url(@@A:card_043.webp@@);--a682:url(@@A:card_682.webp@@);--a001:url(@@A:card_001.webp@@);--a3008:url(@@A:card_3008.webp@@);--a096:url(@@A:card_096.webp@@);--a049:url(@@A:card_049.webp@@);--a127:url(@@A:card_127.webp@@);--a007:url(@@A:card_007.webp@@);--a106:url(@@A:card_106.webp@@);--a158:url(@@A:card_158.webp@@);--a088:url(@@A:card_088.webp@@);--a138:url(@@A:card_138.webp@@);--a119:url(@@A:card_119.webp@@);--a075:url(@@A:card_075.webp@@);--a072:url(@@A:card_072.webp@@);--a082:url(@@A:card_082.webp@@);--a054:url(@@A:card_054.webp@@);--a060:url(@@A:card_060.webp@@);--a008:url(@@A:card_008.webp@@);--icS:url(@@A:ic_sword.png@@);--icH:url(@@A:ic_heart.png@@);--expr:url(@@A:expr.webp@@)}
+:root{--a1440:url(@@A:card_1440.webp@@);--a1178:url(@@A:card_1178.webp@@);--a1155:url(@@A:card_1155.webp@@);--a3812:url(@@A:card_3812.webp@@);--a074:url(@@A:card_074.webp@@);--a043:url(@@A:card_043.webp@@);--a682:url(@@A:card_682.webp@@);--a001:url(@@A:card_001.webp@@);--a3008:url(@@A:card_3008.webp@@);--a096:url(@@A:card_096.webp@@);--a049:url(@@A:card_049.webp@@);--a127:url(@@A:card_127.webp@@);--a007:url(@@A:card_007.webp@@);--a106:url(@@A:card_106.webp@@);--a158:url(@@A:card_158.webp@@);--a088:url(@@A:card_088.webp@@);--a138:url(@@A:card_138.webp@@);--a119:url(@@A:card_119.webp@@);--a075:url(@@A:card_075.webp@@);--a072:url(@@A:card_072.webp@@);--a082:url(@@A:card_082.webp@@);--a054:url(@@A:card_054.webp@@);--a060:url(@@A:card_060.webp@@);--a008:url(@@A:card_008.webp@@);--icS:url(@@A:ic_sword.png@@);--icH:url(@@A:ic_heart.png@@);--expr:url(@@A:expr.webp@@)}
 .mk.lab{--c:#7fd6ff;--b:#0e2a3a;font-size:10px}
 #sceneLab,#sceneDlg,#sceneDuel{overflow:hidden;background:#050506}
 
@@ -63,7 +63,7 @@
 .dcard{position:absolute;z-index:3;width:var(--w);height:calc(var(--w)*1.318);font-size:calc(var(--w)*.185);cursor:pointer;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.2,.8,.25,1)}
 .dcard.glide{transition:transform .38s cubic-bezier(.2,.8,.25,1);z-index:35}
 .dcard .art{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
-.art.s127{background-image:var(--a127)}.art.s007{background-image:var(--a007)}.art.s106{background-image:var(--a106)}
+.art.s127{background-image:var(--a127)}.art.s007{background-image:var(--a007)}.art.s106{background-image:var(--a106)}.art.s1440{background-image:var(--a1440)}.art.s1178{background-image:var(--a1178)}.art.s1155{background-image:var(--a1155)}.art.s3812{background-image:var(--a3812)}
 .dcard .st{position:absolute;bottom:1.1%;height:11%;width:35%;box-sizing:border-box;background:#0d0a09;border:calc(var(--w)*.014) solid var(--c);border-radius:calc(var(--w)*.03);display:flex;align-items:center;justify-content:center;gap:.14em;font-family:'VT323',monospace;line-height:1;color:#f3dcc0}
 .dcard .st.a{left:11.5%}.dcard .st.h{right:11%}
 .dcard .st::before{content:"";width:.8em;height:.8em;background:center/contain no-repeat}
@@ -1156,3 +1156,20 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 #dfx.b9 .bgl{left:1010px;top:140px;width:210px;height:140px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,60,.3),transparent 70%);animation:tank 2.4s ease-in-out infinite}
 #sceneDuel.b9 .deck.de i{background-image:url(@@A:deck_e9.webp@@)}#sceneDuel.b9 .deck.dp i{background-image:url(@@A:deck_p9.webp@@)}
 #sceneDuel.b9 .deck.de{left:238px;top:318px;width:168px;height:162px}#sceneDuel.b9 .deck.de b{left:67px;top:87px}
+
+/* ====== ataque escolhido (estilo Hearthstone) ====== */
+#aimArrow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9998;pointer-events:none;display:none;overflow:visible}
+#aimArrow.on{display:block}
+#aimArrow .tr{fill:none;stroke:#3a0806;stroke-width:26;stroke-linecap:round;opacity:.55}
+#aimArrow .bd{fill:none;stroke:url(#aimG);stroke-width:16;stroke-linecap:round;stroke-dasharray:22 12;animation:aimD .5s linear infinite}
+@keyframes aimD{to{stroke-dashoffset:-34}}
+#aimArrow .hd{fill:#ffcf5a;stroke:#3a0806;stroke-width:4;stroke-linejoin:round}
+#aimArrow .rt{fill:none;stroke:#ffcf5a;stroke-width:5;opacity:0;transition:opacity .12s}
+#aimArrow.lock .rt{opacity:1;animation:aimR 1s linear infinite}
+#aimArrow.lock .bd{stroke:url(#aimG2)}
+@keyframes aimR{to{transform:rotate(360deg)}}
+.dcard.aimsrc{filter:drop-shadow(0 0 14px #ffd36a) brightness(1.12)}
+.dcard.aimtg{filter:drop-shadow(0 0 16px #ff4a3a) brightness(1.15)}
+#pvE.aimtg{box-shadow:0 0 0 4px #ff4a3a,0 0 22px #ff3a2a!important}
+.dcard.can{cursor:grab}
+.bdg .gf{background:#7a0f14;color:#ffd0c0}
