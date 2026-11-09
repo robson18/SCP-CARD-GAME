@@ -39,14 +39,7 @@ jobs:
           java-version: '21'
       - name: Montar o aplicativo Android (APK)
         run: bash android/build_apk.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: scp_card_game
-          path: |
-            scp_card_game.html
-            SCP_Card_Game_Windows.zip
-            SCP_Card_Game_Android.apk
-          retention-days: 30
+      # os arquivos vão direto para a Release (a cópia extra em 'artifacts' enchia a cota de armazenamento do Actions)
       - name: Atualizar a Release "Versão de teste"
         env:
           GH_TOKEN: ${{ github.token }}
