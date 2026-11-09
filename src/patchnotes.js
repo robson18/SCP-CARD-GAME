@@ -1,12 +1,18 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
- {v:'0.35',d:'09/11/2026',t:'Ataque escolhido e Keter únicas',i:[
+ {v:'0.36',d:'09/11/2026',t:'Ataque escolhido e Keter únicas',i:[
   'O combate não é mais automático: no seu turno, arraste da sua carta até o alvo (uma carta inimiga ou os PV do oponente) para atacar, com uma seta de mira. Também dá para clicar na carta e depois no alvo.',
   'Cada carta ataca uma vez por turno (as recém-jogadas, com Zz, só no turno seguinte), e quem é atacado revida com o próprio Ataque.',
-  'O PC agora sobe até 10 e os PV começam em 30, para dar tempo de chegar às cartas mais caras.',
+  'Os PV agora começam em 30, para dar tempo de chegar às cartas mais caras.',
   'Novas cartas Keter com habilidades únicas (7 a 10 PC): SCP-1440 (Maldição dos Três Irmãos), SCP-1178 (Alerta Nuclear), SCP-1155 (Atração do Grafite) e SCP-3812 (Colapso de Realidade).',
   'SCP-106 com arte nova e a Dimensão de Bolso: escolha qualquer carta em campo para mandar ao Bolso por 2 turnos.']},
+ {v:'0.35',d:'08/11/2026',t:'PC até 10',i:[
+  'O limite de PC subiu de 5 para 10: começa em 2 e ganha 1 por turno até chegar a 10.',
+  'Os custos das cartas agora vão de 1 a 8, em vez de quase todos 2, 3 ou 5.',
+  'Cartas caras ficaram mais fortes: SCP-682 e SCP-096 custam 8 PC, SCP-106 e SCP-060 custam 7.',
+  'Cartas baratas para o começo da partida: SCP-008 e SCP-158 custam 1 PC.',
+  'Atributos reajustados e testados em milhares de partidas simuladas.']},
  {v:'0.34.1',d:'08/11/2026',t:'Movimento sem travar',i:[
   'O mapa do Site-19 rodava a uns 15 quadros por segundo por causa da sombra das nuvens; agora roda liso (cerca de 4× mais rápido), sem mudar o visual.',
   'O agente não engancha mais em quinas de móveis, paredes e cantos de corredor: quando bate, desliza pela borda e contorna a quina sozinho, em todas as salas e no mapa.',
