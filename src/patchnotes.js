@@ -1,6 +1,9 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.37.3',d:'10/11/2026',t:'Animações orgânicas no Setor Safe',i:[
+  'Os personagens e SCPs do Setor Safe (sala e mesa) deixaram de ser esticados e encolhidos: agora são redesenhados linha a linha, com ondas suaves.',
+  'O SCP-999 ondula como gelatina, os SCP-131 balançam a ponta, o gato respira pelo meio do corpo, as pessoas respiram pelo peito e quem digita mexe só os braços.']},
  {v:'0.37.2',d:'10/11/2026',t:'Mesas e animações corrigidas',i:[
   'Os baralhos na mesa não deslizam mais para baixo a cada compra: era isso que deixava um recorte torto por cima do cenário (no Setor Safe parecia um personagem sobreposto). Agora ficam parados e só o contador muda; vazio, o baralho escurece.',
   'Com os baralhos fixos, somem os remendos borrados que apareciam atrás deles nas mesas da Pesquisa, Engenharia e Administração.',
