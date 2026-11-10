@@ -1,6 +1,12 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.37.2',d:'10/11/2026',t:'Mesas e animações corrigidas',i:[
+  'Os baralhos na mesa não deslizam mais para baixo a cada compra: era isso que deixava um recorte torto por cima do cenário (no Setor Safe parecia um personagem sobreposto). Agora ficam parados e só o contador muda; vazio, o baralho escurece.',
+  'Com os baralhos fixos, somem os remendos borrados que apareciam atrás deles nas mesas da Pesquisa, Engenharia e Administração.',
+  'Ao jogar uma carta, ela não some mais por um instante antes de aparecer na mesa: desliza direto da mão até o espaço.',
+  'A carta comprada agora sai do seu baralho, à direita, e entra na mão.',
+  'No Setor Safe, a barra de RR do oponente saiu de cima da placa SITE-19.']},
  {v:'0.37.1',d:'09/11/2026',t:'Mesa da Pesquisa de volta',i:[
   'A mesa teste da Pesquisa saiu: voltou a mesa anterior, com a pesquisadora animada.']},
  {v:'0.36.2',d:'09/11/2026',t:'Aviso ao encerrar o turno',i:[

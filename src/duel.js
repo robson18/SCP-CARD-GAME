@@ -35,7 +35,7 @@ const CX=()=>window.PORTRAIT?470:836;
 let WT={k:1,x:0,y:0},LAND=0;const W2S=(x,y)=>[WT.x+x*WT.k,WT.y+y*WT.k];   // tabuleiro -> cena (em pé a mesa é escalada)
 // baralhos na mesa (os dois oponentes usam os mesmos)
 const DECKS=(function(){const dk={};for(const s of['e','p']){const d=document.createElement('div');d.className='deck d'+s;d.innerHTML='<i></i><b>20</b>';WRAP.appendChild(d);dk[s]=d}
- function set(d,n){d.classList.toggle('empty',!n);d.style.setProperty('--n',Math.max(0,Math.min(20,n)));d.querySelector('b').textContent=n}
+ function set(d,n){if(d._n!=null&&d._n!==n){d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse')}d._n=n;d.classList.toggle('empty',!n);d.style.setProperty('--n',Math.max(0,Math.min(20,n)));d.querySelector('b').textContent=n}
  return{el:dk,on(v){for(const s in dk)dk[s].style.display=v?'block':'none'},set(e,p){set(dk.e,e);set(dk.p,p)}}})();
 function mkRig(J,src,id){const K=J.k||1;   // K: o atlas e a tela interna estão em K× (arte em alta resolução)
  const[RX,RY,RW,RH]=J.roi,RC=J.rects,PV=J.pivot||[840,J.tbl],PIV=[PV[0]-RX,PV[1]-RY],PILE=J.pile?[J.pile[0]-RX,J.pile[1]-RY]:null,CH=RH+(PILE?50:0);
@@ -259,7 +259,7 @@ function render(){const V=D.view;if(!V)return;
   el.addEventListener('mouseenter',()=>preview(u));el.addEventListener('mouseleave',()=>preview(null));
   el.addEventListener('click',e=>{e.stopPropagation();onUnit(u,side)});$(side==='e'?'#fldE':'#fldP').appendChild(el);glide(el,u.uid,l,t,w,side==='e'?(LAND?'flipE':'inE'):'inP')});
  const HD=HAND(),hand=V.sides.p.hand,n=hand.length,step=n>1?Math.min(HD.cw+22,(HD.w-HD.cw-40)/(n-1)):0,total=(n-1)*step+HD.cw,x0=HD.x+(HD.w-total)/2,pcNow=V.sides.p.pc;
- hand.forEach((c,i)=>{const el=cardEl(c,HD.cw,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top=HD.y+'px';
+ hand.forEach((c,i)=>{const el=cardEl(c,HD.cw,'hd'),d=DEF[c.def];el.style.left=(x0+i*step)+'px';el.style.top=HD.y+'px';if(BC.cls==='b6'&&!window.PORTRAIT){el.style.setProperty('--dx',(1380-(x0+i*step)-HD.cw/2)+'px');el.style.setProperty('--dy','30px')}
   {const t=i-(n-1)/2,R=window.PORTRAIT?1.6:Math.min(3.4,16/Math.max(1,n));el.style.setProperty('--rot',(t*R).toFixed(2)+'deg');el.style.setProperty('--ay',(Math.abs(t)*Math.abs(t)*(window.PORTRAIT?1.5:3.2)).toFixed(1)+'px');el.style.setProperty('--i',i)}
   const ok=live()&&(d.special||pcNow>=d.cost&&V.sides.p.field.some(x=>!x));if(!ok)el.classList.add('nope');if(d.special)el.classList.add('gold');if(!d.special&&pcNow<d.cost)el.querySelector('.cost').classList.add('lo');
   if(D.sel===c.uid)el.classList.add('selc');
@@ -457,7 +457,7 @@ async function playEvents(evs,T){
   case 'OVERTIME':{setView();if(!D.otShown){D.otShown=1;await banner('COLAPSO DA CONTENÇÃO','A partida se arrastou: dano crescente a cada turno',1300)}break}
   case 'BONUS_PC':setView();break;
   case 'FATIGUE':setView();pop(CX(),me?700:300,'FADIGA −'+ev.amount,'#ff5a56',58);await sleep(600);break;
-  case 'PC_SPENT':setView();if(me){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
+  case 'PC_SPENT':if(me)break;setView();if(me){const b=$('#pcBox');pop(b.offsetLeft+90,b.offsetTop-6,'−'+ev.amount+' PC','#7dd6ff',46)}await sleep(140);break;
   case 'CARD_PLAYED':if(!me&&PES.on()){await PES.playCard(ev.slot);}setView();LAND=0;tone(220,.12,'triangle',.08,330);if(me)PES.react(DEF[ev.def]&&DEF[ev.def].cost>=5?'surpresa':null);await sleep(me?420:260);break;
   case 'RISK_CHANGED':{setView();const r=$(me?'#rrP':'#rrE');r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');const g=ev.delta>0;
    pop(r.offsetLeft+r.offsetWidth+46,r.offsetTop+18,(g?'+':'')+ev.delta+' RR',g?'#ff7a4a':'#6dff8a',44);if(g)tone(240,.1,'square',.06,160);else tone(700,.1,'sine',.07);await sleep(ev.reason==='breach'?500:420);break}

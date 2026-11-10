@@ -94,7 +94,7 @@
 .dcard.inE{animation:inE .42s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes inE{0%{opacity:0;transform:translateY(-60px) scale(.85)}60%{opacity:1}100%{transform:none}}
 .dcard.draw{animation:drawIn .45s cubic-bezier(.2,.8,.25,1)}
-@keyframes drawIn{0%{opacity:0;transform:translate(360px,40px) rotate(14deg) scale(.8)}100%{opacity:1;transform:none}}
+@keyframes drawIn{0%{opacity:.2;transform:translate(var(--dx,360px),var(--dy,40px)) rotate(14deg) scale(.7)}35%{opacity:1}100%{opacity:1;transform:translateX(var(--px,0px)) translateY(var(--ay,0px)) rotate(var(--rot,0deg))}}
 /* golpe: quem recebe pisca branco e é empurrado na direção do ataque */
 .dcard.hit{animation:hitK .32s cubic-bezier(.2,.8,.3,1)}
 @keyframes hitK{0%{transform:none}25%{transform:translate(var(--kx),var(--ky)) rotate(2deg)}100%{transform:none}}
@@ -1019,11 +1019,12 @@ body:not(.portrait) #sceneDuel.b6 #prev{left:1318px;top:120px}
 body:not(.portrait) #sceneDuel.b6 #pkE,#sceneDuel.b6 #pkP{display:none!important}
 /* baralhos: a pilha baixa conforme as cartas saem */
 .deck{position:absolute;display:none;overflow:hidden;pointer-events:none;z-index:2}
-.deck i{position:absolute;inset:0;background:center/100% 100% no-repeat;transform:translateY(calc((20 - var(--n,20)) * 2px));transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-.deck b{position:absolute;width:60px;height:40px;margin:-20px 0 0 -30px;border-radius:20px;background:#0c0a0e;border:3px solid #e5ac30;color:#fff;font:normal 32px/34px 'VT323',monospace;text-align:center;box-shadow:0 0 0 2px #000;transform:translateY(calc((20 - var(--n,20)) * 2px));transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.deck i{position:absolute;inset:0;background:center/100% 100% no-repeat;transition:filter .4s}
+.deck b{position:absolute;width:60px;height:40px;margin:-20px 0 0 -30px;border-radius:20px;background:#0c0a0e;border:3px solid #e5ac30;color:#fff;font:normal 32px/34px 'VT323',monospace;text-align:center;box-shadow:0 0 0 2px #000}
 .deck.de{left:209px;top:281px;width:183px;height:163px}.deck.de i{background-image:url(@@A:deck_e.webp@@)}.deck.de b{left:73px;top:102px}
 .deck.dp{left:1281px;top:756px;width:199px;height:182px}.deck.dp i{background-image:url(@@A:deck_p.webp@@)}.deck.dp b{left:127px;top:114px}
-.deck.empty i,.deck.empty b{opacity:0}
+.deck.empty i{filter:brightness(.4) saturate(.3)}.deck.empty b{border-color:#ff5a56;color:#ff8a80}
+.deck.pulse b{animation:dkP .3s ease-out}@keyframes dkP{40%{transform:scale(1.25)}}
 /* mesa viva */
 #dfx.b6 .lampG{left:1060px;top:170px;width:420px;height:300px;background:radial-gradient(ellipse at 62% 10%,rgba(255,190,90,.28),rgba(255,160,60,.08) 45%,transparent 70%)}
 #dfx.b6 .lampC{left:1265px;top:185px;width:80px;height:50px}
@@ -1177,3 +1178,5 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 /* aviso de cartas sem atacar */
 .dcard.nudge{animation:nudgeA .9s ease-in-out 2}
 @keyframes nudgeA{0%,100%{filter:none}50%{filter:drop-shadow(0 0 16px #ffd36a) brightness(1.25)}}
+
+#sceneDuel.b9 #rrE{top:256px!important}
