@@ -47,15 +47,15 @@ const Feel=(function(){
    com ondas suaves e subpixel: o 999 ondula como gelatina, os 131 balançam a ponta, as pessoas respiram pelo peito
    (os pés e a mesa ficam parados) e quem digita mexe só os braços. */
 const Wob=(function(){const L=[];
- function add(img){const kind=['blob','hop','cat','read','type','breath'].find(k=>img.classList.contains(k))||'breath',board=img.classList.contains('x9');
+ function add(img){const kind=['blob','hop','cat','read','type','breath'].find(k=>img.classList.contains(k))||(img.classList.contains('bType')?'type':'breath'),board=img.classList.contains('x9'),room=img.closest('#eacts')?'eng':img.closest('#aacts')?'adm':'safe';
   const go=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.className='wb'+(board?' x9':'');c.style.cssText=img.style.cssText+';position:absolute;pointer-events:none';
-   img.parentNode.insertBefore(c,img);img.style.display='none';const g=c.getContext('2d');g.imageSmoothingEnabled=true;L.push({c,g,img,kind,board,ph:Math.random()*6.28,K:c.width/(parseFloat(img.style.width)||c.width)})};
+   img.parentNode.insertBefore(c,img);img.style.display='none';const g=c.getContext('2d');g.imageSmoothingEnabled=true;L.push({c,g,img,kind,board,room,ph:Math.random()*6.28,K:c.width/(parseFloat(img.style.width)||c.width)})};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})}
- document.querySelectorAll('img.sa').forEach(add);
+ document.querySelectorAll('img.sa,#eacts img.ea,#aacts img.ea').forEach(add);
  const bell=(v,m,s)=>Math.exp(-((v-m)*(v-m))/(2*s*s));
- let last=0;(function tick(ms){requestAnimationFrame(tick);if(ms-last<33)return;last=ms;const onRoom=scene==='safe',onBoard=scene==='duel'&&$('#dfx').classList.contains('b9');if(!onRoom&&!onBoard)return;
+ let last=0;(function tick(ms){requestAnimationFrame(tick);if(ms-last<33)return;last=ms;const onBoard=scene==='duel'&&$('#dfx').classList.contains('b9');if(!onBoard&&scene!=='safe'&&scene!=='eng'&&scene!=='adm')return;
   if(document.body.classList.contains('nofx'))return;const t=ms/1000;
-  for(const o of L){if(o.board?!onBoard:!onRoom)continue;const{c,g,img,K,ph}=o,w=c.width,h=c.height;g.clearRect(0,0,w,h);
+  for(const o of L){if(o.board?!onBoard:scene!==o.room)continue;const{c,g,img,K,ph}=o,w=c.width,h=c.height;g.clearRect(0,0,w,h);
    const br=.5+.5*Math.sin(t*1.7+ph);
    for(let y=0;y<h;y++){const v=y/h,up=1-v;let dx=0,dy=0;
     if(o.kind==='blob'){dx=Math.sin(t*2.3+v*6+ph)*2.2*K*Math.sin(Math.PI*v);dy=-(.5+.5*Math.sin(t*1.5+ph))*2.4*K*up}

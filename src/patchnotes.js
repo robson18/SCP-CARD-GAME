@@ -1,6 +1,8 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.37.4',d:'10/11/2026',t:'Animações orgânicas na Engenharia e na Administração',i:[
+  'Os funcionários da Engenharia e da Administração agora usam a mesma animação do Setor Safe: respiram pelo peito e quem digita mexe os braços, em vez de a imagem inteira tremer ou deslizar.']},
  {v:'0.37.3',d:'10/11/2026',t:'Animações orgânicas no Setor Safe',i:[
   'Os personagens e SCPs do Setor Safe (sala e mesa) deixaram de ser esticados e encolhidos: agora são redesenhados linha a linha, com ondas suaves.',
   'O SCP-999 ondula como gelatina, os SCP-131 balançam a ponta, o gato respira pelo meio do corpo, as pessoas respiram pelo peito e quem digita mexe só os braços.']},
