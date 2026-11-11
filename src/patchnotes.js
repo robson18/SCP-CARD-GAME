@@ -1,6 +1,11 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.38',d:'11/11/2026',t:'Laboratório vivo e pesquisadora nova',i:[
+  'A sala da Pesquisa ganhou a arte nova, em alta resolução.',
+  'A pesquisadora foi recriada por código em camadas (cabeça, corpo e mãos): ela respira, pisca, balança o coque, digita em rajadas no teclado e de vez em quando para para olhar o monitor. Quando você chega perto, ela larga o teclado e olha para você.',
+  'Cada tecla pulsa o brilho do monitor dela.',
+  'Ambiente vivo: as folhas da planta balançam, sobe fumaça do café, o monitor do fundo mostra um eletro, a ventilação solta vapor, os frascos da bancada borbulham e a lâmpada da bancada pisca.']},
  {v:'0.37.4',d:'10/11/2026',t:'Animações orgânicas na Engenharia e na Administração',i:[
   'Os funcionários da Engenharia e da Administração agora usam a mesma animação do Setor Safe: respiram pelo peito e quem digita mexe os braços, em vez de a imagem inteira tremer ou deslizar.']},
  {v:'0.37.3',d:'10/11/2026',t:'Animações orgânicas no Setor Safe',i:[

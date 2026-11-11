@@ -164,9 +164,7 @@ SC.lab=makeRoom({key:'lab',npcKey:'pes',from:'fromLab',W:1448,H:1086,f:1.15,walk
  ids:{world:'#labWorld',pl:'#lpl',shadow:'#lshadow',prompt:'#labPrompt',help:'#labHelp',bubble:'#bubHit',dust:'#ldust'},
  BL:[[545,395,900,626],[572,560,662,662],[92,488,442,760],[1040,575,1345,760],[1165,495,1352,580],[1092,390,1232,494],[1312,395,1402,548],[50,395,132,425],[100,792,382,915],[1012,798,1342,915]],
  inside:(x,y)=>(x>=100&&x<=1348&&y>=408&&y<=896)||(x>=692&&x<=762&&y>896&&y<=1080),
- npc:{x:725,y:648,rx:230,ry:115},
- extra(){const img=$('#labImg');const go2=()=>{for(const[id,x,y]of[['handA',699,489],['handB',739,489]]){$('#'+id).getContext('2d').drawImage(img,x,y,14,14,0,0,14,14)}};
-  if(img.complete&&img.naturalWidth)go2();else img.addEventListener('load',go2,{once:true})}});
+ npc:{x:725,y:648,rx:230,ry:115}});
 
 /* ---------- Setor de Engenharia ---------- */
 SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:0.92,walk:285,run:460,start:[772,1000],exitY:1012,hw:16,dustCol:'255,210,150',

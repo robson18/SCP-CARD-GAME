@@ -64,7 +64,7 @@ sub(" if(SHOPS[node]){openWin(`<h2>MÁQUINA DE VENDA</h2>"," if(SHOPS[node]&&SAV
 sub('  <div class="row"><span>Tela cheia</span><div class="tog" id="tfs">ALTERNAR</div></div>\n','  <div class="row"><span>Tela cheia</span><div class="tog" id="tfs">ALTERNAR</div></div>\n  <div class="row"><span>Teste do SCP-001 (força a manifestação)</span><div class="tog ${S001().test?\'on\':\'\'}" id="t001">${S001().test?\'LIGADO\':\'DESLIGADO\'}</div></div>\n')
 sub("  tg('#tcrt','crt');tg('#tfx','fx');","  tg('#tcrt','crt');tg('#tfx','fx');\n  $('#t001').onclick=()=>{const z=S001();z.test=!z.test;if(z.test){z.unlocked=true;z.usedOp=false}persist();const el=$('#t001');el.classList.toggle('on',z.test);el.textContent=z.test?'LIGADO':'DESLIGADO';sHover()};")
 # novas cenas (JS)
-sub("/* ====================== entrada global ====================== */",rd('src/engine.js')+"\n"+rd('src/mapfx.js')+"\n"+rd('src/room.js')+"\n"+rd('src/dlg.js')+"\n"+rd('src/duel.js')+"\n"+rd('src/cards_ui.js')+"\n"+rd('src/intro.js')+"\n"+rd('src/patchnotes.js')+"\n"+rd('src/save.js')+"\nwindow.__saveSys=SaveSys;\n"+rd('src/mobile.js')+"\n"+rd('src/feel.js')+"\n"+rd('src/portrait.js')+"\n/* ====================== entrada global ====================== */")
+sub("/* ====================== entrada global ====================== */",rd('src/engine.js')+"\n"+rd('src/mapfx.js')+"\n"+rd('src/room.js')+"\n"+rd('src/dlg.js')+"\n"+rd('src/duel.js')+"\n"+rd('src/cards_ui.js')+"\n"+rd('src/intro.js')+"\n"+rd('src/patchnotes.js')+"\n"+rd('src/save.js')+"\nwindow.__saveSys=SaveSys;\n"+rd('src/mobile.js')+"\n"+rd('src/feel.js')+"\n"+rd('src/labfx.js')+"\n"+rd('src/portrait.js')+"\n/* ====================== entrada global ====================== */")
 sub("addEventListener('keyup',e=>{if(scene==='map')SC.map.keyup(e)});","addEventListener('keyup',e=>{const s=SC[scene];if(s&&s.keyup)s.keyup(e)});")
 sub("addEventListener('blur',()=>SC.map.blur());","addEventListener('blur',()=>Object.values(SC).forEach(s=>s&&s.blur&&s.blur()));")
 sub(" if(UI.cur){if(e.key==='Escape')UI.close(true);return}\n SC[scene].key(e)});",
@@ -101,6 +101,7 @@ def asset(m):
     n=m.group(1);ext=n.rsplit('.',1)[1]
     return 'data:%s;base64,%s'%(mime[ext],base64.b64encode(open(R+'assets/'+n,'rb').read()).decode())
 src=re.sub(r'@@A:([^@]+)@@',asset,src)
+src=src.replace('@@LABJSON@@',json.dumps(json.load(open(R+'assets/lab_res.json')),separators=(',',':')))
 src=src.replace('@@SAFEJSON@@',json.dumps(json.load(open(R+'assets/safe_rig.json')),separators=(',',':')))
 src=src.replace('@@ADMJSON@@',json.dumps(json.load(open(R+'assets/adm_rig.json')),separators=(',',':')))
 src=src.replace('@@ENGJSON@@',json.dumps(json.load(open(R+'assets/eng_rig.json')),separators=(',',':')))

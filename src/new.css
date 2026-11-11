@@ -1180,3 +1180,8 @@ body.portrait .rigC{-webkit-mask-image:linear-gradient(to right,transparent,#000
 @keyframes nudgeA{0%,100%{filter:none}50%{filter:drop-shadow(0 0 16px #ffd36a) brightness(1.25)}}
 
 #sceneDuel.b9 #rrE{top:256px!important}
+
+/* laboratório vivo */
+#resC{left:680px;top:392px;width:90px;height:116px;pointer-events:none}
+#ecgC{mix-blend-mode:screen;opacity:.8}
+#lfx .mlamp{left:252px;top:496px;width:116px;height:64px;background:radial-gradient(ellipse at 50% 20%,rgba(255,236,190,.38),transparent 72%);mix-blend-mode:screen;animation:lampF 6.5s linear infinite}
