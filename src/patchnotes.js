@@ -1,6 +1,14 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.40',d:'31/12/2026',t:'Site-19 mais vivo e mais fluido',i:[
+  'Logística refeita: a sala ganhou cores, luz quente e brilho da máquina de vendas. Agora tem gente trabalhando: um com o carrinho, um andando, um conferindo a prateleira e um no computador.',
+  'Mapa: guardas patrulham as ruas e um helicóptero da Fundação chega, pousa no heliponto e vai embora.',
+  'Nuvens e névoa do mapa redesenhadas, com volume, luz da lua e movimento contínuo.',
+  'Pessoas e SCPs das salas se mexem a 60 quadros por segundo (eram 30) e com menos esforço do aparelho.',
+  'O agente arranca e acelera com suavidade, e a câmera das salas acompanha igual em qualquer tela.',
+  'Trocar de cena está cerca de 40% mais rápido, com uma leve aproximação de câmera.',
+  'Em aparelhos fracos, o jogo percebe a lentidão e simplifica o cenário para o personagem continuar liso.']},
  {v:'0.39',d:'31/12/2026',t:'A campanha começou de verdade',i:[
   'Os 6 duelos da campanha são jogáveis: Recreação, Safe, Engenharia, Pesquisa, Euclid e Keter. Vencer marca o setor como concluído e libera os próximos.',
   'Três oponentes novos, de identidade expurgada: o Zelador, o Chefe de Segurança e o Diretor do Site.',

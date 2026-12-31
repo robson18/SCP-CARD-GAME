@@ -47,22 +47,22 @@ const Feel=(function(){
    com ondas suaves e subpixel: o 999 ondula como gelatina, os 131 balançam a ponta, as pessoas respiram pelo peito
    (os pés e a mesa ficam parados) e quem digita mexe só os braços. */
 const Wob=(function(){const L=[];
- function add(img){const kind=['blob','hop','cat','read','type','breath'].find(k=>img.classList.contains(k))||(img.classList.contains('bType')?'type':'breath'),board=img.classList.contains('x9'),room=img.closest('#eacts')?'eng':img.closest('#aacts')?'adm':'safe';
+ function add(img){const kind=['blob','hop','cat','read','type','breath'].find(k=>img.classList.contains(k))||(img.classList.contains('bType')?'type':'breath'),board=img.classList.contains('x9'),room=img.closest('#gacts')?'log':img.closest('#eacts')?'eng':img.closest('#aacts')?'adm':'safe';
   const go=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.className='wb'+(board?' x9':'');c.style.cssText=img.style.cssText+';position:absolute;pointer-events:none';
    img.parentNode.insertBefore(c,img);img.style.display='none';const g=c.getContext('2d');g.imageSmoothingEnabled=true;L.push({c,g,img,kind,board,room,ph:Math.random()*6.28,K:c.width/(parseFloat(img.style.width)||c.width)})};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})}
- document.querySelectorAll('img.sa,#eacts img.ea,#aacts img.ea').forEach(add);
+ document.querySelectorAll('img.sa,#eacts img.ea,#aacts img.ea,#gacts img.ea').forEach(add);
  const bell=(v,m,s)=>Math.exp(-((v-m)*(v-m))/(2*s*s));
- let last=0;(function tick(ms){requestAnimationFrame(tick);if(ms-last<33)return;last=ms;const onBoard=scene==='duel'&&$('#dfx').classList.contains('b9');if(!onBoard&&scene!=='safe'&&scene!=='eng'&&scene!=='adm')return;
+ let last=0,avg=16,slow=false;/* aparelho fraco: cai sozinho para 30 fps */(function tick(ms){requestAnimationFrame(tick);if(ms-last<(slow?30:14))return;const gap=ms-last;last=ms;if(gap<200){avg+=(gap-avg)*.04;if(avg>24)slow=true}const onBoard=scene==='duel'&&$('#dfx').classList.contains('b9');if(!onBoard&&scene!=='safe'&&scene!=='eng'&&scene!=='adm'&&scene!=='log')return;
   if(document.body.classList.contains('nofx'))return;const t=ms/1000;
   for(const o of L){if(o.board?!onBoard:scene!==o.room)continue;const{c,g,img,K,ph}=o,w=c.width,h=c.height;g.clearRect(0,0,w,h);
    const br=.5+.5*Math.sin(t*1.7+ph);
-   for(let y=0;y<h;y++){const v=y/h,up=1-v;let dx=0,dy=0;
+   const st=h>150?4:3;for(let y=0;y<h;y+=st){const v=y/h,up=1-v;let dx=0,dy=0;
     if(o.kind==='blob'){dx=Math.sin(t*2.3+v*6+ph)*2.2*K*Math.sin(Math.PI*v);dy=-(.5+.5*Math.sin(t*1.5+ph))*2.4*K*up}
     else if(o.kind==='hop'){const j=Math.abs(Math.sin(t*2.2+ph));dx=Math.sin(t*3.1+ph)*1.8*K*up*up;dy=-j*2.6*K*up}
     else if(o.kind==='cat'){dy=-br*1.5*K*bell(v,.55,.2)}
     else{dy=-br*1.3*K*Math.pow(up,.8);if(o.kind==='type')dx=Math.sin(t*13+ph)*.6*K*bell(v,.62,.1);if(o.kind==='read')dx=Math.sin(t*.7+ph)*.8*K*bell(v,.15,.12)}
-    g.drawImage(img,0,y,w,1,dx,y+dy,w,2)}}})(0);
+    const sh=Math.min(st,h-y);g.drawImage(img,0,y,w,sh,dx,y+dy,w,sh+.8)}}})(0);
  return{n:()=>L.length}})();
 /* o palco nunca rola: foco ou clique em algo na borda deslocava a cena inteira */
 document.addEventListener('scroll',e=>{const t=e.target===document?document.scrollingElement:e.target;if(t&&(t===document.scrollingElement||t===document.body||t.id==='stage'||t.id==='dWrap'||(t.classList&&t.classList.contains('scene')))){if(t.scrollLeft)t.scrollLeft=0;if(t.scrollTop)t.scrollTop=0}},true);

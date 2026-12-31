@@ -26,7 +26,7 @@ sub(" route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini()
     " if(pre==='fromLab'||pre==='fromEng'||pre==='fromLog'||pre==='fromAdm'||pre==='fromSafe'||pre==='fromRec'||pre==='fromEu'||pre==='fromKeter'){const nd={fromRec:'d_rec',fromEu:'d_eu',fromKeter:'d_keter',fromLab:'d_pes',fromEng:'d_eng',fromLog:'d_log',fromAdm:'d_adm',fromSafe:'d_safe'}[pre],c2=adj[nd][0];P.e=c2.e;P.s=c2.start?0:c2.e.len;P.at=nd;P.face='down';const q2=posOn(P.e,P.s);P.x=q2.x;P.y=q2.y}\n route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini();const h=$('#help')")
 
 # ---- mapa: base limpa + efeitos vivos, minimapa limpo, movimento livre
-sub('<img id="map" alt="" src="@@A:asset05.png@@">','<img id="map" alt="" src="@@A:map_base.webp@@">\n  <canvas id="fxTrees" width="1672" height="941"></canvas><canvas id="fxWater" width="1672" height="941"></canvas><canvas id="fxCloud" width="418" height="235"></canvas>')
+sub('<img id="map" alt="" src="@@A:asset05.png@@">','<img id="map" alt="" src="@@A:map_base.webp@@">\n  <canvas id="fxTrees" width="1672" height="941"></canvas><canvas id="fxWater" width="1672" height="941"></canvas><div id="fxCloud"></div><div id="mapLife"></div>')
 sub("mx=mc.getContext('2d'),mapImg=$('#map');","mx=mc.getContext('2d'),mapImg=new Image();mapImg.src='@@A:minimap.webp@@';")
 sub("const P={e:null,s:0,at:'PLAZA',face:'down',moving:false,","const P={e:null,s:0,at:'PLAZA',face:'down',free:false,moving:false,")
 sub("const WALK=190,RUN=330;","""const WALK=190,RUN=330,LANE=17;
@@ -41,7 +41,7 @@ function freeStep(ix,iy,sp,dt){P.free=true;P.at=null;const m=Math.hypot(ix,iy)||
   const tt=tang(q[2],q[3],1),dd=(tt[0]*ix+tt[1]*iy)/m;if(Math.abs(dd)>.2){const sg=dd>0?1:-1,st=sp*dt*Math.max(.6,Math.abs(dd)),x2=P.x+tt[0]*sg*st,y2=P.y+tt[1]*sg*st;if(ok(x2,y2)){P.x=x2;P.y=y2;mv=true}}}
  P.moving=mv;P.face=Math.abs(ix)>Math.abs(iy)*1.15?(ix>0?'right':'left'):(iy>0?'down':'up')}""")
 sub("function goTo(node,open){if(UI.cur||P.anim)return;goal=node;openOnArrive=!!open;","function goTo(node,open){if(UI.cur||P.anim)return;if(P.free)snapToGraph();goal=node;openOnArrive=!!open;")
-sub(" let dir=0;const sp=keys.shift?RUN:WALK;\n"," let dir=0;const sp=keys.shift?RUN:WALK;\n if(manual){freeStep(ix,iy,sp,dt);return}\n if(P.free){if(route&&route.length)snapToGraph();else{P.moving=false;return}}\n")
+sub(" let dir=0;const sp=keys.shift?RUN:WALK;\n"," let dir=0;const top=keys.shift?RUN:WALK;P.sp=P.moving?(P.sp||0)+(top-(P.sp||0))*(1-Math.exp(-dt*12)):top*.45;const sp=P.sp;\n if(manual){freeStep(ix,iy,sp,dt);return}\n if(P.free){if(route&&route.length)snapToGraph();else{P.moving=false;return}}\n")
 sub("P.face='down';P.moving=false;P.anim=null;P.animT=0;const q=posOn(P.e,P.s);","P.face='down';P.free=false;P.moving=false;P.anim=null;P.animT=0;const q=posOn(P.e,P.s);")
 sub("c2=adj[nd][0];P.e=c2.e;","c2=adj[nd][0];P.free=false;P.e=c2.e;")
 
@@ -72,7 +72,7 @@ sub(" if(UI.cur){if(e.key==='Escape')UI.close(true);return}\n SC[scene].key(e)})
 sub("setTimeout(()=>[play,()=>UI.config(),colecao,stats,sair][i](),140)}","setTimeout(()=>[play,()=>UI.config(),()=>Album.open(),stats,sair][i](),140)}")
 sub("if(blocked())return;audio();setSel(i);act(i)});","if(blocked()||OV.cur)return;audio();setSel(i);act(i)});")
 sub("if(blocked())return;if(sel!==i){setSel(i);sHover()}});","if(blocked()||OV.cur)return;if(sel!==i){setSel(i);sHover()}});")
-sub('<p class="dim" style="text-align:center">Cartas, itens de uso único e itens passivos.<br>A loja será montada na próxima etapa.</p>','<p class="dim" style="text-align:center">Esta máquina está fora de serviço.<br>A máquina da <b style="color:#f2c84b">Logística</b> está funcionando — e os pacotes estão de graça.</p>')
+sub('<p class="dim" style="text-align:center">Cartas, itens de uso único e itens passivos.<br>A loja será montada na próxima etapa.</p>','<p class="dim" style="text-align:center">Esta máquina está fora de serviço.<br>A máquina da <b style="color:#f2c84b">Logística</b> está funcionando: cada pacote custa 50 créditos.</p>')
 # sprite novo do agente no mapa (usa sprFrame/SPR de room.js)
 sub("background-size:376.3px 504px","background-size:752.64px 945px")
 src=re.sub(r"function drawPlayer\(t\)\{.*?\n\n/\* ====================== interações",lambda m:'''function drawPlayer(t){

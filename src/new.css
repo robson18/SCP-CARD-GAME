@@ -146,7 +146,13 @@ canvas.impact{position:absolute;z-index:65;pointer-events:none;width:160px;heigh
 #dResult>p{font-size:40px;color:#cfd8d8;margin:0 0 36px;max-width:900px}
 
 #fxTrees,#fxWater{left:0;top:0;width:1672px;height:941px;pointer-events:none}
-#fxCloud{left:0;top:0;width:1672px;height:941px;image-rendering:pixelated;pointer-events:none}
+#fxCloud{left:0;top:0;width:1672px;height:941px;overflow:hidden;pointer-events:none;clip-path:polygon(0 104px,472px 104px,472px 0,1672px 0,1672px 850px,1000px 850px,1000px 941px,0 941px)}
+#fxCloud canvas{position:absolute;left:0;image-rendering:pixelated;will-change:transform}
+#mapLife{left:0;top:0;width:0;height:0;pointer-events:none;z-index:18}#mapLife>*{position:absolute;left:0;top:0;will-change:transform}
+#mapLife .mg{background:url(@@A:ew_walker.png@@) no-repeat;background-size:108px 53px}#mapLife>i{width:24px;height:7px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 72%)}
+#mapLife .heli{width:140px;height:72px;z-index:30;display:none}#mapLife .heli canvas{position:absolute;left:0;top:0;width:140px;height:72px;image-rendering:pixelated}
+#mapLife .heli b{position:absolute;left:124px;top:12px;width:6px;height:6px;border-radius:50%;background:#ff4a40;box-shadow:0 0 14px 5px rgba(255,60,50,.8);animation:blink 1s steps(1) infinite}
+#mapLife>i.hsh{width:104px;height:22px;display:none}body.nofx #mapLife,body.nofx #fxCloud{display:none}
 
 /* ---------- v2: combate completo ---------- */
 #prev{left:1330px;top:30px;width:300px;height:396px}
@@ -1225,3 +1231,5 @@ body.portrait #pkE,body.portrait #pkP{display:none!important}body.portrait #save
 body:not(.portrait) #sceneDuel.b6 #prevInfo{top:528px!important}
 .mk.won{border-color:#6dff8a!important;box-shadow:0 0 12px rgba(80,255,120,.7)!important}.mk.won::before{content:'✔';position:absolute;right:-9px;top:-11px;width:20px;height:20px;border-radius:50%;background:#1d8a3e;color:#fff;font:14px/20px sans-serif;text-align:center;border:2px solid #000}
 .mk.nxt{border-color:#ff5a56!important;animation:nxtP 1s ease-in-out infinite alternate}@keyframes nxtP{to{box-shadow:0 0 22px 6px rgba(255,80,70,.9)}}
+#gacts,#gwalk{left:0;top:0;width:0;height:0;pointer-events:none}#gacts{z-index:3}#gacts .ea{position:absolute}#gwalk .ew{position:absolute;left:0;top:0;will-change:transform;background-repeat:no-repeat;transform-origin:50% 50%}
+#gwalk .wsh{position:absolute;left:0;top:0;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.42),rgba(0,0,0,.25) 55%,transparent 72%);will-change:transform}

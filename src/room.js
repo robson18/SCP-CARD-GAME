@@ -60,7 +60,9 @@ function step(dt){
  if(L.anim){L.moving=false;sprAdvance(L,0,false);return}
  const ix=K.right-K.left,iy=K.down-K.up;
  if(!ix&&!iy){L.moving=false;sprAdvance(L,0,false);return}
- const m=Math.hypot(ix,iy),sp=(L.shift?c.run:c.walk)*dt,ox=L.x,oy=L.y;
+ // arranca macio e passa de andar para correr sem salto
+ const top=L.shift?c.run:c.walk;L.sp=L.moving?L.sp+(top-L.sp)*(1-Math.exp(-dt*12)):top*.45;
+ const m=Math.hypot(ix,iy),sp=L.sp*dt,ox=L.x,oy=L.y;
  slideMove(L,ix/m,iy/m,sp,(x,y)=>free(x,y)||!free(L.x,L.y));
  L.moving=Math.abs(L.x-ox)+Math.abs(L.y-oy)>.05;sprAdvance(L,Math.hypot(L.x-ox,L.y-oy),L.moving,L.shift,c.walk,c.run);
  L.face=Math.abs(ix)>=Math.abs(iy)&&ix?(ix>0?'right':'left'):(iy>0?'down':'up');
@@ -75,20 +77,20 @@ function draw(t){
  if(c.zsort&&!D0.z){$p.style.zIndex=150;$sh.style.zIndex=99;D0.z=150}
  if(!D0.w){$sh.style.width=(FW*.5)+'px';D0.w=1}}
 const D0={};
-let lastCam='',camX=0;function cam(snap){
+let lastCam='',camX=0,camDt=.016;function cam(snap){
  // em pé: a sala ocupa a altura toda e a câmera segue o agente para os lados
  const P=!!window.PORTRAIT,PH=window.PH||1672,S2=P?PH/c.H:S,vw=P?941:1672,vh=P?PH:941;
  const wy=Math.max(0,Math.min(c.H*S2-vh,L.y*S2-vh*.58)),wx=P?Math.max(0,Math.min(c.W*S2-vw,L.x*S2-vw/2)):0;
- camY=snap?wy:camY+(wy-camY)*.14;camX=snap?wx:camX+(wx-camX)*.14;if(Math.abs(camY-wy)<.05)camY=wy;if(Math.abs(camX-wx)<.05)camX=wx;
- const t=`translate(${-camX.toFixed(1)}px,${-camY.toFixed(1)}px) scale(${S2})`;if(t!==lastCam){$w.style.transform=t;lastCam=t}}
+ const q=1-Math.exp(-camDt*9);camY=snap?wy:camY+(wy-camY)*q;camX=snap?wx:camX+(wx-camX)*q;if(Math.abs(camY-wy)<.05)camY=wy;if(Math.abs(camX-wx)<.05)camX=wx;
+ const t=`translate(${-camX.toFixed(2)}px,${-camY.toFixed(2)}px) scale(${S2})`;if(t!==lastCam){$w.style.transform=t;lastCam=t}}
 addEventListener('layout',()=>cam(true));
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
  if(scene===c.key){
   if(L.anim)L.animT+=dt;
   step(dt);
   near=!L.anim&&!leaving&&(((L.x-NPC.x)/NPC.rx)**2+((L.y-NPC.y)/NPC.ry)**2<1);
-  if(near){$pr.innerHTML='<b>E</b> '+NPCS[c.npcKey].prompt;$pr.style.display='block';$pr.style.left=L.x+'px';$pr.style.top=(L.y+FH*.42)+'px'}else $pr.style.display='none';
-  draw(t);cam(false)}
+  if(near){if(!$pr._t){$pr.innerHTML='<b>E</b> '+NPCS[c.npcKey].prompt;$pr._t=1}$pr.style.display='block';$pr.style.left=L.x+'px';$pr.style.top=(L.y+FH*.42)+'px'}else $pr.style.display='none';
+  draw(t);camDt=dt;cam(false)}
  requestAnimationFrame(loop)}
 function talk(ms){K.up=K.down=K.left=K.right=0;L.shift=false;L.face=L.y>NPC.y-30?'up':'down';L.anim='interact';L.animT=0;sClick();
  if(c.onInteract){setTimeout(()=>{L.anim=null;if(scene===c.key)c.onInteract()},ms);return}
@@ -111,9 +113,9 @@ function enter(pre){leaving=false;blur();L.anim=null;L.moving=false;
 $(c.ids.bubble).addEventListener('click',e=>{e.stopPropagation();audio();if(scene!==c.key||busy||L.anim||UI.cur||leaving||(window.OV&&OV.cur))return;talk(420)});
 // poeira flutuando
 (function(){const cv=$(c.ids.dust);if(!cv)return;const x=cv.getContext('2d'),w=cv.width,h=cv.height,P=[];for(let i=0;i<50;i++)P.push({x:Math.random()*w,y:Math.random()*h,v:.6+Math.random()*1.4,p:Math.random()*6.28,a:.25+Math.random()*.5});
- let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!==c.key||ms-lt<50)return;const dt=(ms-lt)/1000;lt=ms;x.clearRect(0,0,w,h);
+ let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!==c.key||ms-lt<30)return;const dt=Math.min(.1,(ms-lt)/1000);lt=ms;x.clearRect(0,0,w,h);
   for(const d of P){d.y-=d.v*dt*2;d.x+=Math.sin(ms/1300+d.p)*.08;if(d.y<4){d.y=h-2;d.x=Math.random()*w}
-   const tw=.5+.5*Math.sin(ms/700+d.p);x.fillStyle=`rgba(${c.dustCol||'255,235,200'},${(d.a*tw).toFixed(2)})`;x.fillRect(Math.round(d.x),Math.round(d.y),1,1)}})(0)})();
+   const tw=.5+.5*Math.sin(ms/700+d.p);x.fillStyle=`rgba(${c.dustCol||'255,235,200'},${(d.a*tw).toFixed(2)})`;x.fillRect(d.x,d.y,1,1)}})(0)})();
 if(c.extra)c.extra(L,{FW,FH,AX,AY,f:c.f});
 requestAnimationFrame(loop);
 return{enter,leave(){blur()},key,keyup,blur,_dbg:()=>({L,ok:free(L.x,L.y),free})}}
@@ -139,14 +141,15 @@ function roomWalkers(key,L,G,boxSel,paths,list,speed){
     const bp=`-${fr*G.FW}px -${row*G.FH}px`;if(bp!==w._bp){w.el.style.backgroundPosition=bp;w._bp=bp}
     const tx=Math.round(w.x*2)/2,ty=Math.round(w.y*2)/2;if(tx!==w._x||ty!==w._y){w.el.style.transform=`translate3d(${tx-G.AX}px,${ty-G.AY}px,0)`;w.sh.style.transform=`translate3d(${tx-G.FW*.25}px,${ty-7}px,0)`;w._x=tx;w._y=ty}
     const z=w.y>L.y?160:140;if(z!==w._z){w.el.style.zIndex=z;w._z=z}}})(0)}
-function engCrew(L){const box=$('#ewalk');
+const LOGW=[];
+function engCrew(L,key='eng',boxSel='#ewalk',LIST=ENGW,CC=null){const box=$(boxSel);
  // img: tira com 4 quadros; w,h: quadro; fx: x dos pés no quadro; pts: pontos (pés) do trajeto; sp: velocidade; face: lado para onde a arte olha
- const C=[{img:'@@A:ew_walker.png@@',w:54,h:106,fx:27,fy:104,pts:[[962,815],[1035,815],[700,815],[470,815],[700,815]],sp:46,face:1,r:26},
+ const C=CC||[{img:'@@A:ew_walker.png@@',w:54,h:106,fx:27,fy:104,pts:[[962,815],[1035,815],[700,815],[470,815],[700,815]],sp:46,face:1,r:26},
   {img:'@@A:ew_cart.png@@',w:110,h:124,fx:30,fy:120,pts:[[314,668],[452,668]],sp:30,face:1,r:40,cart:1}];
  C.forEach((c,i)=>{const el=document.createElement('div');el.className='ew';el.style.cssText=`width:${c.w}px;height:${c.h}px;background-image:url(${c.img});background-size:${c.w*4}px ${c.h}px`;
   const sh=document.createElement('div');sh.className='wsh';sh.style.width=(c.cart?96:44)+'px';box.appendChild(sh);box.appendChild(el);
-  Object.assign(c,{x:c.pts[0][0],y:c.pts[0][1],k:0,wait:1.5+i*2,dir:1,dist:0,el,sh});ENGW.push(c)});
- let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!=='eng'){lt=ms;return}const dt=Math.min(.05,(ms-lt)/1000);lt=ms;
+  Object.assign(c,{x:c.pts[0][0],y:c.pts[0][1],k:0,wait:1.5+i*2,dir:1,dist:0,el,sh});LIST.push(c)});
+ let lt=0;(function tick(ms){requestAnimationFrame(tick);if(scene!==key){lt=ms;return}const dt=Math.min(.05,(ms-lt)/1000);lt=ms;
   for(const c of C){let mv=false;
    if(c.wait>0){c.wait-=dt;if(c.wait<=0)c.k=(c.k+1)%c.pts.length}
    else{const[tx,ty]=c.pts[c.k],dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
@@ -157,7 +160,7 @@ function engCrew(L){const box=$('#ewalk');
      else{c.x=nx;c.y=ny;c.dist+=s;mv=true;if(Math.abs(dx)>.5)c.dir=dx>0?1:-1}}}
    const f=mv?Math.floor(c.dist/(c.cart?9:8))%4:0,bob=mv&&(f===1||f===3)?-1:0,flip=c.dir!==c.face;
    const bp=`-${f*c.w}px 0px`;if(bp!==c._bp){c.el.style.backgroundPosition=bp;c._bp=bp}
-   const ox=flip?c.w-c.fx:c.fx,tx=Math.round(c.x),ty=Math.round(c.y),tf=`translate3d(${tx-ox}px,${ty-c.fy+bob}px,0)${flip?' scaleX(-1)':''}`;
+   const ox=flip?c.w-c.fx:c.fx,tx=Math.round(c.x*2)/2,ty=Math.round(c.y*2)/2,tf=`translate3d(${tx-ox}px,${ty-c.fy+bob}px,0)${flip?' scaleX(-1)':''}`;
    if(tf!==c._tf){c.el.style.transform=tf;c.sh.style.transform=`translate3d(${tx-(c.cart?48:22)+(c.cart?(flip?-28:28):0)}px,${ty-6}px,0)`;c._tf=tf}
    const z=c.y>L.y?160:140;if(z!==c._z){c.el.style.zIndex=z;c._z=z}}})(0)}
 /* ---------- Laboratório de Pesquisa ---------- */
@@ -193,10 +196,15 @@ SC.eng=makeRoom({key:'eng',npcKey:'eng',from:'fromEng',W:1536,H:1024,f:0.92,walk
 /* ---------- Setor de Logística (máquina de vendas) ---------- */
 SC.log=makeRoom({key:'log',npcKey:'log',from:'fromLog',W:1536,H:1024,f:1.05,walk:312,run:504,start:[766,1000],exitY:1012,hw:16,dustCol:'215,230,255',
  ids:{world:'#logWorld',pl:'#gpl',shadow:'#gshadow',prompt:'#logPrompt',help:'#logHelp',bubble:'#vmHit',dust:'#gdust'},
- zsort:1,BL:[[138,290,372,498],[372,325,596,502],[1050,300,1120,394],[1126,165,1320,402],[1334,290,1462,552],[1390,598,1462,738],[128,575,370,810],[360,628,414,784],[1062,640,1390,810],[600,290,665,382],[930,290,985,382]],
+ zsort:1,dyn:()=>LOGW,BL:[[138,290,372,498],[372,325,596,502],[1050,300,1120,394],[1126,165,1320,402],[1334,290,1462,552],[1390,598,1462,738],[128,575,370,810],[360,628,414,784],[1062,640,1390,810],[600,290,665,382],[930,290,985,382]],
  inside:(x,y)=>(x>=114&&x<=1394&&y>=380&&y<=796)||(x>=690&&x<=846&&y>796&&y<=1020),
  npc:{x:1222,y:420,rx:150,ry:62},
- onInteract(){Shop.open()}});
+ onInteract(){Shop.open()},
+ extra(L){
+  // equipe do depósito: um funcionário com carrinho e outro conferindo as prateleiras
+  engCrew(L,'log','#gwalk',LOGW,[
+   {img:'@@A:ew_cart.png@@',w:125,h:141,fx:34,fy:137,pts:[[345,560],[545,560],[680,470],[680,560],[440,560]],sp:44,face:1,r:42,cart:1},
+   {img:'@@A:ew_walker.png@@',w:62,h:121,fx:31,fy:119,pts:[[470,745],[600,745],[1000,745],[1000,560],[1290,560],[1000,560],[1000,745]],sp:62,face:1,r:28}])}});
 
 /* ---------- Setor de Administração ---------- */
 SC.adm=makeRoom({key:'adm',npcKey:'adm',from:'fromAdm',W:1536,H:1024,f:1.02,walk:306,run:495,start:[770,990],exitY:1000,hw:16,dustCol:'255,215,170',

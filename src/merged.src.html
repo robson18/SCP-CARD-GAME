@@ -134,7 +134,7 @@ input[type=range]{width:240px;accent-color:#ff2d2a;cursor:pointer}
 .glitch{animation:gl 2s infinite steps(1)}
 
 .mono{font-family:'PS2P',monospace}
-#fade{left:0;top:0;width:1672px;height:941px;background:#000;opacity:0;pointer-events:none;z-index:79;transition:opacity .26s steps(5)}
+#fade{left:0;top:0;width:1672px;height:941px;background:#000;opacity:0;pointer-events:none;z-index:79;transition:opacity .17s linear}
 #tty{left:0;top:0;width:1672px;height:941px;background:#030506;z-index:75;display:none;align-items:center;justify-content:center;cursor:pointer}
 #ttytxt{font:16px/32px 'PS2P',monospace;color:#8fe39a;width:760px;min-height:260px;margin:0;white-space:pre-wrap;text-shadow:0 0 8px rgba(80,255,140,.5)}
 #boot{animation:none;opacity:0}#boot.on{animation:boot .9s steps(9) forwards}
@@ -238,7 +238,9 @@ const blocked=()=>UI.cur||busy||TTY.on;
 function bootFx(){const b=$('#boot');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function go(to,pre,post){if(busy)return;busy=true;const f=$('#fade');f.style.opacity=1;
  setTimeout(()=>{SC[scene].leave();scene=to;$('#sceneMenu').style.display=to==='menu'?'block':'none';$('#sceneMap').style.display=to==='map'?'block':'none';
-  SC[to].enter(pre);if(post)post();f.style.opacity=0;bootFx();setTimeout(()=>{busy=false},280)},300)}
+  SC[to].enter(pre);if(post)post();f.style.opacity=0;bootFx();sceneIn(to);setTimeout(()=>{busy=false},170)},190)}
+// a cena nova entra com um leve recuo de câmera (só composição, não redesenha nada)
+function sceneIn(to){const e=$('#scene'+to[0].toUpperCase()+to.slice(1));if(!e||!e.animate||to==='duel'||document.body.classList.contains('nofx'))return;e.animate([{transform:'scale(1.045)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.16,.84,.3,1)'})}
 
 SC.menu=(function(){
 
@@ -490,13 +492,13 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(scene!=='map'){r
  step(dt);
  near=(!P.anim&&!UI.cur&&!route)?findNear():null;
  const pr=$('#prompt');
- if(near){const p=promptFor(near);if(p){pr.innerHTML=p.t;pr.className=p.lock?'lock':'';pr.style.display='block';pr.style.left=P.x+'px';pr.style.top=(P.y-BASE*K-6)+'px'}else pr.style.display='none'}else pr.style.display='none';
+ if(near){const p=promptFor(near);if(p){if(pr._t!==p.t){pr.innerHTML=p.t;pr._t=p.t}pr.className=p.lock?'lock':'';pr.style.display='block';pr.style.left=P.x+'px';pr.style.top=(P.y-BASE*K-6)+'px'}else pr.style.display='none'}else pr.style.display='none';
  drawPlayer(t);
  mt+=dt;if(mt>.1){mt=0;drawMini()}
  requestAnimationFrame(loop)}
 function enter(){const c=adj.PLAZA[0];P.e=c.e;P.s=c.start?0:c.e.len;P.at='PLAZA';P.face='down';P.moving=false;P.anim=null;P.animT=0;const q=posOn(P.e,P.s);P.x=q.x;P.y=q.y;
  route=null;goal=null;openOnArrive=false;blur();refreshMarkers();drawMini();const h=$('#help');h.style.opacity=1;clearTimeout(enter.t);enter.t=setTimeout(()=>{h.style.opacity=0},9000)}
-refreshMarkers();requestAnimationFrame(loop);
+window.MAPN={nodes,adj,posOn,P};refreshMarkers();requestAnimationFrame(loop);
 return{enter,leave(){blur()},key,keyup,blur}
 
 })();
