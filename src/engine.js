@@ -205,7 +205,7 @@ function create(opts){opts=opts||{};
   sides:{p:mkSide(),e:mkSide()},first:opts.first||'p',profiles:Object.assign({p:'player',e:'aggressive'},opts.profiles||{})};
  const rnd=mulberry(S.seed),decks=Object.assign({p:DECK_TEST,e:DECK_TEST},opts.decks||{});
  for(const s of['p','e']){S.sides[s].deck=shuffle(decks[s],rnd).map(d=>({uid:++S.uid,def:d}))}
- S.hpBonus=opts.hpBonus||null;for(const k of['p','e'])if(opts.scry&&opts.scry[k])S.sides[k].scry=true;for(const k of['p','e'])if(S.hpBonus&&S.hpBonus[k])S.sides[k].hp+=S.hpBonus[k];S.rnd=rnd;S.rnd001=mulberry((S.seed^0x5c001)>>>0);return S}
+ S.hpBonus=opts.hpBonus||null;S.aiLv=opts.ai||null;for(const k of['p','e'])if(opts.scry&&opts.scry[k])S.sides[k].scry=true;for(const k of['p','e'])if(S.hpBonus&&S.hpBonus[k])S.sides[k].hp+=S.hpBonus[k];S.rnd=rnd;S.rnd001=mulberry((S.seed^0x5c001)>>>0);return S}
 function start(S){S.evBuf=[];const sec=other(S.first);for(const s of['p','e'])for(let i=0;i<RULES.START_HAND+(s===sec?RULES.SECOND_EXTRA_CARDS:0);i++){const c=S.sides[s].deck.shift();if(c){S.sides[s].hand.push(c)}}
  S.sides[sec].hp+=RULES.SECOND_HP;
  emit(S,'MATCH_STARTED',{first:S.first});beginTurn(S,S.first);return flush(S)}
@@ -507,7 +507,9 @@ function aiScore(S,side,a,profile){
  if(a.type==='ATTACK'){const u=findUnit(S,a.uid).unit,A=atkOf(u);
   if(a.target==='face')return A>=foe.hp?900:1+A*(profile==='aggressive'?1.5:.8);
   const t=findUnit(S,a.target).unit,ex=hasAb(u,'execucao')&&t.hp<t.maxHp?kwN(u,'execucao',0):0,kill=t.hp<=A+ex,die=atkOf(t)>=u.hp,val=x=>atkOf(x)*2+x.hp*.6;
-  return (kill?val(t)+3:(A+ex)*.35)-(die?val(u):atkOf(t)*.3)+(profile==='defensive'?1:0)}
+  // sem revide (RULES.COUNTER), bater não tem custo: nunca deixa de atacar por medo de uma carta forte
+  const cost=RULES.COUNTER?(die?val(u):atkOf(t)*.3):0;
+  return (kill?val(t)+3:(A+ex)*.35+atkOf(t)*.25)-cost+(profile==='defensive'?1:0)}
  if(a.type==='PROTOCOL'){const th=profile==='defensive'?4:profile==='aggressive'?7:9;return me.rr>=th?20+me.rr:-1}
  const card=me.hand.find(c=>c.uid===a.uid),d=DEFS[card.def],opp=foe.field[a.slot];
  let s=d.atk*1.2+d.hp*.7+d.cost*.5;
@@ -521,10 +523,35 @@ function aiScore(S,side,a,profile){
  if(after>=RULES.RR_MAX&&profile==='unstable'&&!unitsOf(S,side).some(u=>DEFS[u.def].breach)&&card.def!=='106')s-=8;
  return s}
 function scryValue(S,side,def){const d=DEFS[def],pc=S.sides[side].pcMax;return d.atk*1.2+d.hp*.7+(d.cost<=pc?2:0)-Math.max(0,d.cost-pc)*1.5}
-function aiChoose(S,side){if(S.phase==='scry'&&S.scryOffer&&S.active===side){const c=S.scryOffer.cards.slice().sort((a,b)=>scryValue(S,side,b.def)-scryValue(S,side,a.def))[0];return{type:'SCRY',side,uid:c.uid}}
+/* IA esperta (nível 2): experimenta cada jogada numa cópia da partida e fica com a que deixa a mesa melhor.
+   Usa as mesmas regras do jogador e não olha a mão do adversário nem o baralho (só a quantidade de cartas). */
+function cloneFast(S){const c=JSON.parse(JSON.stringify(S,(k,v)=>k==='log'||k==='evBuf'||k==='rnd'||k==='rnd001'?undefined:v));c.log=[];c.evBuf=[];c.fast=true;c.rnd=c.rnd001=()=>.5;return c}
+function unitWorth(S,u){const mute=u.statuses.some(s=>s.type==='silence'),kw=DEFS[u.def].kw||[],po=u.statuses.find(s=>s.type==='poison');
+ let v=2+atkOf(u)*1.6+u.hp*.9+(mute?0:kw.length*(1+DEFS[u.def].cost*.25));
+ for(const s of u.statuses)if(s.type==='weak')v+=s.n*1;   // o Enfraquecer passa: não conta como perda inteira
+ if(po)v-=Math.min(u.hp,po.n*1.6)*.9;return v}
+function boardScore(S,side){if(S.winner)return S.winner===side?1e5:-1e5;const me=S.sides[side],foe=S.sides[other(side)];let v=0;
+ for(let i=0;i<RULES.SLOTS;i++){const a=me.field[i],b=foe.field[i];if(a)v+=unitWorth(S,a);if(b)v-=unitWorth(S,b)*1.08;
+  if(b&&!a)v-=atkOf(b)*(me.hp<=12?1.3:.55);if(a&&!b)v+=atkOf(a)*(foe.hp<=12?1:.45)}
+ for(const p of me.pocket)v+=unitWorth(S,p.unit)*.6;for(const p of foe.pocket)v-=unitWorth(S,p.unit)*.6;
+ v+=me.hp*.8-foe.hp*.95-(me.hp<8?(8-me.hp)*1.5:0)+(foe.hp<8?(8-foe.hp)*1.2:0)+me.hand.length*1.4+me.pc*.25;
+ return v-me.rr*.5-(me.rr>=8?4:0)}
+function aiSmart(S,side){const acts=legalActions(S,side),foe=S.sides[other(side)];
+ const w=acts.find(a=>a.type==='USE_001');if(w)return w;
+ // golpe final: a soma dos ataques diretos basta?
+ const face=acts.filter(a=>a.type==='ATTACK'&&a.target==='face');if(face.length&&face.reduce((t,a)=>t+atkOf(findUnit(S,a.uid).unit),0)>=foe.hp)return face[0];
+ const base=boardScore(S,side);let best=null,bs=.05;
+ for(const a of acts){if(a.type==='END_TURN')continue;const c=cloneFast(S);if(!dispatch(c,a).ok)continue;const v=boardScore(c,side)-base;if(v>bs){bs=v;best=a}}
+ return best||{type:'END_TURN',side}}
+function aiChoose(S,side){if(S.aiLv&&S.aiLv[side]>1&&S.phase==='plan')return aiSmart(S,side);
+ if(S.phase==='scry'&&S.scryOffer&&S.active===side){const c=S.scryOffer.cards.slice().sort((a,b)=>scryValue(S,side,b.def)-scryValue(S,side,a.def))[0];return{type:'SCRY',side,uid:c.uid}}
  const profile=S.profiles[side]||'aggressive',acts=legalActions(S,side);let best=null,bs=-1e9;
  for(const a of acts){const sc=aiScore(S,side,a,profile);if(sc>bs){bs=sc;best=a}}
  return best&&bs>0?best:{type:'END_TURN',side}}
 
-return{canFace,canAttack,EXCLUSIVE,CLASS_KW,atkOf,RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,GLOSS,KW,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
+// prévia de um ataque (para a mira): o que muda em cada carta e nos PV, sem alterar a partida
+function previewAttack(S,side,uid,target){const c=cloneFast(S),h=x=>x.sides[other(side)].hp,out={units:{},face:0};if(!dispatch(c,{type:'ATTACK',side,uid,target}).ok)return null;
+ for(const s of['p','e'])for(const u of S.sides[s].field)if(u){const n=findUnit(c,u.uid),d=n?n.unit.hp-u.hp:-u.hp;if(!n||d)out.units[u.uid]={d,dead:!n}}
+ out.face=h(c)-h(S);return out}
+return{previewAttack,canFace,canAttack,EXCLUSIVE,CLASS_KW,atkOf,RARITY,COLLECTIBLE,TARGETED,targetsFor,autoTarget,silenced,handCount,previewCombat,attackTarget,RULES,DEFS,GLOSS,KW,DECK_TEST,pestTargets,autoPest,hasAb,create,start,dispatch,legalActions,canPlay,canProtocol,corrosionTargets,aiChoose,aiScore,snap,findUnit,isBlocked,other}
 });

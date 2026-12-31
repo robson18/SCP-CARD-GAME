@@ -14,6 +14,7 @@
 @font-face{font-family:'PS2P';src:url(@@A:saira_stencil.ttf@@) format('truetype');size-adjust:136%;ascent-override:76%;descent-override:26%}
 :root{--teal:#6b8588;--red:#ff2d2a;--redd:#8e1417;--ink:#d9e4e3;--gold:#f2c84b;--grn:#4ccf6a}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{overflow:clip}
 body{display:flex;align-items:center;justify-content:center;font-family:'VT323','Courier New',monospace;color:var(--ink);user-select:none;-webkit-user-select:none}
 #stage{position:relative;width:1672px;height:941px;flex:none;overflow:hidden;background:#050506;transform-origin:center center}
 #stage>*,.scene>*{position:absolute}
@@ -272,12 +273,12 @@ function colecao(){
 
 function stats(){const s=SAVE.stats;
  UI.open(`<h2>ESTATÍSTICAS</h2><div class="sub">// REGISTRO DE OPERAÇÕES</div>
- <div class="row"><span>Runs iniciadas</span><b>${s.runs}</b></div>
+ <div class="row"><span>Operações iniciadas</span><b>${s.runs}</b></div>
  <div class="row"><span>Campanhas concluídas</span><b>${s.wins}</b></div>
- <div class="row"><span>Contenções falhas (derrotas)</span><b>${s.losses}</b></div>
+ <div class="row"><span>Duelos vencidos / perdidos</span><b>${s.duelW||0} / ${s.losses}</b></div>
  <div class="row"><span>Melhor progresso</span><b>${s.best} / 6 duelos</b></div>
- <div class="row"><span>Cartas no Arquivo</span><b>${s.cards} / 70</b></div>
- <div class="row"><span>Pontos de Pesquisa</span><b>${s.rp}</b></div>
+ <div class="row"><span>Cartas no Arquivo</span><b>${ALBUM.filter(owns).length} / ${ALBUM.length}</b></div>
+ <div class="row"><span>Créditos</span><b>${Campaign.cred()}</b></div>
  <div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'stats');
  $('#x').onclick=()=>UI.close(true)}
 
@@ -333,12 +334,12 @@ function plan(from,to){ // Dijkstra -> {steps:[{e,dir}],cost}
 
 /* ====================== jogo (duelos e locais) ====================== */
 const DUELS=[
- {n:1,node:'d_rec',place:'Recreação',who:'Zelador',deck:'SCPs Safe inofensivos'},
- {n:2,node:'d_safe',place:'Setor Safe',who:'Guarda de Segurança',deck:'Equipes de Controle e Safe fortes'},
- {n:3,node:'d_eng',place:'Engenharia',who:'Técnico de Laboratório',deck:'SCPs de Local e os primeiros Euclid'},
- {n:4,node:'d_pes',place:'Pesquisa',who:'Pesquisador Sênior',deck:'Euclid com efeitos estranhos'},
- {n:5,node:'d_eu',place:'Setor Euclid',who:'Chefe de Segurança',deck:'Euclid pesados e os primeiros Keter'},
- {n:6,node:'d_keter',place:'Setor Keter',who:'Diretor do Site',deck:'Keter e as cartas mais perigosas'}];
+ {n:1,node:'d_rec',npc:'rec',place:'Recreação',who:'Zelador',deck:'SCPs Safe inofensivos'},
+ {n:2,node:'d_safe',npc:'safe',place:'Setor Safe',who:'Dr. Vieira',deck:'Equipes de Controle e Safe fortes'},
+ {n:3,node:'d_eng',npc:'eng',place:'Engenharia',who:'Engenheiro-Chefe',deck:'SCPs de Local e os primeiros Euclid'},
+ {n:4,node:'d_pes',npc:'pes',place:'Pesquisa',who:'Pesquisadora',deck:'Euclid com efeitos estranhos'},
+ {n:5,node:'d_eu',npc:'eu',place:'Setor Euclid',who:'Chefe de Segurança',deck:'Euclid pesados e os primeiros Keter'},
+ {n:6,node:'d_keter',npc:'keter',place:'Setor Keter',who:'Diretor do Site',deck:'Keter e as cartas mais perigosas'}];
 const SHOPS={d_log:'Logística',d_adm:'Administração'};
 const isDone=n=>SAVE.progress.done.includes(n);
 const nextDuel=()=>{for(const d of DUELS)if(!isDone(d.n))return d.n;return 0};
@@ -354,6 +355,7 @@ addMk('d_dome','?');addMk('GATE','SAÍDA',-6);
 function refreshMarkers(){const nx=nextDuel();
  DUELS.forEach(d=>{const m=mk[d.node];m.className='mk '+(isDone(d.n)?'done':d.n===nx?'next':'locked');m.textContent=isDone(d.n)?'✔':d.n===nx?String(d.n):'🔒'});
  Object.keys(SHOPS).forEach(k=>mk[k].className='mk shop');mk.d_dome.className='mk seal';mk.GATE.className='mk exit';
+ DUELS.forEach(d=>{const m=mk[d.node];if(m.classList.contains('lab'))m.classList.add(isDone(d.n)?'won':d.n===nx?'nxt':'lab')});
  hud()}
 function hud(){const nx=nextDuel(),h=$('#duelhud');
  h.innerHTML=`<div class="t">${nx?'DUELO '+nx+'/6':'CONCLUÍDO'}</div><div class="seg">${DUELS.map(d=>`<i class="${isDone(d.n)?'on':d.n===nx?'cur':''}"></i>`).join('')}</div>`}
@@ -429,29 +431,17 @@ function interact(node){if(UI.cur||P.anim)return;const d=duelAt(node);const bad=
 function openWin(html,id){keys.up=keys.down=keys.left=keys.right=keys.shift=0;P.moving=false;UI.open(html,id)}
 function closeWin(snd){UI.close(snd)}
 const back=(id='x')=>{const b=$('#'+id);if(b)b.onclick=()=>closeWin(true)};
+window.MAPX={DUELS,isDone,nextDuel,openWin,closeWin,back};
 function toast(t,s){const el=$('#toast');el.querySelector('b').innerHTML=t+(s?`<small>${s}</small>`:'');el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)}
 
 function openFor(node){
  const d=duelAt(node);
  if(d){
-  if(isDone(d.n)){openWin(`<h2>DUELO ${d.n} — CONCLUÍDO</h2><div class="sub">// ${d.place.toUpperCase()}</div><p>Você já derrotou o <b style="color:#fff">${d.who}</b>.</p><p class="dim">As 2 cartas que você escolheu estão no seu Arquivo.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'duel');back();return}
-  if(d.n!==nextDuel()){openWin(`<h2 class="glitch">BLOQUEADO</h2><div class="sub">// ${d.place.toUpperCase()}</div><p>Esta área só abre depois que você vencer o duelo ${nextDuel()}.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'lock');back();return}
-  openWin(`<h2>DUELO ${d.n} / 6</h2><div class="sub">// ${d.place.toUpperCase()}</div>
-   <div class="row"><span>Oponente</span><b>${d.who}</b></div>
-   <div class="row"><span>Deck dele</span><b>${d.deck}</b></div>
-   <div class="row"><span>Mão inicial</span><b>5 cartas</b></div>
-   <div class="row"><span>Recompensa</span><b>2 cartas do deck dele</b></div>
-   <p class="dim" style="text-align:center;margin-top:14px">O duelo de verdade será ligado aqui na próxima etapa.</p>
-   <div class="act"><button class="abtn" disabled>INICIAR DUELO</button><button class="abtn alt" id="simwin">SIMULAR VITÓRIA (TESTE)</button><button class="abtn" id="x">VOLTAR</button></div>`,'duel');
-  back();$('#simwin').onclick=()=>{simulateWin(d)};return}
+  if(!isDone(d.n)&&d.n!==nextDuel()){openWin(`<h2 class="glitch">BLOQUEADO</h2><div class="sub">// ${d.place.toUpperCase()}</div><p>Esta área só abre depois que você vencer o duelo ${nextDuel()}.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'lock');back();return}
+  Campaign.brief(d);return}
  if(SHOPS[node]){openWin(`<h2>MÁQUINA DE VENDA</h2><div class="sub">// ${SHOPS[node].toUpperCase()}</div><div class="slots"><div class="slot">?</div><div class="slot">?</div><div class="slot">?</div><div class="slot">?</div></div><p class="dim" style="text-align:center">Cartas, itens de uso único e itens passivos.<br>A loja será montada na próxima etapa.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'shop');back();return}
  if(node==='d_dome'){openWin(`<h2 class="glitch">ACESSO NEGADO</h2><div class="sub">// SETOR DE CONTENÇÃO</div><p style="text-align:center">Autorização insuficiente.</p><p class="dim" style="text-align:center">███████ ██ ████████ [DADOS EXPURGADOS]<br>Algo lá dentro sabe que você chegou.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'dome');back();return}
  if(node==='GATE'){openWin(`<h2>PORTÃO SELADO</h2><div class="sub">// SITE-19</div><p style="text-align:center">Ninguém sai do Site-19 durante a contenção.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'gate');back()}}
-
-function simulateWin(d){
- if(!isDone(d.n)){SAVE.progress.done.push(d.n);SAVE.stats.best=Math.max(SAVE.stats.best,SAVE.progress.done.length);if(SAVE.progress.done.length===6)SAVE.stats.wins++;persist()}
- closeWin();refreshMarkers();sWin();
- const nx=nextDuel();toast(`DUELO ${d.n} CONCLUÍDO`,nx?`Duelo ${nx} liberado — ${DUELS[nx-1].place}`:'Campanha concluída!')}
 
 function inventory(){openWin(`<h2>INVENTÁRIO</h2><div class="sub">// ITENS PASSIVOS</div><div class="slots"><div class="slot">+</div><div class="slot">+</div><div class="slot">+</div></div><div class="row"><span>Consumíveis</span><b>nenhum</b></div><div class="row"><span>Moedas</span><b>0</b></div><p class="dim" style="text-align:center;margin-top:12px">Itens e moedas virão das máquinas de venda.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'inv');back()}
 function cards(){openWin(`<h2>CARTAS</h2><div class="sub">// DECK ATUAL — SAFE INICIAL</div><div class="row"><span>Cartas no deck</span><b>—</b></div><div class="row"><span>Arquivo permanente</span><b>${SAVE.stats.cards} / 70</b></div><p class="dim" style="text-align:center;margin-top:12px">A lista de cartas aparece aqui quando o banco de 70 SCPs estiver definido.</p><div class="act"><button class="abtn" id="x">VOLTAR</button></div>`,'cards');back()}

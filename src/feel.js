@@ -64,3 +64,5 @@ const Wob=(function(){const L=[];
     else{dy=-br*1.3*K*Math.pow(up,.8);if(o.kind==='type')dx=Math.sin(t*13+ph)*.6*K*bell(v,.62,.1);if(o.kind==='read')dx=Math.sin(t*.7+ph)*.8*K*bell(v,.15,.12)}
     g.drawImage(img,0,y,w,1,dx,y+dy,w,2)}}})(0);
  return{n:()=>L.length}})();
+/* o palco nunca rola: foco ou clique em algo na borda deslocava a cena inteira */
+document.addEventListener('scroll',e=>{const t=e.target===document?document.scrollingElement:e.target;if(t&&(t===document.scrollingElement||t===document.body||t.id==='stage'||t.id==='dWrap'||(t.classList&&t.classList.contains('scene')))){if(t.scrollLeft)t.scrollLeft=0;if(t.scrollTop)t.scrollTop=0}},true);

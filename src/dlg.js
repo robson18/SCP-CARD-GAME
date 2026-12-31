@@ -25,7 +25,7 @@ LINES.safe={
  WIN:[{x:8,t:'...INESPERADO.'},{x:10,t:'MUITO BEM, AGENTE. VOCÊ CONTEVE ATÉ A MINHA PACIÊNCIA.'},{x:15,t:'VOLTE QUANDO QUISER. E NÃO DÊ COMIDA AO 999 SEM AUTORIZAÇÃO.'}]};
 const LOOK={safe:{bg:'@@A:safe_dialog.webp@@',img:'url(@@A:safe_expr.webp@@)',size:'1760px 660px',poly:'566,765 1127,765 1135,838 558,838'},adm:{bg:'@@A:adm_dialog.webp@@',img:'url(@@A:adm_expr.webp@@)',size:'1760px 660px',poly:'565,775 1140,775 1152,845 553,845'},pes:{bg:null,img:'var(--expr)',size:'1320px 660px',poly:'482,727 1195,727 1268,890 402,890'},
  eng:{bg:'@@A:eng_dialog.webp@@',img:'url(@@A:eng_expr.webp@@)',size:'1540px 990px',poly:'455,798 1145,798 1322,915 365,915'}};
-LOOK.pes.bg=$('#dlgBg').src;
+LOOK.pes.bg=$('#dlgBg').src;for(const k of['rec','eu','keter'])LOOK[k]={bg:null,img:'var(--sil)',size:'1760px 990px',poly:''};
 let SCRIPT=INTRO,mode='intro',matMode='',i=0,typing=false,tm=null,full='',ph='text';
 function expr(x){const p=$('#dlgPort'),n=NPC_().cols;p.style.backgroundPosition=`-${(x%n)*220}px -${Math.floor(x/n)*330}px`;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
 function show(k){i=k;const L=SCRIPT[k];expr(L.x);full=L.t;const t=$('#dlgText');t.textContent='';$('#dlgNext').style.visibility='hidden';typing=true;let c=0;clearInterval(tm);

@@ -1,6 +1,17 @@
 /* ====================== NOTAS DE ATUALIZAÇÃO (menu inicial) ======================
    Atualizar a cada mudança: a primeira entrada é a versão atual do jogo. */
 const PATCH=[
+ {v:'0.39',d:'31/12/2026',t:'A campanha começou de verdade',i:[
+  'Os 6 duelos da campanha são jogáveis: Recreação, Safe, Engenharia, Pesquisa, Euclid e Keter. Vencer marca o setor como concluído e libera os próximos.',
+  'Três oponentes novos, de identidade expurgada: o Zelador, o Chefe de Segurança e o Diretor do Site.',
+  'Recompensas: a primeira vitória contra cada oponente dá 120 créditos e 2 cartas do baralho dele, à sua escolha. Revanches e derrotas também dão créditos.',
+  'Os pacotes da Logística agora custam 50 créditos (você começa com 100). As missões do inventário pagam créditos.',
+  'Oponentes mais espertos: a partir da Engenharia, eles testam cada jogada antes de decidir. E nenhum deixa mais de atacar por medo de uma carta forte.',
+  'Ao mirar um ataque, você vê o dano que cada carta vai levar e quem será destruído.',
+  'Números de ataque e vida bem maiores nas cartas em jogo, e o painel do duelo mostra o rosto e o nome do oponente.',
+  'Tela de resultado com turnos, dano, cartas destruídas e revanche direta.',
+  'Celular em pé: a mesa e a sua barra ficaram juntas e as cartas da mão cresceram.',
+  'O mapa destaca o próximo setor e marca os vencidos. Corrigido: em telas menores, a imagem do jogo podia ficar deslocada para o canto.']},
  {v:'0.38',d:'11/11/2026',t:'Laboratório vivo e pesquisadora nova',i:[
   'A sala da Pesquisa ganhou a arte nova, em alta resolução.',
   'A pesquisadora foi recriada por código em camadas (cabeça, corpo e mãos): ela respira, pisca, balança o coque, digita em rajadas no teclado e de vez em quando para para olhar o monitor. Quando você chega perto, ela larga o teclado e olha para você.',

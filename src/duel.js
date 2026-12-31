@@ -5,11 +5,13 @@ const E=CombatEngine,DEF=E.DEFS;
 const BCFG={
  pes:{img:'@@A:board6_lab.webp@@',cls:'b6',plane:{W:1170,H:600,quad:[[400,408],[1272,408],[1418,770],[252,770]]},
   slots:(()=>{const cw=170,ch=224,g=(1170-5*cw)/6,r=y=>[0,1,2,3,4].map(i=>[Math.round(g+i*(cw+g)),y,cw,ch]);return{e:r(36),p:r(340)}})(),
-  cw:{e:170,p:170},face:{p:-110,e:720},frames:1,hand:{x:440,w:800,y:756,cw:140},crop:[318,392,1372,770]}};
+  cw:{e:170,p:170},face:{p:-110,e:720},frames:1,hand:{x:440,w:800,y:744,cw:140},crop:[318,392,1372,770]}};
 // Engenharia: mesma mesa da Pesquisa, com cenário de oficina (tools/eng_board.py)
 BCFG.eng=Object.assign({},BCFG.pes,{img:'@@A:board7_eng.webp@@',fx:'b7'});
 BCFG.adm=Object.assign({},BCFG.pes,{img:'@@A:board8_adm.webp@@',fx:'b8'});
 BCFG.safe=Object.assign({},BCFG.pes,{img:'@@A:board9_safe.webp@@',fx:'b9'});
+// setores sem sala própria: mesa neutra do Site-19 com a luz do setor
+BCFG.rec=Object.assign({},BCFG.pes,{sil:1,tint:'saturate(.75) hue-rotate(18deg)'});BCFG.eu=Object.assign({},BCFG.pes,{sil:1,tint:'sepia(.35) saturate(1.25) brightness(.9)'});BCFG.keter=Object.assign({},BCFG.pes,{sil:1,tint:'sepia(.55) hue-rotate(-22deg) saturate(1.7) brightness(.72)'});
 /* plano da mesa: as cartas em jogo ficam num plano reto (W×H) projetado sobre o tapete pintado, no mesmo ângulo da mesa */
 const PLANE=(function(){const p=document.createElement('div');p.id='plane';return p})();
 let HM=[1,0,0,0,1,0,0,0,1];
@@ -153,14 +155,23 @@ function mkRig(J,src,id){const K=J.k||1;   // K: o atlas e a tela interna estão
     case'vitoria':setExpr({eye:'happy'},D);E('spark',D);to('hy',-2,400);break}}}}
 const RIGS={pes:mkRig(@@PESJSON@@,'@@A:pes_rig.webp@@','pesC'),eng:mkRig(@@ENGJSON@@,'@@A:eng_rig.webp@@','engC'),adm:mkRig(@@ADMJSON@@,'@@A:adm_rig.webp@@','admC'),safe:mkRig(@@SAFEJSON@@,'@@A:safe_rig.webp@@','safeC')};
 const RIG_OFF={on:()=>false,show(){},layout(){},hand(){},playCard:async()=>{},draw(){},think(){},react(){}};
+/* oponentes sem sala: silhueta na cadeira ("identidade expurgada"), com as poses da introdução */
+const SILR=(function(){const el=document.createElement('div');el.id='silC';el.innerHTML='<i></i>';const f=el.firstChild;let on=false,end=0,tm=0;
+ const pose=n=>{f.style.backgroundPosition=`-${n%8*220}px -${Math.floor(n/8)*330}px`},set=(n,ms)=>{if(!on)return;pose(n);clearTimeout(tm);if(ms)tm=setTimeout(()=>on&&pose(0),ms/(SPD||1))};
+ setInterval(()=>{if(on&&scene==='duel'&&Math.random()<.3&&!f.dataset.k)set([3,10,14,11,2][Math.floor(Math.random()*5)],1800)},3500);
+ return{on:()=>false,show(v){on=v;el.style.display=v?'block':'none';if(v){f.dataset.k='';pose(0);this.layout()}},
+  layout(){if(!on)return;if(!window.PORTRAIT){if(el.parentNode!==WRAP)WRAP.insertBefore(el,$('#boardImg').nextSibling);el.style.transform=''}
+   else{const sc=$('#sceneDuel');if(el.parentNode!==sc)sc.insertBefore(el,WRAP);el.style.transform=`translate(${WT.x}px,${WT.y}px) scale(${WT.k})`}},
+  hand(){},async playCard(){},draw(){},think(){set(3,1300)},
+  react(k,long){const n={surpresa:8,irritada:6,satisfeita:15,desconfiada:9,derrota:20,vitoria:17,pensativa:3}[k];if(n!=null){f.dataset.k=long?1:'';set(n,long?0:1300)}}}})();
 let PES=RIG_OFF;   // boneco da mesa atual
 // celular em pé: mesa recortada (colunas) encaixada na largura; barras do inimigo e do jogador, mão e botões em volta
 function layoutP(){const root=document.documentElement.style;
  if(!window.PORTRAIT){WRAP.style.transform='';WRAP.style.clipPath='';WT={k:1,x:0,y:0};PES.layout();return}
- const PH=window.PH||1672,free=PH-1330,oy=Math.round(free>360?free-170:Math.max(16,free/2)),[cx0,cy0,cx1,cy1]=BC.crop,k=941/(cx1-cx0);
- // botões presos embaixo; a mão usa o espaço que sobra entre a barra do jogador e os botões (cartas maiores em celulares compridos)
- const by=Math.max(oy+1160,PH-175),top=oy+890,room=by-24-top,cw=Math.round(Math.max(172,Math.min(196,room/1.318*.92))),hy=Math.round(top+Math.max(0,(room-cw*1.318)/2)+14);
- root.setProperty('--oy',oy+'px');root.setProperty('--hy',hy+'px');root.setProperty('--hcw',cw+'px');root.setProperty('--by',by+'px');root.setProperty('--th',(by-12-(oy+870))+'px');
+ const PH=window.PH||1672,[cx0,cy0,cx1,cy1]=BC.crop,k=941/(cx1-cx0),pb=Math.round(150+(cy1-cy0)*k+56),free=PH-(pb+90+250+200),oy=Math.round(Math.max(16,Math.min(400,free*.55)));
+ // a barra do jogador fica logo abaixo da mesa; a mão usa todo o espaço até os botões (cartas maiores em celulares compridos)
+ const top=oy+pb+84,by=Math.max(top+270,PH-175),room=by-24-top,cw=Math.round(Math.max(172,Math.min(290,room/1.318*.88))),hy=Math.round(top+Math.max(0,(room-cw*1.318)/2)+10);
+ root.setProperty('--pb',(oy+pb)+'px');root.setProperty('--oy',oy+'px');root.setProperty('--hy',hy+'px');root.setProperty('--hcw',cw+'px');root.setProperty('--by',by+'px');root.setProperty('--th',(by-12-(oy+pb+70))+'px');
  WRAP.style.transform=`translate(${(-cx0*k).toFixed(1)}px,${(oy+150-cy0*k).toFixed(1)}px) scale(${k.toFixed(4)})`;WT={k,x:-cx0*k,y:oy+150-cy0*k};
  // espaço sobrando no topo: retrato do oponente, como nos jogos de cartas de celular
  const op=$('#oppTop'),lk=window.NPC_LOOK&&NPC_LOOK[CUR_NPC];op.style.display=oy>230&&lk?'block':'none';
@@ -347,12 +358,17 @@ function aimDraw(x,y){if(!AIM)return;const src=unitEl(AIM.uid);if(!src){aimEnd()
  const tx=ex-ux*28,ty=ey-uy*28,dpath=`M${sx},${sy} Q${cx},${cy} ${tx},${ty}`;ARW.querySelector('.tr').setAttribute('d',dpath);ARW.querySelector('.bd').setAttribute('d',dpath);
  const ax=ex-cx,ay=ey-cy,al=Math.hypot(ax,ay)||1,hx=ax/al,hy=ay/al,px=-hy,py=hx,b=[ex-hx*44,ey-hy*44];
  ARW.querySelector('.hd').setAttribute('points',`${ex},${ey} ${b[0]+px*24},${b[1]+py*24} ${b[0]-hx*-6},${b[1]-hy*-6} ${b[0]-px*24},${b[1]-py*24}`);
- const rt=ARW.querySelector('.rt');rt.setAttribute('cx',ex);rt.setAttribute('cy',ey);rt.style.transformOrigin=`${ex}px ${ey}px`;AIM.t=t}
+ const rt=ARW.querySelector('.rt');rt.setAttribute('cx',ex);rt.setAttribute('cy',ey);rt.style.transformOrigin=`${ex}px ${ey}px`;aimPrev(t);AIM.t=t}
+/* prévia do golpe: quanto cada carta perde e quem é destruído */
+let PVK='';function aimPrev(t){const k=t&&AIM?AIM.uid+'>'+t.uid:'';if(k===PVK)return;PVK=k;document.querySelectorAll('.aimP').forEach(e=>e.remove());if(!k)return;
+ const v=E.previewAttack(S,'p',AIM.uid,t.uid);if(!v)return;const tag=(el,h,c)=>{if(!el)return;const[x,y]=ctr(el),d=document.createElement('div');d.className='aimP '+c;d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=h;document.body.appendChild(d)};
+ for(const u in v.units){const q=v.units[u];tag(unitEl(+u),q.dead?'☠':q.d>0?'+'+q.d:'−'+-q.d,q.dead?'dead':q.d>0?'heal':'')}
+ if(v.face<0)tag($('#pvE'),'−'+-v.face,'')}
 function aimStart(uid,drag){if(!live())return;const c=E.canAttack(S,'p',uid);
  if(!c.ok){pop(CX(),window.PORTRAIT?700:740,{SICK:'ACABOU DE ENTRAR (Zz)',USED:'JÁ ATACOU NESTE TURNO',NO_ATK:'SEM ATAQUE',BLOCKED:'NÃO PODE ATACAR'}[c.reason]||'NÃO PODE ATACAR','#ff8a6a',46);sDeny();return}
  if(T&&T.step.wait!=='attack'){tutDeny();return}
  clearMode();AIM={uid,drag:!!drag};ARW.classList.add('on');sClick();render();const el=unitEl(uid);if(el){const[x,y]=ctr(el);aimDraw(x,y-60)}}
-function aimEnd(){AIM=null;ARW.classList.remove('on','lock');document.querySelectorAll('.aimtg,.aimsrc').forEach(e=>e.classList.remove('aimtg','aimsrc'))}
+function aimEnd(){AIM=null;aimPrev(null);ARW.classList.remove('on','lock');document.querySelectorAll('.aimtg,.aimsrc').forEach(e=>e.classList.remove('aimtg','aimsrc'))}
 function faceTry(x,y){if(!AIM||E.canFace(S,'p',AIM.uid))return false;for(const e of document.elementsFromPoint(x,y))if(e.id==='pvE'||(e.closest&&e.closest('#pvE'))){pop(CX(),window.PORTRAIT?700:740,'TEM UMA CARTA NA FRENTE: ATAQUE ELA PRIMEIRO','#ff8a6a',40);sDeny();return true}return false}
 async function aimFire(t){const uid=AIM.uid;aimEnd();if(!t)return;if(T&&T.step.wait==='attack'&&t.uid==='face'){tutDeny();return}await act({type:'ATTACK',uid,target:t.uid})}
 document.addEventListener('pointerdown',e=>{if(scene!=='duel'||!S)return;const c=e.target.closest&&e.target.closest('#fldP .dcard');
@@ -500,17 +516,18 @@ async function playEvents(evs,T){
 }
 
 /* ---------- fim / início ---------- */
-function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;setTimeout(async()=>{win?sWin():sDeny();await banner(win?'VITÓRIA':'DERROTA',by001?'O Primeiro decidiu este duelo':win?'':'Seus PV chegaram a zero',1300);if(TG===G)go('dlg',win?'win':'lose')},by001?150:700);return}
- setTimeout(()=>{const r=$('#dResult'),st=S.sides;
- r.innerHTML=`<h1 class="${win?'':'lose'}">${win?'VITÓRIA':'DERROTA'}</h1><p>${win?'A pesquisadora cruza os braços e sorri. “Nada mal, novato.”':'A pesquisadora ajeita os óculos. “Treine mais e volte aqui.”'}<br><span style="color:#8a9a9c;font-size:28px">Turnos: ${Math.ceil(S.turn/2)} · PV ${st.p.hp} × ${st.e.hp} · RR ${st.p.rr} · duelo de teste (não altera a campanha)</span></p><div style="display:flex;gap:20px"><button class="abtn alt" id="dAgain">REVANCHE</button><button class="abtn" id="dExit">SAIR</button></div>`;
- r.classList.add('on');win?sWin():sDeny();$('#dAgain').onclick=()=>{r.classList.remove('on');sClick();newGame()};$('#dExit').onclick=()=>{sBack();r.classList.remove('on');go(NPC_().room,'back')}},900)}
-// curva de dificuldade com 5 colunas (modelo casual com o baralho inicial: ~64% na Pesquisa, ~47% na Engenharia)
-const OPP={safe:{prof:'defensive',bonus:2,deck:['127','127','127','043','043','043','088','088','138','138','138','054','054','054','007','007','074','074','158','119']},adm:{prof:'defensive',bonus:3,deck:['158','158','072','072','119','119','106','049','049','3008','3008','054','054','138','138','127','127','007','682','096']},
- pes:{prof:'defensive',bonus:4,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
- eng:{prof:'aggressive',bonus:4,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
+function finish(win){D.busy=true;{const TG=G,by001=S&&S.scp001&&S.scp001.used;setTimeout(async()=>{win?sWin():sDeny();await banner(win?'VITÓRIA':'DERROTA',by001?'O Primeiro decidiu este duelo':win?'':'Seus PV chegaram a zero',1300);if(TG!==G)return;if(!TUTG){const a=await Campaign.show(Campaign.record(CUR_NPC,win),S);if(TG!==G)return;if(a==='again'){newGame();return}}NPC_().room==='map'?Campaign.leave():go('dlg',win?'win':'lose')},by001?150:700);return}}
+// ai: 1 = básica, 2 = experimenta cada jogada (aiSmart). bonus: PV a mais do jogador. Vitórias de um jogador forte com o baralho inicial:
+// Recreação ~72%, Safe ~62%, Engenharia ~51%, Pesquisa ~52%, Administração ~55%, Euclid ~58%, Keter ~59%; jogador fraco: 53% na Recreação, 18% no Keter
+const OPP={rec:{prof:'defensive',bonus:8,ai:1,deck:['127','127','127','074','074','074','007','007','007','043','043','054','008','008','008','049','049','049','3008','138']},
+ eu:{prof:'aggressive',bonus:0,ai:2,deck:['127','074','074','074','007','007','049','049','072','072','072','3008','3008','3008','082','082','682','682','096','096']},
+ keter:{prof:'aggressive',bonus:0,foe:15,ai:2,deck:['127','127','074','074','074','043','072','072','072','088','3008','3008','060','106','682','682','682','096','096','096']},
+ safe:{prof:'defensive',bonus:8,ai:1,deck:['127','127','127','043','043','043','088','088','138','138','138','054','054','054','007','007','074','074','158','119']},adm:{prof:'defensive',bonus:3,ai:2,deck:['158','158','072','072','119','119','106','049','049','3008','3008','054','054','138','138','127','127','007','682','096']},
+ pes:{prof:'defensive',bonus:5,ai:2,deck:['127','127','007','007','043','043','049','049','074','074','119','119','054','054','138','138','3008','3008','158','096']},
+ eng:{prof:'aggressive',bonus:7,ai:2,deck:['127','127','127','088','088','075','075','082','082','060','008','008','049','049','074','074','072','072','007','106']}};window.OPP_DECKS=OPP;
 function setBoard(){BC=BCFG[CUR_NPC]||BCFG.pes;SLOT.e=BC.slots.e;SLOT.p=BC.slots.p;CW.e=BC.cw.e;CW.p=BC.cw.p;setPlane();
  const b=$('#boardImg');if(b.getAttribute('src')!==BC.img)b.src=BC.img;$('#sceneDuel').classList.toggle('b6',BC.cls==='b6');$('#sceneDuel').classList.toggle('b7',BC.fx==='b7');$('#sceneDuel').classList.toggle('b8',BC.fx==='b8');$('#sceneDuel').classList.toggle('b9',BC.fx==='b9');
- const fx=$('#dfx');fx.className=BC.fx||(BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes');DFX.place(fx.className);buildSlots();for(const k in RIGS)RIGS[k].show(false);PES=BC.cls==='b6'&&RIGS[CUR_NPC]||RIG_OFF;PES.show(true);DECKS.on(BC.cls==='b6');layoutP()}
+ const fx=$('#dfx');fx.className=BC.fx||(BC.cls==='b6'?'b6':CUR_NPC==='eng'?'eng':'pes');DFX.place(fx.className);buildSlots();for(const k in RIGS)RIGS[k].show(false);SILR.show(false);b.style.filter=BC.tint||'';Campaign.board();PES=BC.sil?SILR:BC.cls==='b6'&&RIGS[CUR_NPC]||RIG_OFF;PES.show(true);DECKS.on(BC.cls==='b6');layoutP()}
 /* fumaça das canecas, poeira na luz da luminária e bolhas nos tubos (telas pequenas; só rodam no duelo) */
 const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,last=0;
  function cv(x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.left=x+'px';c.style.top=y+'px';root.appendChild(c);return{c,g:c.getContext('2d'),x,y,w,h,P:[]}}
@@ -537,8 +554,8 @@ const DFX=(function(){const root=$('#dfx');const L=[];let mode='pes',run=false,l
     p.x+=(p.vx+Math.sin(p.t*1.7+i)*3)*dt;p.y+=p.vy*dt;g.globalAlpha=Math.sin(k*Math.PI)*.8;g.fillStyle=Math.sin(p.t*9+i)>0?'#ffb84a':'#ff8a2a';g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}}}
  function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(tick)}
  setInterval(()=>{if(scene==='duel')start()},500);place('pes');return{place,start}})();
-function newGame(tut){setBoard();layoutP();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
- const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,scry:PERKS().scry?{p:true}:undefined,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op&&op.bonus?{p:op.bonus}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
+function newGame(tut){setBoard();TUTG=false;layoutP();if(tut&&CUR_NPC==='pes'){newTutorial();return}T=null;G++;const TG=G,op=OPP[CUR_NPC],prof=op?op.prof:['defensive','aggressive','unstable'][Math.floor(Math.random()*3)];
+ const first=Math.random()<.5?'p':'e',z=S001();S=E.create({seed:(Math.random()*4294967296)>>>0,first,scp001Available:z.unlocked&&!z.usedOp,scp001Force:z.test,scry:PERKS().scry?{p:true}:undefined,ai:op&&op.ai?{e:op.ai}:undefined,profiles:{p:'player',e:prof},decks:window.__DECKS||Object.assign({p:playerDeck()},op&&op.deck?{e:op.deck}:{}),hpBonus:op?{p:op.bonus||0,e:op.foe||0}:undefined});D={view:null,busy:true,mode:null,sel:null,tgt:null,pend:null,hint:''};
  $('#dResult').classList.remove('on');preview(null);D.view=E.snap(S);ui0();render();
  const evs=E.start(S);(async()=>{await banner(first==='p'?'VOCÊ COMEÇA':'OPONENTE COMEÇA',`Você começa com ${S.sides.p.hp} PV · `+(first==='p'?'você joga o 1º turno com 1 PC':'quem joga em segundo ganha +2 PV'),1100);if(TG!==G)return;
   await playEvents(evs,TG);if(TG!==G)return;if(!S.winner&&S.active==='e')await runAI(TG);if(TG!==G)return;D.busy=false;D.view=E.snap(S);render();scryAsk()})()}
@@ -589,7 +606,8 @@ function tutAfter(a){if(!T||!T.step.wait)return;const st=T.step;
 function tutDeny(){sDeny();pop(CX(),470,'SIGA A PESQUISADORA','#ffd36a',48)}
 function tutEnd(){T=null;S.profiles.e='defensive';try{SAVE.tutDone=true;persist()}catch(e){}$('#coach').classList.add('hid');$('#tutRing').style.display='none';clearInterval(typeTm);render()}
 function tutOpp(){const e=S.sides.e;if(e.turns===1&&!e.field[2]){const c=e.hand.find(x=>x.def==='127');if(c&&E.canPlay(S,'e',c.uid,2).ok)return{type:'PLAY',side:'e',uid:c.uid,slot:2}}return{type:'END_TURN',side:'e'}}
-function newTutorial(){setBoard();G++;const TG=G;
+let TUTG=false;   // partida de tutorial não conta para a campanha
+function newTutorial(){setBoard();TUTG=true;G++;const TG=G;
  const R0=E.RULES.FIRST_FIRST_PC;E.RULES.FIRST_FIRST_PC=0;
  S=E.create({seed:20261102,first:'p',profiles:{p:'player',e:'defensive'}});
  const mk=l=>l.map(d=>({uid:++S.uid,def:d}));
@@ -624,9 +642,10 @@ $('#btnEnd').addEventListener('mouseenter',forecast);$('#btnEnd').addEventListen
 $('#sceneDuel').addEventListener('contextmenu',e=>{e.preventDefault();if(S&&(D.mode||D.sel))clearMode()});
 function speedToggle(){SPD=SPD===1?2:1;try{localStorage.setItem('scp-duel-speed',SPD)}catch(e){}pop(CX(),470,'VELOCIDADE '+SPD+'×','#ffd36a',52)}
 $('#sceneDuel').addEventListener('click',e=>{if(S&&(D.mode||D.sel)&&!e.target.closest('.dcard,.slotHit,.hot'))clearMode()});
-function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// DUELO DE TESTE</div><p class="dim" style="text-align:center">ENTER encerra o turno · Q contenção de emergência · F velocidade 1×/2×<br>ESC ou botão direito cancela a seleção</p><div class="act col"><button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="dq">DESISTIR E SAIR</button></div>`,'dpause');
- $('#x').onclick=()=>UI.close(true);$('#dq').onclick=()=>{UI.close();G++;T=null;go(NPC_().room,'back')}}
+function pause(){UI.open(`<h2>PAUSA</h2><div class="sub">// ${NPC_().name}</div><p class="dim" style="text-align:center">ENTER encerra o turno · Q contenção de emergência · F velocidade 1×/2×<br>ESC ou botão direito cancela a seleção</p><div class="act col"><button class="abtn" id="x">CONTINUAR</button><button class="abtn" id="dq">DESISTIR E SAIR</button></div>`,'dpause');
+ $('#x').onclick=()=>UI.close(true);$('#dq').onclick=()=>{UI.close();G++;T=null;Campaign.leave()}}
 function key(e){if(busy||!S)return;const k=e.key.toLowerCase();
+ if($('#dResult').classList.contains('on')){if(k==='enter'||k===' '){e.preventDefault();$('#dExit').click()}return}
  if(k==='f'){speedToggle();return}
  if(e.key==='Escape'){if(AIM){aimEnd();render();return}if(D.mode||D.sel){clearMode();return}pause();return}
  if(k==='enter'||k===' '){e.preventDefault();if(T&&!T.step.wait&&!D.busy){tutNext();return}if(D.mode==='pest'){pestConfirm();return}endTurn();return}

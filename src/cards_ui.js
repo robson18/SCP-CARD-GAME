@@ -15,6 +15,13 @@ function playerDeck(){const C=COLL(),cnt={};let d=C.deck.filter(k=>CD[k]&&!CD[k]
  d=d.slice(0,DECKN);if(d.length<DECKN){const pool=[];Object.keys(C.owned).forEach(k=>{if(!CD[k]||CD[k].special)return;for(let i=deckCountIn(d,k);i<Math.min(MAXCOPY,C.owned[k]);i++)pool.push(k)});
   pool.sort((a,b)=>CD[a].cost-CD[b].cost||numOf(a)-numOf(b));while(d.length<DECKN&&pool.length)d.push(pool.shift())}
  while(d.length<DECKN)d.push(CE.DECK_TEST[d.length]);return d}
+// missões: pagam créditos uma única vez
+const MISSIONS=[
+ {id:'tut',t:'TREINAMENTO',d:'Complete o tutorial com a Pesquisadora',r:50,max:1,val:()=>SAVE.tutDone?1:0},
+ {id:'pack',t:'SUPRIMENTOS',d:'Abra 5 pacotes na máquina da Logística',r:50,max:5,val:()=>COLL().packs},
+ {id:'win10',t:'VETERANO',d:'Vença 10 duelos',r:100,max:10,val:()=>SAVE.stats.duelW||0},
+ {id:'op',t:'OPERAÇÃO DE CONTENÇÃO',d:'Vença os 6 duelos do Site-19',r:200,max:6,val:()=>SAVE.progress.done.length},
+ {id:'arq',t:'ARQUIVISTA',d:'Descubra todas as cartas do álbum',r:300,max:ALBUM.length,val:()=>ALBUM.filter(owns).length}];
 const deckCountIn=(d,k)=>d.filter(x=>x===k).length;
 // ---------- pacotes ----------
 const PACK_W=[['c',58],['u',24],['r',13],['e',4],['l',1]],PACK_W5=[['r',75],['e',20],['l',5]];
@@ -40,8 +47,9 @@ function burst(cv,x,y,col,n){const c=cv.getContext('2d'),P=[];for(let i=0;i<n;i+
 /* ====================== MÁQUINA DE VENDAS ====================== */
 const Shop=(function(){
 const RECT=[[97,220,474,279],[595,220,479,279],[1100,220,489,279],[93,518,478,279],[595,518,479,279],[1100,518,489,279]];
-const ITEMS=[{name:'Pacote Padrão',price:0,desc:'5 cartas aleatórias de todo o arquivo. A 5ª carta é <b style="color:#4dff88">Rara</b> ou melhor.',odds:'Chances por carta: Comum 58% · Incomum 24% · Rara 13% · Épica 4% · Lendária 1%'}];
-const el=layer('shopOv',`<img class="bg" alt="" src="@@A:shop.webp@@"><div class="slots"></div><div class="sinfo"></div><div class="tag">GRÁTIS</div><div class="keyhit e" title="Comprar"></div><div class="keyhit x" title="Voltar"></div>`);
+const PACK_PRICE=50;
+const ITEMS=[{name:'Pacote Padrão',price:PACK_PRICE,desc:'5 cartas aleatórias de todo o arquivo. A 5ª carta é <b style="color:#4dff88">Rara</b> ou melhor.',odds:'Chances por carta: Comum 58% · Incomum 24% · Rara 13% · Épica 4% · Lendária 1%'}];
+const el=layer('shopOv',`<img class="bg" alt="" src="@@A:shop.webp@@"><div class="slots"></div><div class="sinfo"></div><div class="tag">50 ¢</div><div class="keyhit e" title="Comprar"></div><div class="keyhit x" title="Voltar"></div>`);
 const sl=el.querySelector('.slots');let sel=0,hov=-1;
 RECT.forEach((r,i)=>{const d=document.createElement('div');d.className='sslot'+(ITEMS[i]?' item':' lock');d.style.cssText=`left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
  if(!ITEMS[i])d.innerHTML='<span>EM BREVE</span>';
@@ -49,14 +57,16 @@ RECT.forEach((r,i)=>{const d=document.createElement('div');d.className='sslot'+(
  d.addEventListener('click',e=>{e.stopPropagation();audio();if(!ITEMS[i]){sDeny();return}sel=i;buy()});sl.appendChild(d)});
 el.querySelector('.keyhit.e').addEventListener('click',()=>{audio();buy()});el.querySelector('.keyhit.x').addEventListener('click',()=>{audio();close()});
 function info(){const C=COLL(),it=ITEMS[hov>=0?hov:sel],got=CE.COLLECTIBLE.filter(owns).length;
- el.querySelector('.sinfo').innerHTML=it&&(hov<0||ITEMS[hov])?`<b>${it.name.toUpperCase()}</b> <i>PREÇO: GRÁTIS</i><br>${it.desc}<small>${it.odds}<br>Pacotes abertos: ${C.packs} · Coleção: ${got}/${CE.COLLECTIBLE.length}</small>`:`<b>COMPARTIMENTO VAZIO</b><br>Novos itens chegam à Logística em breve.<small>Pacotes abertos: ${C.packs} · Coleção: ${got}/${CE.COLLECTIBLE.length}</small>`;
+ el.querySelector('.sinfo').innerHTML=it&&(hov<0||ITEMS[hov])?`<b>${it.name.toUpperCase()}</b> <i class="${it.price>Campaign.cred()?'no':''}">PREÇO: ${it.price?it.price+' CRÉDITOS':'GRÁTIS'} · VOCÊ TEM ${Campaign.cred()}</i><br>${it.desc}<small>${it.odds}<br>Pacotes abertos: ${C.packs} · Coleção: ${got}/${CE.COLLECTIBLE.length}</small>`:`<b>COMPARTIMENTO VAZIO</b><br>Novos itens chegam à Logística em breve.<small>Pacotes abertos: ${C.packs} · Coleção: ${got}/${CE.COLLECTIBLE.length}</small>`;
  sl.querySelectorAll('.sslot').forEach((d,i)=>d.classList.toggle('sel',i===sel))}
 function sync001(){const ok=SAVE.progress&&SAVE.progress.done.length>=6&&!(SAVE.scp001&&SAVE.scp001.unlocked);
  ITEMS[1]=ok?{name:'SCP-001 — O Primeiro',price:0,special:'001',desc:'Item anômalo de acesso nível 5. Pode se manifestar nos duelos (1% por turno) e só pode ser usado uma vez por Operação de Contenção.',odds:'Disponível depois dos 6 duelos da campanha.'}:undefined;
  const d=sl.children[1];d.className='sslot'+(ITEMS[1]?' item':' lock');d.innerHTML=ITEMS[1]?`<div style="position:absolute;inset:30px;background:url(@@A:card_001.webp@@) center/contain no-repeat;filter:drop-shadow(0 0 12px rgba(229,172,48,.6))"></div>`:'<span>EM BREVE</span>'}
 function open(){if(OV.cur&&OV.cur.id==='shop')return;sync001();OV.open('shop',api);el.classList.add('on');sel=0;hov=-1;info();tone(330,.08,'square',.06);setTimeout(()=>tone(660,.1,'square',.06),80)}
 function close(){if(Pack.active())return;el.classList.remove('on');OV.close('shop');sBack()}
-function buy(){if(Pack.active()||!ITEMS[sel])return;if(ITEMS[sel].special==='001'){S001().unlocked=true;persist();sWin();sync001();sel=0;info();return}const C=COLL();const cards=rollPack();C.packs++;
+function buy(){if(Pack.active()||!ITEMS[sel])return;if(ITEMS[sel].special==='001'){S001().unlocked=true;persist();sWin();sync001();sel=0;info();return}
+ if(Campaign.cred()<ITEMS[sel].price){sDeny();const n=el.querySelector('.sinfo i');n.classList.remove('shk');void n.offsetWidth;n.classList.add('shk');el.querySelector('.sinfo small').innerHTML='Créditos insuficientes. Vença duelos ou resgate missões no inventário para ganhar mais.';return}
+ Campaign.pay(-ITEMS[sel].price);info();const C=COLL();const cards=rollPack();C.packs++;
  // grava a coleção ANTES da animação (nada se perde se a aba fechar)
  const fresh=[];cards.forEach(k=>{const isNew=!(C.owned[k]>0)&&!fresh.includes(k);fresh.push(isNew?k:null);C.owned[k]=(C.owned[k]||0)+1;if(isNew)C.fresh[k]=1});persist();
  tone(180,.12,'square',.08);setTimeout(()=>tone(120,.25,'sawtooth',.06,60),90);
@@ -173,14 +183,13 @@ function renderPane(){const p=el.querySelector('.ipane'),C=COLL();
  else if(tab==='inv'){const z=SAVE.scp001||{};p.innerHTML=`<div class="ph"><b>INVENTÁRIO</b><span>Itens de uso único e passivos</span></div>
   <div class="items">${z.unlocked?`<div class="it gold"><div class="ii">${cardHTML('001',96)}</div><div><b>SCP-001 — O Primeiro</b><span>Item anômalo. Pode se manifestar nos duelos (1% por turno). ${z.usedOp?'<em>Já usado nesta Operação.</em>':'Disponível nesta Operação.'}</span></div></div>`:''}
   ${(SAVE.perks&&SAVE.perks.scry)?'<div class="it gold"><div class="ii" style="font:42px PS2P,monospace;color:#f2c84b;display:flex;align-items:center;justify-content:center">2↑</div><div><b>Autorização de Arquivo</b><span>Dada por Rebeca (Administração). No começo de cada turno, veja as 2 cartas do topo e escolha qual comprar.</span></div></div>':''}
+  <div class="it"><div class="ii crd">¢</div><div><b>${Campaign.cred()} créditos</b><span>Ganhos em duelos e missões. Compram pacotes na Logística.</span></div></div>
   <div class="it"><div class="ii pkic"></div><div><b>Pacotes abertos</b><span>${C.packs} pacote${C.packs===1?'':'s'} · ${Object.values(C.owned).reduce((a,b)=>a+b,0)} cartas no total</span></div></div>
-  ${[1,2,3,4].map(()=>'<div class="it empty"><div class="ii"></div><div><b>Compartimento vazio</b><span>Itens chegarão pelas máquinas de vendas.</span></div></div>').join('')}</div>`}
- else{const done=(SAVE.progress&&SAVE.progress.done||[]).length;p.innerHTML=`<div class="ph"><b>MISSÕES</b><span>Ordens da Fundação</span></div><div class="ms">
-  <div class="m ${done>=6?'ok':''}"><b>OPERAÇÃO DE CONTENÇÃO</b><span>Vença os 6 duelos do Site-19</span><div class="bar"><i style="width:${Math.min(100,done/6*100)}%"></i></div><em>${done} / 6</em></div>
-  <div class="m ${SAVE.tutDone?'ok':''}"><b>TREINAMENTO</b><span>Complete o tutorial com a Pesquisadora</span><div class="bar"><i style="width:${SAVE.tutDone?100:0}%"></i></div><em>${SAVE.tutDone?'CONCLUÍDO':'PENDENTE'}</em></div>
-  <div class="m ${C.packs>=1?'ok':''}"><b>SUPRIMENTOS</b><span>Abra um pacote na máquina da Logística</span><div class="bar"><i style="width:${C.packs>=1?100:0}%"></i></div><em>${Math.min(C.packs,1)} / 1</em></div>
-  <div class="m ${ALBUM.filter(owns).length>=ALBUM.length?'ok':''}"><b>ARQUIVISTA</b><span>Descubra todas as cartas do álbum</span><div class="bar"><i style="width:${ALBUM.filter(owns).length/ALBUM.length*100}%"></i></div><em>${ALBUM.filter(owns).length} / ${ALBUM.length}</em></div>
-  </div><p class="pfoot">Missões com recompensas chegam em breve.</p>`}}
+  ${[1,2,3].map(()=>'<div class="it empty"><div class="ii"></div><div><b>Compartimento vazio</b><span>Itens chegarão pelas máquinas de vendas.</span></div></div>').join('')}</div>`}
+ else{p.innerHTML=`<div class="ph"><b>MISSÕES</b><span>Ordens da Fundação</span></div><div class="ms">
+  ${MISSIONS.map(m=>{const v=Math.min(m.max,m.val()),ok=v>=m.max,got=(SAVE.mis||{})[m.id];return `<div class="m ${ok?'ok':''}"><b>${m.t}</b><span>${m.d}</span><div class="bar"><i style="width:${v/m.max*100}%"></i></div>${got?'<em>RESGATADO</em>':ok?`<button class="mcl" data-m="${m.id}">RESGATAR +${m.r}</button>`:`<em>${v} / ${m.max} · +${m.r}</em>`}</div>`}).join('')}
+  </div>`;
+  p.querySelectorAll('.mcl').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(x=>x.id===b.dataset.m);SAVE.mis=SAVE.mis||{};if(SAVE.mis[m.id]||m.val()<m.max)return;SAVE.mis[m.id]=1;Campaign.pay(m.r);persist();sWin();msg('+'+m.r+' CRÉDITOS');render()})}}
 function select(k,from){sel={k,from};sClick();render()}
 function act(){if(!sel){sDeny();msg('SELECIONE UMA CARTA');return}if(sel.from==='grid')add(sel.k);else rem(sel.k)}
 function add(k){const C=COLL(),n=deckCount(k);if(C.deck.length>=DECKN){sDeny();msg('O DECK JÁ TEM '+DECKN+' CARTAS');return}

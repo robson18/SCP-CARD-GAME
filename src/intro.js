@@ -8,7 +8,7 @@ const LINES=[
  {who:'sil',shot:'wide',x:6,t:'SÓ ASSIM O MUNDO ESTARÁ SALVO.'},
  {who:'agt',shot:'agent',x:3,t:'OK, EU SEI O MEU TRABALHO.'},
  {who:'agt',shot:'agent',x:16,t:'E VOU FAZER ISSO O MAIS RÁPIDO POSSÍVEL.'}];
-const WHO={sil:{name:'???',cols:8,img:'url(@@A:sil_expr.webp@@)',size:'1760px 990px'},agt:{name:'AGENTE',cols:7,img:'url(@@A:agent_expr.webp@@)',size:'1540px 990px'}};
+const WHO={sil:{name:'???',cols:8,img:'var(--sil)',size:'1760px 990px'},agt:{name:'AGENTE',cols:7,img:'var(--agt)',size:'1540px 990px'}};
 let i=0,typing=false,tm=null,full='',shot='',done=false,cutting=false,T=[];
 const root=$('#sceneIntro'),port=$('#inPort'),txt=$('#inText'),nx=$('#inNext'),nm=$('#inName');
 function setShot(s,instant){if(s===shot)return;shot=s;root.dataset.shot=s;

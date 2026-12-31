@@ -40,6 +40,7 @@ let CUR_NPC='pes';
 const NPCS={
  pes:{room:'lab',name:'PESQUISADORA',cols:6,prompt:'Falar com a Pesquisadora'},
  eng:{room:'eng',name:'ENGENHEIRO-CHEFE',cols:7,prompt:'Falar com o Engenheiro-Chefe'},
+ rec:{room:'map',name:'ZELADOR',cols:8},eu:{room:'map',name:'CHEFE DE SEGURANÇA',cols:8},keter:{room:'map',name:'DIRETOR DO SITE',cols:8},
  log:{room:'log',name:'',cols:1,prompt:'Usar a Máquina de Vendas'},
  adm:{room:'adm',name:'REBECA',cols:8,prompt:'Falar com a Rebeca'},
  safe:{room:'safe',name:'DR. VIEIRA',cols:8,prompt:'Falar com o Dr. Vieira'}};
